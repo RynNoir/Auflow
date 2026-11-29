@@ -77,6 +77,13 @@
                     wire:navigate>
                     {{ __('Kelola Staf') }}
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="wallet" :href="route('cabang.pengeluaran')"
+                    :current="request()->routeIs('cabang.pengeluaran')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Pengeluaran') }}
+                </flux:sidebar.item>
             @endif
 
             @if ($currentUser->role === \App\Enums\Role::Kasir)
