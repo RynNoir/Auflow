@@ -67,6 +67,13 @@
 
             @if($pelanggan = Auth::guard('pelanggan')->user())
                     <div class="flex items-center gap-3 text-sm">
+                        <a
+                            href="{{ route('pelanggan.riwayat') }}"
+                            class="text-sm font-semibold {{ request()->routeIs('pelanggan.riwayat') ? 'text-primary' : 'text-muted hover:text-primary' }} transition"
+                            data-test="customer-riwayat-link"
+                        >
+                            {{ __('Pesanan Saya') }}
+                        </a>
                         @if(! $pelanggan->no_hp)
                             <a
                                 href="{{ route('customer.phone.edit') }}"
@@ -197,7 +204,14 @@
                 {{ __('Pesan Air Galon') }}
             </a>
             @if($pelangganMobile = Auth::guard('pelanggan')->user())
-                    <div class="flex items-center justify-between pt-2">
+                <a
+                    href="{{ route('pelanggan.riwayat') }}"
+                    class="w-full text-center rounded-lg border border-line bg-white py-2 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
+                    data-test="customer-riwayat-link-mobile"
+                >
+                    {{ __('Pesanan Saya') }}
+                </a>
+                <div class="flex items-center justify-between pt-2">
                         <div class="flex items-center gap-2">
                             @if(! $pelangganMobile->no_hp)
                                 <a

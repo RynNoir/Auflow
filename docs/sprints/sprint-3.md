@@ -169,3 +169,50 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-19): add branch expense recording with monthly filter`
+
+### US-13 — Pelanggan melihat riwayat, status, dan linimasa pesanan
+
+- **Tanggal:** 29 November 2026
+- **Story/Task:** US-13 / Task 1, 2, 3 (semua task sprint), branch `feature/US-13-riwayat-pesanan`
+- **Dikerjakan oleh:** Nurul (PIC)
+- **Perubahan:**
+  - Membuat halaman Livewire `resources/views/pages/pelanggan/⚡riwayat.blade.php`:
+    - Komponen class dengan dua computed property: `pesananAktif` (status `diproses`, `dijemput`, `diantar`) dan `riwayatPesanan` (status `selesai`, `dibatalkan`).
+    - Navigasi tab "Pesanan Aktif" / "Riwayat Selesai".
+    - Kartu pesanan aktif dengan linimasa 4 tahap (`Diproses → Dijemput → Diantar → Selesai`) berdasarkan `riwayatStatus`, badge status animasi, nama kurir jika ditugaskan, alamat, rincian galon & total, dan metode bayar.
+    - Polling otomatis `wire:poll.5s` hanya jika `pesananAktif->isNotEmpty()`.
+    - Modal pembatalan pesanan: validasi alasan wajib diisi (3–500 karakter), memanggil `StatusPesananService::batalkan($pesanan, $pelanggan, $alasan)`, blokir jika status bukan `Diproses`.
+    - Tab riwayat: list pesanan selesai/batal beserta info kurir, alasan batal (dari `riwayatStatus.catatan`), dan accordion linimasa audit trail lengkap.
+    - Empty state ramah dengan CTA ke `route('pelanggan.pesan')` di kedua tab.
+  - Mendaftarkan route `pelanggan.riwayat` di `routes/web.php` dalam grup middleware `auth:pelanggan` (blok komentar `// [US-13]`).
+  - Menambahkan link "Pesanan Saya" menuju `route('pelanggan.riwayat')` di desktop nav dan mobile drawer `resources/views/components/customer-navbar.blade.php` — hanya tampil jika pelanggan sudah login.
+  - Memperbarui `docs/USER_STORIES_STATUS.md` baris US-13 ke `IN_PROGRESS` lalu ke `REVIEW`.
+  - Membuat `tests/Feature/Pelanggan/RiwayatPesananTest.php` (19 tes, 41 assertions).
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - AC-1: Hanya pelanggan terautentikasi (`auth:pelanggan`) dapat mengakses — tamu diarahkan ke login, staf via guard `web` diarahkan juga. ✅
+  - AC-2: Pelanggan hanya melihat pesanan miliknya (`pelanggan_id === auth()->id()`). ✅
+  - AC-3: Pelanggan tidak bisa membatalkan pesanan milik pelanggan lain (404). ✅
+  - AC-4: Linimasa 4 tahap tampil dengan label PRD (`Diproses → Dijemput → Diantar → Selesai`) beserta waktu dari `riwayatStatus`. ✅
+  - AC-5: Badge status ditampilkan dengan animasi untuk pesanan aktif. ✅
+  - AC-6: Nama kurir ditampilkan jika sudah ditugaskan; "Menunggu penugasan" jika belum. ✅
+  - AC-7: Status terbaru tampil tanpa muat ulang manual — `wire:poll.5s` aktif jika ada pesanan berjalan, berhenti jika tidak ada. ✅
+  - AC-8: Pelanggan dapat membatalkan pesanan berstatus `Diproses` dengan alasan, tercatat di `riwayat_status` dengan `diubah_oleh_pelanggan`. ✅
+  - AC-9: Validasi alasan wajib diisi (required, min:3, max:500). ✅
+  - AC-10: Pembatalan ditolak jika status ≥ `Dijemput`, `Diantar`, atau `Selesai`. ✅
+  - AC-11 (WhatsApp): Dihapus dari scope atas keputusan PO — tidak ada di AC US-13. ✅
+  - Empty state dengan CTA pesan di kedua tab. ✅
+  - Tab riwayat: pesanan selesai dan dibatalkan tampil, pesanan aktif tidak muncul. ✅
+- **Tes dan hasil:**
+  - `pint --parallel --test`: lulus.
+  - `phpstan analyse --memory-limit=1G`: 0 error.
+  - PHPUnit: **500/500 tests passed (1.829 assertions)** — naik dari 481 menjadi 500 tes.
+  - `tests/Feature/Pelanggan/RiwayatPesananTest.php`: 19/19 tes lulus (41 assertions).
+  - `npm run build`: lulus, Vite build sukses.
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Verifikasi visual di browser belum dilakukan (MySQL/XAMPP perlu dinyalakan).
+  - Belum diuji di MariaDB (uji berjalan di SQLite in-memory).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-13): add customer order history page with live status timeline and cancellation`
