@@ -28,6 +28,9 @@ Route::middleware(['auth:pelanggan'])->group(function () {
 
     // [US-11] Pemesanan online air galon
     Route::livewire('pelanggan/pesan', 'pages::pelanggan.pesan')->name('pelanggan.pesan');
+
+    // [US-13] Pelanggan: melihat riwayat, status, dan linimasa pesanan
+    Route::livewire('pelanggan/riwayat', 'pages::pelanggan.riwayat')->name('pelanggan.riwayat');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
