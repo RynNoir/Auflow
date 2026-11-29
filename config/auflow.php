@@ -41,4 +41,27 @@ return [
             : 45000,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pengeluaran Depot (US-19)
+    |--------------------------------------------------------------------------
+    |
+    | Kategori tetap agar rekap pengeluaran di laporan (US-20) rapi. Kunci disimpan
+    | di kolom `pengeluaran.kategori`; label ditampilkan di layar. "Lain-lain"
+    | wajib disertai keterangan.
+    |
+    */
+    'pengeluaran' => [
+        'kategori' => [
+            'bahan_air_baku' => 'Bahan & air baku',
+            'listrik_air' => 'Listrik & air',
+            'perawatan_mesin' => 'Perawatan mesin/filter',
+            'galon_tutup' => 'Galon & tutup',
+            'transportasi' => 'Transportasi/BBM',
+            'gaji_upah' => 'Gaji/upah',
+            'lain_lain' => 'Lain-lain',
+        ],
+        'jumlah_maksimal' => 100000000,
+    ],
+
 ];

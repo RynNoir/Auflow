@@ -89,6 +89,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1. Periksa juga catatan di `sprint-
 - **US-16:** status canvassing `menunggu_verifikasi` → `tervalidasi` atau `ditolak`; `diverifikasi_oleh` diisi Kasir yang memverifikasi. Layanan verifikasi tersedia di `App\Services\VerifikasiCanvassingService`. Status `tervalidasi` adalah status yang dihitung di laporan (PRD §6).
 - **US-20:** pakai `Transaksi::ringkasanPerCabangDanKanal($dari, $sampai, $cabangId)` dan scope `sah()` dari US-04. Aturan hitungnya sudah diuji di `tests/Feature/Dashboard/SuperAdminDashboardTest.php`. Grafik masih butuh keputusan library (PRD §16 no. 5); dasbor US-04 memakai batang Tailwind.
 - **US-20 (ditambahkan 20 Nov 2026):** PO menyisipkan rekap kinerja kurir per periode ke AC US-20 (bagian dari fitur pantau kurir; pantauan harian ada di US-27, Sprint 4). Data dari `transaksi` kanal COD: `kurir_id`, status `selesai`/`dibatalkan`, `jumlah_galon`, dan `total_harga` bermetode tunai. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning/Review.
+- **US-20 (ditambahkan 29 Nov 2026, dari US-19):** total pengeluaran per periode dari `Pengeluaran::query()->where('cabang_id', …)` dengan scope `dalamBulan($bulan)`; untuk periode harian/mingguan buat filter tanggal sendiri. `jumlah` disimpan sebagai bilangan bulat Rupiah. Label kategori dari `Pengeluaran::daftarKategori()` (`config/auflow.php`).
 - **US-21:** password pelanggan ada di `pelanggan.password` (cast `hashed`). Penanda "wajib ganti password" belum ada di ERD dan perlu disepakati.
 - **US-22:** `Role::canAccessWeb()` hanya untuk website. API Android butuh aturannya sendiri (hanya Kasir dan Kurir yang aktif dan punya cabang). Laravel Sanctum belum terpasang.
 - **US-30:** model `Pelanggan` dan `User` perlu trait `Notifiable`. `User` sudah memilikinya, `Pelanggan` belum.
@@ -140,3 +141,31 @@ Tambahkan catatan dengan format:
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):**
   - `feat(US-16): implement cashier canvassing verification with audit trail and status management`
+
+### US-19 — Admin Cabang mencatat pengeluaran depot
+- **Tanggal:** 29 November 2026
+- **Story/Task:** US-19 task 7–8, branch `feature/US-19-pengeluaran-depot`
+- **Dikerjakan oleh:** Reyhan (PIC) dengan bantuan AI (Claude Code). Task 8 di J-01 tercatat milik Shalwa.
+- **Keputusan yang dipakai (disetujui Reyhan, 29 Nov 2026):**
+  - Kategori berupa daftar tetap di `config/auflow.php`: Bahan & air baku, Listrik & air, Perawatan mesin/filter, Galon & tutup, Transportasi/BBM, Gaji/upah, Lain-lain. Lain-lain wajib keterangan. **Perlu konfirmasi mitra.**
+  - `jumlah` disimpan sebagai bilangan bulat Rupiah (mengikuti `transaksi.total_harga`; ERD menulis `decimal`), minimal Rp1, maksimal Rp100.000.000 per catatan.
+  - Tanggal tidak boleh di masa depan; bulan-bulan sebelumnya boleh.
+  - Hapus permanen dengan konfirmasi (PRD §7.G).
+  - Semua Admin Cabang di cabang yang sama boleh mengubah dan menghapus; penginput asli (`user_id`) tidak berubah saat diedit.
+- **Perubahan:**
+  - Migration `create_pengeluaran_table`, model `Pengeluaran` (scope `dalamBulan`, `daftarKategori()`, `labelKategori()`), dan `PengeluaranFactory`.
+  - Halaman Livewire `resources/views/pages/cabang/⚡pengeluaran.blade.php`, route `cabang.pengeluaran` (`/cabang/pengeluaran`), dan menu "Pengeluaran" khusus Admin Cabang.
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Form kategori, jumlah, tanggal, dan keterangan; data bisa ditambah, diubah, dan dihapus.
+  - Filter per bulan (tanggal 1 dan akhir bulan masuk, bulan lain tidak) dengan total bulan.
+  - Hanya data cabang sendiri: aksi ke pengeluaran cabang lain mengembalikan 404; Kasir, Super Admin, dan pelanggan 403; Kurir ke akses ditolak; tamu ke login; cabang nonaktif hanya melihat pesan aman.
+- **Tes dan hasil:**
+  - `composer test`: Pint lulus, PHPStan 0 error, PHPUnit 481/481 (1.788 assertions).
+  - `tests/Feature/Cabang/PengeluaranTest.php`: 37 tes.
+  - `npm run build` berhasil.
+- **Yang belum selesai / blocker:**
+  - Belum diuji di MariaDB (server tidak menyala saat pengujian) dan belum dicek di browser.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-19): add branch expense recording with monthly filter`
