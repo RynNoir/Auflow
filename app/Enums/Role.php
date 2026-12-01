@@ -37,4 +37,12 @@ enum Role: string
     {
         return $this !== self::Kurir;
     }
+
+    /**
+     * Aplikasi Android (REST API) hanya untuk Kasir dan Kurir (PRD v1.2 §4, §7.J).
+     */
+    public function canAccessApi(): bool
+    {
+        return in_array($this, [self::Kasir, self::Kurir], true);
+    }
 }

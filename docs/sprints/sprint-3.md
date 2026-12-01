@@ -92,6 +92,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1. Periksa juga catatan di `sprint-
 - **US-20 (ditambahkan 29 Nov 2026, dari US-19):** total pengeluaran per periode dari `Pengeluaran::query()->where('cabang_id', …)` dengan scope `dalamBulan($bulan)`; untuk periode harian/mingguan buat filter tanggal sendiri. `jumlah` disimpan sebagai bilangan bulat Rupiah. Label kategori dari `Pengeluaran::daftarKategori()` (`config/auflow.php`).
 - **US-21:** password pelanggan ada di `pelanggan.password` (cast `hashed`). Penanda "wajib ganti password" belum ada di ERD dan perlu disepakati.
 - **US-22:** `Role::canAccessWeb()` hanya untuk website. API Android butuh aturannya sendiri (hanya Kasir dan Kurir yang aktif dan punya cabang). Laravel Sanctum belum terpasang.
+- **US-22 (ditambahkan 1 Des 2026):** API v1 sudah siap di `routes/api.php` (`/api/v1/auth/{login,me,logout}` dan `/api/v1/transaksi/{walk-in,cod,canvassing}`) dengan middleware `auth:sanctum` + `EnsureStaffCanAccessApi`, `Role::canAccessApi()`, `User::canAccessStaffApi()`, pencabutan token saat staf dinonaktifkan (`StafController::toggleActive()`), serta Postman collection di `docs/api/auflow-api.postman_collection.json`. Setelah merge perlu `php artisan migrate` untuk tabel `personal_access_tokens`. Endpoint lanjutan (tugas kurir, ubah status COD, perbaikan canvassing, verifikasi/penugasan) dilanjutkan di Sprint 4.
 - **US-30:** model `Pelanggan` dan `User` perlu trait `Notifiable`. `User` sudah memilikinya, `Pelanggan` belum.
 - **Akun uji:** `php artisan db:seed` membuat akun default per peran staf (lihat `sprint-1.md`).
 
@@ -216,3 +217,34 @@ Tambahkan catatan dengan format:
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):**
   - `feat(US-13): add customer order history page with live status timeline and cancellation`
+
+### [US-22] — API autentikasi staf & endpoint transaksi dasar untuk aplikasi Flutter
+
+- **Tanggal:** 1 Desember 2026
+- **Story/Task:** US-22 / Task 16, 17, 18, branch `feature/US-22-api-staf-dan-transaksi`
+- **Dikerjakan oleh:** Shalwa
+- **Perubahan:**
+  - Memasang `laravel/sanctum` (`v4.5.0`) via `composer require` & `php artisan install:api` (menambah `config/sanctum.php`, migration `personal_access_tokens`, konfigurasi `api` di `bootstrap/app.php`, serta trait `HasApiTokens` di `App\Models\User`).
+  - Menambahkan aturan akses API staf: `Role::canAccessApi()`, `User::canAccessStaffApi()`, middleware `App\Http\Middleware\EnsureStaffCanAccessApi`, serta pencabutan seluruh token Sanctum otomatis di `StafController::toggleActive()` saat staf dinonaktifkan.
+  - Membuat `App\Http\Controllers\Api\AuthController` (`login` dengan rate limiting 5x/menit, `me`, `logout`), `App\Http\Requests\Api\LoginRequest`, dan `App\Http\Resources\Api\UserResource`.
+  - Membuat `App\Http\Controllers\Api\TransaksiController` (`storeWalkIn`, `storeCod`, `storeCanvassing`), FormRequest (`StoreWalkInRequest`, `StoreCodRequest`, `StoreCanvassingRequest`), dan `App\Http\Resources\Api\TransaksiResource` pada rute `/api/v1/...` (`routes/api.php`).
+  - Harga dihitung sepenuhnya di server dari `config/auflow.php`, `cabang_id` diambil dari user login (validasi cabang aktif), `cod` memanggil `StatusPesananService::catatStatusAwal()`, dan `canvassing` mencatat status awal `menunggu_verifikasi` ke `riwayat_status` tanpa data pelanggan.
+  - Menyediakan dokumentasi Postman Collection v2.1 di `docs/api/auflow-api.postman_collection.json`.
+  - Menambahkan 25 feature test (`tests/Feature/Api/StaffAuthApiTest.php` dan `tests/Feature/Api/TransaksiApiTest.php`).
+- **Acceptance criteria yang lulus:**
+  - Kasir & Kurir aktif dengan cabang memperoleh token Sanctum saat login; Super Admin, Admin Cabang, akun nonaktif, dan akun tanpa cabang ditolak (403); kredensial salah ditolak (422) dengan rate limit (429).
+  - Token dicabut saat logout maupun ketika akun dinonaktifkan oleh Admin Cabang (`StafController::toggleActive()`).
+  - Endpoint simpan walk-in & galon baru (khusus Kasir), COD manual (khusus Kasir), dan canvassing (khusus Kurir) memvalidasi role, status aktif cabang, batas jumlah `1..500`, total dari `config/auflow.php`, mengabaikan `cabang_id`/`total_harga` palsu dari klien, dan mencatat `riwayat_status`.
+  - Dokumentasi Postman collection tersedia dan seluruh pengujian otomatis lulus.
+- **Tes dan hasil:**
+  - `vendor/bin/pint --dirty`: passed.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **525/525 tests passed (1.995 assertions)**.
+  - `tests/Feature/Api/StaffAuthApiTest.php` (12 tes) & `tests/Feature/Api/TransaksiApiTest.php` (13 tes): **25/25 passed (166 assertions)**.
+  - `npm run build`: asset build sukses.
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Migration `2026_12_01_105827_create_personal_access_tokens_table` belum dijalankan ke database lokal MariaDB (pengujian berjalan di SQLite in-memory); perlu `php artisan migrate` setelah merge.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-22): add Sanctum staff auth API, basic transaction endpoints, and Postman docs`
