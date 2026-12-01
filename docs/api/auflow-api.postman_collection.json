@@ -1,0 +1,273 @@
+{
+  "info": {
+    "_postman_id": "a4c1d880-7b23-4f19-9b1f-22a1b3c4d5e6",
+    "name": "Auflow Mobile API v1 (US-22)",
+    "description": "Dokumentasi REST API autentikasi staf (Kasir & Kurir) dan pencatatan transaksi dasar (Walk-in, COD Manual, Canvassing) untuk aplikasi Android Flutter Auflow.\n\nAturan utama:\n- Hanya peran `kasir` dan `kurir` yang aktif dan memiliki `cabang_id` yang dapat login.\n- `cabang_id`, `total_harga`, dan `status` dihitung dan ditetapkan sepenuhnya di server.\n- Jika akun dinonaktifkan oleh Admin Cabang, token Sanctum otomatis dicabut.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Autentikasi Staf",
+      "description": "Endpoint autentikasi token Laravel Sanctum untuk aplikasi Flutter Kasir dan Kurir.",
+      "item": [
+        {
+          "name": "Login Staf (Kasir / Kurir)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.token) {",
+                  "        pm.collectionVariables.set('token', res.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"kasir@auflow.test\",\n  \"password\": \"password\",\n  \"device_name\": \"flutter-android\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login staf menggunakan email dan password.\n\nRespons:\n- `200 OK`: Mengembalikan `token`, `token_type` (`Bearer`), dan objek `user` (`role`: `kasir` atau `kurir`).\n- `403 Forbidden`: Peran bukan kasir/kurir (mis. `super_admin` / `admin_cabang`), akun nonaktif, atau belum terikat cabang.\n- `422 Unprocessable Entity`: Format input salah atau kredensial tidak cocok.\n- `429 Too Many Requests`: Melebihi batas 5 percobaan gagal per menit."
+          },
+          "response": []
+        },
+        {
+          "name": "Profil Staf Login (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Mengambil profil staf yang sedang login beserta detail cabang aktifnya.\n\nRespons:\n- `200 OK`: Data user & cabang.\n- `401 Unauthorized`: Token tidak ada, kedaluwarsa, atau sudah dicabut.\n- `403 Forbidden`: Akun tidak aktif atau tidak berhak mengakses API."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (Cabut Token Saat Ini)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Mencabut token Bearer yang sedang dipakai sehingga tidak dapat digunakan lagi."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Transaksi Dasar",
+      "description": "Endpoint pencatatan transaksi dari aplikasi Flutter. Harga dihitung otomatis di server dari `config/auflow.php` dan cabang diambil dari profil staf login.",
+      "item": [
+        {
+          "name": "Simpan Transaksi Walk-in & Galon Baru (Khusus Kasir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jenis_item\": \"isi_ulang\",\n  \"jumlah_galon\": 3,\n  \"metode_bayar\": \"tunai\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transaksi/walk-in",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaksi",
+                "walk-in"
+              ]
+            },
+            "description": "Mencatat transaksi walk-in langsung berstatus `selesai`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `jenis_item`: `isi_ulang` (Rp6.000) atau `galon_baru` (sesuai `config('auflow.harga.galon_baru')`).\n- `jumlah_galon`: bilangan bulat `1..500`.\n- `metode_bayar`: `tunai` atau `qr`."
+          },
+          "response": []
+        },
+        {
+          "name": "Simpan Pesanan COD Manual (Khusus Kasir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pemesan\": \"Budi Santoso\",\n  \"no_hp_pemesan\": \"081234567890\",\n  \"alamat_antar\": \"Jl. Utama Dadok Tunggul Hitam No. 12\",\n  \"jumlah_galon\": 2,\n  \"metode_bayar\": \"tunai\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transaksi/cod",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaksi",
+                "cod"
+              ]
+            },
+            "description": "Mencatat pesanan COD manual (dari telepon/WhatsApp) dengan status awal `diproses` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `nama_pemesan`: string, 2–100 karakter.\n- `no_hp_pemesan`: nomor telepon/WhatsApp 9–20 karakter (`0-9`, `+`, `-`, spasi).\n- `alamat_antar`: string, 5–500 karakter.\n- `jumlah_galon`: bilangan bulat `1..500` (Rp7.000/galon).\n- `metode_bayar`: `tunai` atau `qr`."
+          },
+          "response": []
+        },
+        {
+          "name": "Simpan Catatan Canvassing (Khusus Kurir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_galon\": 5,\n  \"metode_bayar\": \"qr\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transaksi/canvassing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transaksi",
+                "canvassing"
+              ]
+            },
+            "description": "Mencatat penjualan canvassing keliling oleh kurir (tanpa data pelanggan) berstatus awal `menunggu_verifikasi` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kurir` aktif pada cabang aktif (`kasir` ditolak `403`).\n\nField:\n- `jumlah_galon`: bilangan bulat `1..500` (Rp7.000/galon isi ulang).\n- `metode_bayar`: `tunai` atau `qr`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

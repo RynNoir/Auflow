@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Enums\JenisItem;
+use App\Enums\Kanal;
+use App\Enums\MetodePembayaran;
+use App\Enums\Role;
+use App\Enums\StatusTransaksi;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreCanvassingRequest;
+use App\Http\Requests\Api\StoreCodRequest;
+use App\Http\Requests\Api\StoreWalkInRequest;
+use App\Http\Resources\Api\TransaksiResource;
+use App\Models\RiwayatStatus;
+use App\Models\Transaksi;
+use App\Models\User;
+use App\Services\StatusPesananService;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class TransaksiController extends Controller
+{
+    public function __construct(
+        private readonly StatusPesananService $statusPesananService,
+    ) {}
+
+    /**
+     * Simpan transaksi walk-in & galon baru oleh Kasir (PRD §7.C, §7.J).
+     *
+     * @throws ValidationException
+     */
+    public function storeWalkIn(StoreWalkInRequest $request): JsonResponse
+    {
+        $kasir = $this->stafAktifCabangAktif($request, Role::Kasir);
+
+        $itemEnum = JenisItem::from($request->string('jenis_item')->toString());
+        $metodeEnum = MetodePembayaran::from($request->string('metode_bayar')->toString());
+        $jumlah = $request->integer('jumlah_galon');
+
+        $hargaConfig = match ($itemEnum) {
+            JenisItem::GalonBaru => config('auflow.harga.galon_baru'),
+            JenisItem::IsiUlang => config('auflow.harga.walk_in'),
+        };
+
+        if ($hargaConfig === null || (int) $hargaConfig <= 0) {
+            throw ValidationException::withMessages([
+                'jenis_item' => [__('Harga untuk jenis item yang dipilih belum tersedia.')],
+            ]);
+        }
+
+        $totalHarga = $jumlah * (int) $hargaConfig;
+
+        $transaksi = new Transaksi;
+        $transaksi->cabang_id = (int) $kasir->cabang_id;
+        $transaksi->pelanggan_id = null;
+        $transaksi->kurir_id = null;
+        $transaksi->jenis_kanal = Kanal::WalkIn;
+        $transaksi->jenis_item = $itemEnum;
+        $transaksi->jumlah_galon = $jumlah;
+        $transaksi->total_harga = $totalHarga;
+        $transaksi->metode_bayar = $metodeEnum;
+        $transaksi->status = StatusTransaksi::Selesai;
+        $transaksi->tanggal = CarbonImmutable::today();
+        $transaksi->nama_pemesan = null;
+        $transaksi->no_hp_pemesan = null;
+        $transaksi->alamat_antar = null;
+        $transaksi->dicatat_oleh = (int) $kasir->id;
+        $transaksi->diverifikasi_oleh = null;
+        $transaksi->save();
+
+        $transaksi->load('cabang');
+
+        return response()->json([
+            'message' => __('Transaksi walk-in berhasil disimpan.'),
+            'data' => new TransaksiResource($transaksi),
+        ], 201);
+    }
+
+    /**
+     * Simpan pesanan COD manual oleh Kasir (PRD §7.D, §7.J).
+     */
+    public function storeCod(StoreCodRequest $request): JsonResponse
+    {
+        $kasir = $this->stafAktifCabangAktif($request, Role::Kasir);
+
+        $jumlah = $request->integer('jumlah_galon');
+        $hargaSatuan = (int) config('auflow.harga.cod', 7000);
+        $totalHarga = $jumlah * $hargaSatuan;
+        $metodeEnum = MetodePembayaran::from($request->string('metode_bayar')->toString());
+
+        $pesanan = DB::transaction(function () use ($kasir, $request, $jumlah, $totalHarga, $metodeEnum): Transaksi {
+            $transaksi = new Transaksi;
+            $transaksi->cabang_id = (int) $kasir->cabang_id;
+            $transaksi->pelanggan_id = null;
+            $transaksi->kurir_id = null;
+            $transaksi->jenis_kanal = Kanal::Cod;
+            $transaksi->jenis_item = JenisItem::IsiUlang;
+            $transaksi->jumlah_galon = $jumlah;
+            $transaksi->total_harga = $totalHarga;
+            $transaksi->metode_bayar = $metodeEnum;
+            $transaksi->status = StatusTransaksi::Diproses;
+            $transaksi->tanggal = CarbonImmutable::today();
+            $transaksi->nama_pemesan = trim($request->string('nama_pemesan')->toString());
+            $transaksi->no_hp_pemesan = trim($request->string('no_hp_pemesan')->toString());
+            $transaksi->alamat_antar = trim($request->string('alamat_antar')->toString());
+            $transaksi->dicatat_oleh = (int) $kasir->id;
+            $transaksi->diverifikasi_oleh = null;
+            $transaksi->save();
+
+            $this->statusPesananService->catatStatusAwal($transaksi, $kasir);
+
+            return $transaksi;
+        });
+
+        $pesanan->load('cabang');
+
+        return response()->json([
+            'message' => __('Pesanan COD manual berhasil disimpan.'),
+            'data' => new TransaksiResource($pesanan),
+        ], 201);
+    }
+
+    /**
+     * Simpan catatan penjualan canvassing oleh Kurir (PRD §7.F, §7.J).
+     */
+    public function storeCanvassing(StoreCanvassingRequest $request): JsonResponse
+    {
+        $kurir = $this->stafAktifCabangAktif($request, Role::Kurir);
+
+        $jumlah = $request->integer('jumlah_galon');
+        $hargaSatuan = (int) config('auflow.harga.cod', 7000);
+        $totalHarga = $jumlah * $hargaSatuan;
+        $metodeEnum = MetodePembayaran::from($request->string('metode_bayar')->toString());
+
+        $catatan = DB::transaction(function () use ($kurir, $jumlah, $totalHarga, $metodeEnum): Transaksi {
+            $transaksi = new Transaksi;
+            $transaksi->cabang_id = (int) $kurir->cabang_id;
+            $transaksi->pelanggan_id = null;
+            $transaksi->kurir_id = (int) $kurir->id;
+            $transaksi->jenis_kanal = Kanal::Canvassing;
+            $transaksi->jenis_item = JenisItem::IsiUlang;
+            $transaksi->jumlah_galon = $jumlah;
+            $transaksi->total_harga = $totalHarga;
+            $transaksi->metode_bayar = $metodeEnum;
+            $transaksi->status = StatusTransaksi::MenungguVerifikasi;
+            $transaksi->tanggal = CarbonImmutable::today();
+            $transaksi->nama_pemesan = null;
+            $transaksi->no_hp_pemesan = null;
+            $transaksi->alamat_antar = null;
+            $transaksi->dicatat_oleh = (int) $kurir->id;
+            $transaksi->diverifikasi_oleh = null;
+            $transaksi->save();
+
+            $riwayat = new RiwayatStatus;
+            $riwayat->transaksi_id = $transaksi->id;
+            $riwayat->status_lama = null;
+            $riwayat->status_baru = StatusTransaksi::MenungguVerifikasi;
+            $riwayat->diubah_oleh_staff = (int) $kurir->id;
+            $riwayat->diubah_oleh_pelanggan = null;
+            $riwayat->catatan = null;
+            $riwayat->save();
+
+            return $transaksi;
+        });
+
+        $catatan->load('cabang');
+
+        return response()->json([
+            'message' => __('Catatan canvassing berhasil disimpan dan menunggu verifikasi kasir.'),
+            'data' => new TransaksiResource($catatan),
+        ], 201);
+    }
+
+    /**
+     * Pastikan staf sesuai peran yang diizinkan, aktif, dan terikat pada cabang aktif.
+     */
+    private function stafAktifCabangAktif(Request $request, Role $peranWajib): User
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+
+        if (! $user instanceof User || $user->role !== $peranWajib || ! $user->canAccessStaffApi()) {
+            abort(403, __('Peran Anda tidak berhak melakukan operasi ini.'));
+        }
+
+        $user->loadMissing('cabang');
+
+        if (! $user->cabang || ! $user->cabang->is_active) {
+            abort(403, __('Cabang Anda sedang tidak aktif. Transaksi tidak dapat disimpan.'));
+        }
+
+        return $user;
+    }
+}
