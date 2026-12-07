@@ -90,8 +90,11 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1. Periksa juga catatan di `sprint-
 - **US-20:** pakai `Transaksi::ringkasanPerCabangDanKanal($dari, $sampai, $cabangId)` dan scope `sah()` dari US-04. Aturan hitungnya sudah diuji di `tests/Feature/Dashboard/SuperAdminDashboardTest.php`. Grafik masih butuh keputusan library (PRD §16 no. 5); dasbor US-04 memakai batang Tailwind.
 - **US-20 (ditambahkan 20 Nov 2026):** PO menyisipkan rekap kinerja kurir per periode ke AC US-20 (bagian dari fitur pantau kurir; pantauan harian ada di US-27, Sprint 4). Data dari `transaksi` kanal COD: `kurir_id`, status `selesai`/`dibatalkan`, `jumlah_galon`, dan `total_harga` bermetode tunai. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning/Review.
 - **US-20 (ditambahkan 29 Nov 2026, dari US-19):** total pengeluaran per periode dari `Pengeluaran::query()->where('cabang_id', …)` dengan scope `dalamBulan($bulan)`; untuk periode harian/mingguan buat filter tanggal sendiri. `jumlah` disimpan sebagai bilangan bulat Rupiah. Label kategori dari `Pengeluaran::daftarKategori()` (`config/auflow.php`).
+- **US-20 (ditambahkan 7 Des 2026, hasil US-20):** agregasi laporan tersedia di `App\Services\LaporanPenjualanService` (`buatLaporan()`, `rentangPeriode()`, `labelPeriode()`) dan halaman Livewire `pages::cabang.laporan` (`route('cabang.laporan')`). Batang komposisi per kanal memakai Tailwind murni (tanpa library grafik tambahan).
 - **US-21:** password pelanggan ada di `pelanggan.password` (cast `hashed`). Penanda "wajib ganti password" belum ada di ERD dan perlu disepakati.
+- **US-21 (ditambahkan 7 Des 2026, hasil US-21):** kolom `pelanggan.wajib_ganti_password` (boolean, default `false`) dan middleware `EnsureCustomerPasswordUpdated` memaksa pelanggan mengganti password sementara sebelum mengakses halaman portal lain; `Pelanggan::hasPassword()` membedakan akun nomor HP dengan akun Google murni. Tautan `wa.me` detail pesanan ada di `pages/pelanggan/⚡riwayat.blade.php` memakai `config('services.admin_whatsapp_number')`.
 - **US-22:** `Role::canAccessWeb()` hanya untuk website. API Android butuh aturannya sendiri (hanya Kasir dan Kurir yang aktif dan punya cabang). Laravel Sanctum belum terpasang.
+- **US-22 (ditambahkan 1 Des 2026):** API v1 sudah siap di `routes/api.php` (`/api/v1/auth/{login,me,logout}` dan `/api/v1/transaksi/{walk-in,cod,canvassing}`) dengan middleware `auth:sanctum` + `EnsureStaffCanAccessApi`, `Role::canAccessApi()`, `User::canAccessStaffApi()`, pencabutan token saat staf dinonaktifkan (`StafController::toggleActive()`), serta Postman collection di `docs/api/auflow-api.postman_collection.json`. Setelah merge perlu `php artisan migrate` untuk tabel `personal_access_tokens`. Endpoint lanjutan (tugas kurir, ubah status COD, perbaikan canvassing, verifikasi/penugasan) dilanjutkan di Sprint 4.
 - **US-30:** model `Pelanggan` dan `User` perlu trait `Notifiable`. `User` sudah memilikinya, `Pelanggan` belum.
 - **US-22 dan Android (ditambahkan 29 Nov 2026, dari US-30):** notifikasi kurir (`KurirDitugaskanNotification`) sudah tersimpan di tabel `notifications`, tetapi belum ada yang menampilkannya. API kurir cukup membaca `$user->notifications()` / `unreadNotifications()` dan menandai dibaca. Notifikasi dipicu dari `StatusPesananService`, jadi perubahan status lewat API ikut mengirim notifikasi ke pelanggan.
 - **Akun uji:** `php artisan db:seed` membuat akun default per peran staf (lihat `sprint-1.md`).
@@ -253,3 +256,93 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-30): add in-app notifications for orders, courier assignment, and status changes`
+### [US-22] — API autentikasi staf & endpoint transaksi dasar untuk aplikasi Flutter
+
+- **Tanggal:** 1 Desember 2026
+- **Story/Task:** US-22 / Task 16, 17, 18, branch `feature/US-22-api-staf-dan-transaksi`
+- **Dikerjakan oleh:** Shalwa
+- **Perubahan:**
+  - Memasang `laravel/sanctum` (`v4.5.0`) via `composer require` & `php artisan install:api` (menambah `config/sanctum.php`, migration `personal_access_tokens`, konfigurasi `api` di `bootstrap/app.php`, serta trait `HasApiTokens` di `App\Models\User`).
+  - Menambahkan aturan akses API staf: `Role::canAccessApi()`, `User::canAccessStaffApi()`, middleware `App\Http\Middleware\EnsureStaffCanAccessApi`, serta pencabutan seluruh token Sanctum otomatis di `StafController::toggleActive()` saat staf dinonaktifkan.
+  - Membuat `App\Http\Controllers\Api\AuthController` (`login` dengan rate limiting 5x/menit, `me`, `logout`), `App\Http\Requests\Api\LoginRequest`, dan `App\Http\Resources\Api\UserResource`.
+  - Membuat `App\Http\Controllers\Api\TransaksiController` (`storeWalkIn`, `storeCod`, `storeCanvassing`), FormRequest (`StoreWalkInRequest`, `StoreCodRequest`, `StoreCanvassingRequest`), dan `App\Http\Resources\Api\TransaksiResource` pada rute `/api/v1/...` (`routes/api.php`).
+  - Harga dihitung sepenuhnya di server dari `config/auflow.php`, `cabang_id` diambil dari user login (validasi cabang aktif), `cod` memanggil `StatusPesananService::catatStatusAwal()`, dan `canvassing` mencatat status awal `menunggu_verifikasi` ke `riwayat_status` tanpa data pelanggan.
+  - Menyediakan dokumentasi Postman Collection v2.1 di `docs/api/auflow-api.postman_collection.json`.
+  - Menambahkan 25 feature test (`tests/Feature/Api/StaffAuthApiTest.php` dan `tests/Feature/Api/TransaksiApiTest.php`).
+- **Acceptance criteria yang lulus:**
+  - Kasir & Kurir aktif dengan cabang memperoleh token Sanctum saat login; Super Admin, Admin Cabang, akun nonaktif, dan akun tanpa cabang ditolak (403); kredensial salah ditolak (422) dengan rate limit (429).
+  - Token dicabut saat logout maupun ketika akun dinonaktifkan oleh Admin Cabang (`StafController::toggleActive()`).
+  - Endpoint simpan walk-in & galon baru (khusus Kasir), COD manual (khusus Kasir), dan canvassing (khusus Kurir) memvalidasi role, status aktif cabang, batas jumlah `1..500`, total dari `config/auflow.php`, mengabaikan `cabang_id`/`total_harga` palsu dari klien, dan mencatat `riwayat_status`.
+  - Dokumentasi Postman collection tersedia dan seluruh pengujian otomatis lulus.
+- **Tes dan hasil:**
+  - `vendor/bin/pint --dirty`: passed.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **525/525 tests passed (1.995 assertions)**.
+  - `tests/Feature/Api/StaffAuthApiTest.php` (12 tes) & `tests/Feature/Api/TransaksiApiTest.php` (13 tes): **25/25 passed (166 assertions)**.
+  - `npm run build`: asset build sukses.
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Migration `2026_12_01_105827_create_personal_access_tokens_table` belum dijalankan ke database lokal MariaDB (pengujian berjalan di SQLite in-memory); perlu `php artisan migrate` setelah merge.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-22): add Sanctum staff auth API, basic transaction endpoints, and Postman docs`
+
+### [US-20] — Laporan penjualan otomatis harian/mingguan/bulanan
+
+- **Tanggal:** 7 Desember 2026
+- **Story/Task:** US-20 / Task 9, 10, 11, 12, branch `feature/US-20-laporan-penjualan`
+- **Dikerjakan oleh:** Fikri
+- **Perubahan:**
+  - Membuat service `App\Services\LaporanPenjualanService` untuk menghitung pendapatan transaksi sah (`walk_in` selesai, `cod` selesai, `canvassing` tervalidasi via `Transaksi::ringkasanPerCabangDanKanal()` & `scopeSah()`), rincian pengeluaran per kategori (`Pengeluaran::daftarKategori()`), selisih bersih, ringkasan per cabang (untuk Super Admin), rekap harian, dan rekap kinerja kurir COD (antaran selesai, dibatalkan, galon terantar, setoran tunai COD).
+  - Membuat halaman Livewire `resources/views/pages/cabang/⚡laporan.blade.php` (`pages::cabang.laporan`) dengan filter periode `harian`/`mingguan`/`bulanan`, navigasi periode, tanggal acuan, filter cabang khusus Super Admin, grafik batang horizontal Tailwind per kanal, empty/loading/error state, serta otorisasi server-side dan penguncian `cabang_id` untuk Admin Cabang.
+  - Menambahkan route `cabang.laporan` (`/cabang/laporan`) di `routes/web.php` dan menu sidebar `Laporan` untuk Super Admin dan Admin Cabang di `resources/views/layouts/app/sidebar.blade.php`.
+  - Membuat feature test `tests/Feature/Cabang/LaporanPenjualanTest.php` (11 tes, 69 assertions).
+- **Acceptance criteria yang lulus:**
+  - Admin Cabang melihat pendapatan per periode (`harian`, `mingguan`, `bulanan`) dan per kanal, total pengeluaran, serta selisihnya dengan isolasi ketat ke cabangnya.
+  - Hanya transaksi sah (`walk_in` selesai, `cod` selesai, `canvassing` tervalidasi) yang dihitung; pesanan berjalan/batal dan canvassing menunggu/ditolak tidak dihitung.
+  - Super Admin melihat gabungan cabang pilot (beserta ringkasan per cabang) dan dapat memfilter satu cabang tertentu.
+  - Rekap kinerja kurir per periode menampilkan antaran COD selesai, dibatalkan, galon terantar, dan setoran tunai COD.
+- **Tes dan hasil:**
+  - `php vendor\bin\pint --dirty`: passed.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **536/536 tests passed (2.064 assertions)**.
+  - `php artisan test tests/Feature/Cabang/LaporanPenjualanTest.php`: **11/11 passed (69 assertions)**.
+  - `npm run build`: asset build sukses (`1.14s`).
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Belum diuji pada MariaDB lokal dan belum diverifikasi visual secara langsung di browser.
+  - Keputusan terbuka PO yang dipakai sementara: grafik memakai batang Tailwind tanpa library eksternal (PRD §16 no. 5), tanpa ekspor CSV/PDF (`docs/design/README.md` §09), periode mingguan memakai Senin–Minggu.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-20): add automated sales, expense, and courier performance report`
+
+### [US-21] — Reset password pelanggan manual & tautan WhatsApp
+
+- **Tanggal:** 7 Desember 2026
+- **Story/Task:** US-21 / Task 13, 14, 15 (dilanjutkan dari bagian Velisa), branch `feature/US-21-reset-password-pelanggan`
+- **Dikerjakan oleh:** Velisa / Reyhan (melanjutkan bagian Velisa)
+- **Perubahan:**
+  - Migration `2026_12_07_190820_add_wajib_ganti_password_to_pelanggan_table` menambah kolom `wajib_ganti_password` (boolean, default `false`) di tabel `pelanggan`; diperbarui di `App\Models\Pelanggan` (`hasPassword()`, cast `boolean`) dan `Database\Factories\PelangganFactory` (`wajibGantiPassword()`).
+  - Halaman Livewire staf `resources/views/pages/cabang/⚡reset-password-pelanggan.blade.php` (`route('cabang.reset-password-pelanggan')`) dan menu sidebar `Reset Password Pelanggan` khusus Kasir dan Admin Cabang: pencarian akun berdasarkan nomor HP ter-normalisasi (`CustomerPhoneService`), tampilan ringkas data verifikasi identitas, penolakan aman untuk akun Google tanpa password, checkbox wajib verifikasi identitas, input password sementara min. 8 karakter + tombol `Buat Acak`, rotasi `remember_token`, serta kartu hasil + tautan manual `wa.me` ke nomor pelanggan.
+  - Middleware `App\Http\Middleware\EnsureCustomerPasswordUpdated` (terdaftar di `bootstrap/app.php`) dan pengecekan pada `CustomerAuthController::login()` untuk mengarahkan dan memaksa pelanggan yang `wajib_ganti_password = true` mengganti password sementara di `resources/views/pages/pelanggan/⚡ubah-password.blade.php` (`route('pelanggan.password.edit')`) sebelum mengakses rute lain.
+  - Halaman `pelanggan.password.edit` juga mendukung ubah password mandiri (verifikasi kata sandi saat ini, kata sandi baru min. 8 karakter & berbeda dari kata sandi sebelumnya) serta menolak akun Google murni. Tautan `Ubah Password` ditambahkan di `resources/views/components/customer-navbar.blade.php` (desktop & mobile) hanya untuk akun ber-password.
+  - Tautan `wa.me` dengan teks terisi otomatis (tanpa status "terkirim") diperjelas di halaman lupa password (`customer-login.blade.php`) dan ditambahkan pada setiap kartu detail pesanan (aktif & riwayat) di `resources/views/pages/pelanggan/⚡riwayat.blade.php`.
+  - Feature test: `tests/Feature/Cabang/ResetPasswordPelangganTest.php` (13 tes) dan `tests/Feature/Pelanggan/UbahPasswordPelangganTest.php` (7 tes).
+- **Acceptance criteria yang lulus:**
+  - Kasir & Admin Cabang aktif dapat mencari akun nomor HP, memverifikasi identitas, dan membuat password sementara (akun Google murni, Super Admin, Kurir, Pelanggan, tamu, serta cabang null/nonaktif ditangani aman).
+  - Pelanggan yang login dengan password sementara otomatis diarahkan dan diblokir dari halaman lain sampai mengganti password.
+  - Pelanggan ber-password dapat mengubah password sendiri lewat halaman Ubah Password.
+  - Tautan `wa.me` tersedia di halaman lupa password & detail pesanan tanpa mengklaim status terkirim.
+- **Tes dan hasil:**
+  - `vendor/bin/pint --dirty --format agent`: passed.
+  - `php artisan test tests/Feature/Cabang/ResetPasswordPelangganTest.php tests/Feature/Pelanggan/UbahPasswordPelangganTest.php`: **20/20 passed (123 assertions)**.
+  - `composer test` (dengan `SEED_SUPERADMIN_EMAIL=superadmin@auflow.test` menyesuaikan `.env` pasca rename Auflow): Pint passed, PHPStan 0 error, PHPUnit **556/556 passed (2.186 assertions)**. *(Tanpa override env tersebut, 3 tes di `DatabaseSeederTest` gagal karena `.env` lokal masih `superadmin@sigalon.test`.)*
+  - `npm run build`: asset build sukses (`5.08s`).
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Belum diuji di MariaDB lokal (migration `add_wajib_ganti_password_to_pelanggan_table` belum dijalankan di DB lokal) dan belum diverifikasi visual di browser.
+  - Keputusan terbuka untuk konfirmasi PO: (1) penambahan kolom `wajib_ganti_password`, (2) opsi input manual + tombol acak password sementara, (3) staf dapat mereset akun nomor HP pelanggan lintas cabang karena `pelanggan` tidak terikat cabang, (4) tautan `wa.me` detail pesanan memakai `config('services.admin_whatsapp_number')` karena tabel `cabang` belum punya kolom WhatsApp per cabang.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-21): add manual customer password reset, forced temp-password change, and wa.me links`

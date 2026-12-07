@@ -13,6 +13,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * @property int $id
@@ -34,8 +36,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable
 {
+    /** @use HasApiTokens<PersonalAccessToken> */
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -78,6 +81,16 @@ class User extends Authenticatable
         return $this->is_active
             && $this->role->canAccessWeb()
             && (! $this->role->requiresCabang() || $this->cabang_id !== null);
+    }
+
+    /**
+     * Akun boleh memakai REST API Android: aktif, perannya Kasir atau Kurir, dan sudah terikat cabang.
+     */
+    public function canAccessStaffApi(): bool
+    {
+        return $this->is_active
+            && $this->role->canAccessApi()
+            && $this->cabang_id !== null;
     }
 
     /**

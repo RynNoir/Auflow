@@ -1,0 +1,20 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\TransaksiController;
+use App\Http\Middleware\EnsureStaffCanAccessApi;
+use Illuminate\Support\Facades\Route;
+
+// [US-22] REST API v1 autentikasi staf & transaksi dasar untuk aplikasi Flutter
+Route::prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+
+    Route::middleware(['auth:sanctum', EnsureStaffCanAccessApi::class])->group(function (): void {
+        Route::get('auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+        Route::post('transaksi/walk-in', [TransaksiController::class, 'storeWalkIn'])->name('transaksi.walk-in');
+        Route::post('transaksi/cod', [TransaksiController::class, 'storeCod'])->name('transaksi.cod');
+        Route::post('transaksi/canvassing', [TransaksiController::class, 'storeCanvassing'])->name('transaksi.canvassing');
+    });
+});

@@ -119,6 +119,11 @@ class StafController extends Controller
         $user->is_active = ! $user->is_active;
         $user->save();
 
+        // PRD §7.J: token API Android wajib dicabut ketika akun staf dinonaktifkan.
+        if (! $user->is_active) {
+            $user->tokens()->delete();
+        }
+
         $pesan = $user->is_active
             ? __('Akun staf berhasil diaktifkan.')
             : __('Akun staf berhasil dinonaktifkan.');

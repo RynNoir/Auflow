@@ -31,6 +31,9 @@ Route::middleware(['auth:pelanggan'])->group(function () {
 
     // [US-13] Pelanggan: melihat riwayat, status, dan linimasa pesanan
     Route::livewire('pelanggan/riwayat', 'pages::pelanggan.riwayat')->name('pelanggan.riwayat');
+
+    // [US-21] Pelanggan: ubah kata sandi & ganti kata sandi sementara
+    Route::livewire('pelanggan/ubah-password', 'pages::pelanggan.ubah-password')->name('pelanggan.password.edit');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -92,6 +95,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // [US-19] Admin Cabang: pencatatan pengeluaran depot
     Route::livewire('cabang/pengeluaran', 'pages::cabang.pengeluaran')->name('cabang.pengeluaran');
+
+    // [US-20] Admin Cabang & Super Admin: laporan penjualan otomatis, pengeluaran, dan rekap kurir
+    Route::livewire('cabang/laporan', 'pages::cabang.laporan')->name('cabang.laporan');
+
+    // [US-21] Kasir & Admin Cabang: reset kata sandi pelanggan akun nomor HP secara manual
+    Route::livewire('cabang/reset-password-pelanggan', 'pages::cabang.reset-password-pelanggan')->name('cabang.reset-password-pelanggan');
 });
 
 require __DIR__.'/settings.php';

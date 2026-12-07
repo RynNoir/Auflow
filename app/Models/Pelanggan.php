@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
  * @property string|null $google_id
  * @property string|null $google_avatar
  * @property string|null $password
+ * @property bool $wajib_ganti_password
  * @property string|null $alamat
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
@@ -45,7 +46,16 @@ class Pelanggan extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'wajib_ganti_password' => 'boolean',
         ];
+    }
+
+    /**
+     * Apakah akun memiliki kata sandi (akun nomor HP, bukan akun Google murni).
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password !== null && $this->password !== '';
     }
 
     /**
