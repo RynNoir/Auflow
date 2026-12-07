@@ -74,6 +74,15 @@
                         >
                             {{ __('Pesanan Saya') }}
                         </a>
+                        @if($pelanggan->hasPassword())
+                            <a
+                                href="{{ route('pelanggan.password.edit') }}"
+                                class="text-sm font-semibold {{ request()->routeIs('pelanggan.password.edit') ? 'text-primary' : 'text-muted hover:text-primary' }} transition"
+                                data-test="customer-password-link"
+                            >
+                                {{ __('Ubah Password') }}
+                            </a>
+                        @endif
                         @if(! $pelanggan->no_hp)
                             <a
                                 href="{{ route('customer.phone.edit') }}"
@@ -211,6 +220,15 @@
                 >
                     {{ __('Pesanan Saya') }}
                 </a>
+                @if($pelangganMobile->hasPassword())
+                    <a
+                        href="{{ route('pelanggan.password.edit') }}"
+                        class="w-full text-center rounded-lg border border-line bg-white py-2 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
+                        data-test="customer-password-link-mobile"
+                    >
+                        {{ __('Ubah Password') }}
+                    </a>
+                @endif
                 <div class="flex items-center justify-between pt-2">
                         <div class="flex items-center gap-2">
                             @if(! $pelangganMobile->no_hp)

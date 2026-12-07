@@ -187,10 +187,15 @@
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="text-xs font-semibold text-primary hover:underline"
+                                        data-test="lupa-password-wa-link"
                                     >
                                         {{ __('Lupa Kata Sandi? Bantuan Admin') }}
                                     </a>
                                 </div>
+
+                                <p class="rounded-lg border border-line bg-surface-low/60 px-3 py-2 text-[11px] leading-relaxed text-muted">
+                                    {{ __('Lupa kata sandi akun nomor HP? Hubungi admin/kasir depot lewat tautan WhatsApp di atas untuk verifikasi identitas dan mendapatkan kata sandi sementara.') }}
+                                </p>
 
                                 <flux:button
                                     variant="primary"

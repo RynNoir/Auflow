@@ -33,6 +33,7 @@ class PelangganFactory extends Factory
             'google_id' => null,
             'google_avatar' => null,
             'password' => static::$password ??= Hash::make('password'),
+            'wajib_ganti_password' => false,
             'alamat' => null,
             'remember_token' => Str::random(10),
         ];
@@ -48,6 +49,17 @@ class PelangganFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'google_id' => (string) fake()->unique()->numerify('#####################'),
             'password' => null,
+            'wajib_ganti_password' => false,
+        ]);
+    }
+
+    /**
+     * Akun dengan password sementara yang wajib diganti saat login (US-21).
+     */
+    public function wajibGantiPassword(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'wajib_ganti_password' => true,
         ]);
     }
 }

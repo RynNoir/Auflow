@@ -29,8 +29,8 @@ class CustomerAuthController extends Controller
             return redirect()->route('home');
         }
 
-        $adminWhatsapp = (string) config('services.admin_whatsapp_number', '6281200000000');
-        $helpMessage = 'Halo Admin Auflow, saya butuh bantuan terkait kata sandi akun pelanggan saya.';
+        $adminWhatsapp = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) ?: '6281200000000';
+        $helpMessage = 'Halo Admin Auflow, saya lupa kata sandi akun pelanggan saya dan mohon bantuan reset kata sandi.';
         $whatsappUrl = 'https://wa.me/'.$adminWhatsapp.'?text='.rawurlencode($helpMessage);
 
         return view('pages.auth.customer-login', [
@@ -73,6 +73,12 @@ class CustomerAuthController extends Controller
 
         Auth::guard('pelanggan')->login($pelanggan, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        if ($pelanggan->wajib_ganti_password) {
+            return redirect()
+                ->route('pelanggan.password.edit')
+                ->with('status', __('Anda menggunakan kata sandi sementara. Silakan buat kata sandi baru terlebih dahulu.'));
+        }
 
         return redirect()->intended(route('home'));
     }

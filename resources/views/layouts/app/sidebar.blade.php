@@ -123,6 +123,13 @@
                     wire:navigate>
                     {{ __('Transaksi') }}
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="key" :href="route('cabang.reset-password-pelanggan')"
+                    :current="request()->routeIs('cabang.reset-password-pelanggan*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Reset Password Pelanggan') }}
+                </flux:sidebar.item>
             @endif
 
             @if ($currentUser->isSuperAdmin() || $currentUser->isAdminCabang())
