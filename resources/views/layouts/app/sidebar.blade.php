@@ -124,6 +124,15 @@
                     {{ __('Transaksi') }}
                 </flux:sidebar.item>
             @endif
+
+            @if ($currentUser->isSuperAdmin() || $currentUser->isAdminCabang())
+                <flux:sidebar.item icon="chart-bar" :href="route('cabang.laporan')"
+                    :current="request()->routeIs('cabang.laporan*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Laporan') }}
+                </flux:sidebar.item>
+            @endif
         </flux:sidebar.nav>
 
         <flux:spacer />

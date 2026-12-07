@@ -90,6 +90,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1. Periksa juga catatan di `sprint-
 - **US-20:** pakai `Transaksi::ringkasanPerCabangDanKanal($dari, $sampai, $cabangId)` dan scope `sah()` dari US-04. Aturan hitungnya sudah diuji di `tests/Feature/Dashboard/SuperAdminDashboardTest.php`. Grafik masih butuh keputusan library (PRD §16 no. 5); dasbor US-04 memakai batang Tailwind.
 - **US-20 (ditambahkan 20 Nov 2026):** PO menyisipkan rekap kinerja kurir per periode ke AC US-20 (bagian dari fitur pantau kurir; pantauan harian ada di US-27, Sprint 4). Data dari `transaksi` kanal COD: `kurir_id`, status `selesai`/`dibatalkan`, `jumlah_galon`, dan `total_harga` bermetode tunai. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning/Review.
 - **US-20 (ditambahkan 29 Nov 2026, dari US-19):** total pengeluaran per periode dari `Pengeluaran::query()->where('cabang_id', …)` dengan scope `dalamBulan($bulan)`; untuk periode harian/mingguan buat filter tanggal sendiri. `jumlah` disimpan sebagai bilangan bulat Rupiah. Label kategori dari `Pengeluaran::daftarKategori()` (`config/auflow.php`).
+- **US-20 (ditambahkan 7 Des 2026, hasil US-20):** agregasi laporan tersedia di `App\Services\LaporanPenjualanService` (`buatLaporan()`, `rentangPeriode()`, `labelPeriode()`) dan halaman Livewire `pages::cabang.laporan` (`route('cabang.laporan')`). Batang komposisi per kanal memakai Tailwind murni (tanpa library grafik tambahan).
 - **US-21:** password pelanggan ada di `pelanggan.password` (cast `hashed`). Penanda "wajib ganti password" belum ada di ERD dan perlu disepakati.
 - **US-22:** `Role::canAccessWeb()` hanya untuk website. API Android butuh aturannya sendiri (hanya Kasir dan Kurir yang aktif dan punya cabang). Laravel Sanctum belum terpasang.
 - **US-22 (ditambahkan 1 Des 2026):** API v1 sudah siap di `routes/api.php` (`/api/v1/auth/{login,me,logout}` dan `/api/v1/transaksi/{walk-in,cod,canvassing}`) dengan middleware `auth:sanctum` + `EnsureStaffCanAccessApi`, `Role::canAccessApi()`, `User::canAccessStaffApi()`, pencabutan token saat staf dinonaktifkan (`StafController::toggleActive()`), serta Postman collection di `docs/api/auflow-api.postman_collection.json`. Setelah merge perlu `php artisan migrate` untuk tabel `personal_access_tokens`. Endpoint lanjutan (tugas kurir, ubah status COD, perbaikan canvassing, verifikasi/penugasan) dilanjutkan di Sprint 4.
@@ -248,3 +249,32 @@ Tambahkan catatan dengan format:
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):**
   - `feat(US-22): add Sanctum staff auth API, basic transaction endpoints, and Postman docs`
+
+### [US-20] — Laporan penjualan otomatis harian/mingguan/bulanan
+
+- **Tanggal:** 7 Desember 2026
+- **Story/Task:** US-20 / Task 9, 10, 11, 12, branch `feature/US-20-laporan-penjualan`
+- **Dikerjakan oleh:** Fikri
+- **Perubahan:**
+  - Membuat service `App\Services\LaporanPenjualanService` untuk menghitung pendapatan transaksi sah (`walk_in` selesai, `cod` selesai, `canvassing` tervalidasi via `Transaksi::ringkasanPerCabangDanKanal()` & `scopeSah()`), rincian pengeluaran per kategori (`Pengeluaran::daftarKategori()`), selisih bersih, ringkasan per cabang (untuk Super Admin), rekap harian, dan rekap kinerja kurir COD (antaran selesai, dibatalkan, galon terantar, setoran tunai COD).
+  - Membuat halaman Livewire `resources/views/pages/cabang/⚡laporan.blade.php` (`pages::cabang.laporan`) dengan filter periode `harian`/`mingguan`/`bulanan`, navigasi periode, tanggal acuan, filter cabang khusus Super Admin, grafik batang horizontal Tailwind per kanal, empty/loading/error state, serta otorisasi server-side dan penguncian `cabang_id` untuk Admin Cabang.
+  - Menambahkan route `cabang.laporan` (`/cabang/laporan`) di `routes/web.php` dan menu sidebar `Laporan` untuk Super Admin dan Admin Cabang di `resources/views/layouts/app/sidebar.blade.php`.
+  - Membuat feature test `tests/Feature/Cabang/LaporanPenjualanTest.php` (11 tes, 69 assertions).
+- **Acceptance criteria yang lulus:**
+  - Admin Cabang melihat pendapatan per periode (`harian`, `mingguan`, `bulanan`) dan per kanal, total pengeluaran, serta selisihnya dengan isolasi ketat ke cabangnya.
+  - Hanya transaksi sah (`walk_in` selesai, `cod` selesai, `canvassing` tervalidasi) yang dihitung; pesanan berjalan/batal dan canvassing menunggu/ditolak tidak dihitung.
+  - Super Admin melihat gabungan cabang pilot (beserta ringkasan per cabang) dan dapat memfilter satu cabang tertentu.
+  - Rekap kinerja kurir per periode menampilkan antaran COD selesai, dibatalkan, galon terantar, dan setoran tunai COD.
+- **Tes dan hasil:**
+  - `php vendor\bin\pint --dirty`: passed.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **536/536 tests passed (2.064 assertions)**.
+  - `php artisan test tests/Feature/Cabang/LaporanPenjualanTest.php`: **11/11 passed (69 assertions)**.
+  - `npm run build`: asset build sukses (`1.14s`).
+- **Yang belum selesai / blocker:**
+  - Reviewer belum ditunjuk (DoD no. 8).
+  - Belum diuji pada MariaDB lokal dan belum diverifikasi visual secara langsung di browser.
+  - Keputusan terbuka PO yang dipakai sementara: grafik memakai batang Tailwind tanpa library eksternal (PRD §16 no. 5), tanpa ekspor CSV/PDF (`docs/design/README.md` §09), periode mingguan memakai Senin–Minggu.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):**
+  - `feat(US-20): add automated sales, expense, and courier performance report`

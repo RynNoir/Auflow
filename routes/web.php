@@ -92,6 +92,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // [US-19] Admin Cabang: pencatatan pengeluaran depot
     Route::livewire('cabang/pengeluaran', 'pages::cabang.pengeluaran')->name('cabang.pengeluaran');
+
+    // [US-20] Admin Cabang & Super Admin: laporan penjualan otomatis, pengeluaran, dan rekap kurir
+    Route::livewire('cabang/laporan', 'pages::cabang.laporan')->name('cabang.laporan');
 });
 
 require __DIR__.'/settings.php';
