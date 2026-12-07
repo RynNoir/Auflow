@@ -74,6 +74,7 @@
                         >
                             {{ __('Pesanan Saya') }}
                         </a>
+                        <livewire:notifikasi guard="pelanggan" :key="'notifikasi-pelanggan-desktop'" />
                         @if($pelanggan->hasPassword())
                             <a
                                 href="{{ route('pelanggan.password.edit') }}"
@@ -145,6 +146,9 @@
 
         <!-- Mobile Menu Toggle Button -->
         <div class="flex md:hidden items-center gap-2">
+            @if(Auth::guard('pelanggan')->check())
+                <livewire:notifikasi guard="pelanggan" :key="'notifikasi-pelanggan-mobile'" />
+            @endif
             <button
                 type="button"
                 id="mobile-menu-toggle-btn"
