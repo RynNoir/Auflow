@@ -74,6 +74,7 @@
                         >
                             {{ __('Pesanan Saya') }}
                         </a>
+                        <livewire:notifikasi guard="pelanggan" :key="'notifikasi-pelanggan-desktop'" />
                         @if(! $pelanggan->no_hp)
                             <a
                                 href="{{ route('customer.phone.edit') }}"
@@ -136,6 +137,9 @@
 
         <!-- Mobile Menu Toggle Button -->
         <div class="flex md:hidden items-center gap-2">
+            @if(Auth::guard('pelanggan')->check())
+                <livewire:notifikasi guard="pelanggan" :key="'notifikasi-pelanggan-mobile'" />
+            @endif
             <button
                 type="button"
                 id="mobile-menu-toggle-btn"

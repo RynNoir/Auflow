@@ -140,10 +140,7 @@
                 <span>{{ __('Hari ini: :tanggal', ['tanggal' => now()->translatedFormat('d F Y')]) }}</span>
             </div>
 
-            <button type="button" aria-label="{{ __('Notifikasi') }}"
-                class="relative rounded-xl border border-line p-2 text-muted hover:bg-surface hover:text-ink transition shadow-xs">
-                <flux:icon.bell variant="mini" class="size-4" />
-            </button>
+            <livewire:notifikasi guard="web" :key="'notifikasi-desktop'" />
 
             <div class="flex items-center gap-3 border-l border-line pl-4">
                 <flux:avatar :name="$currentUser->name" :initials="$currentUser->initials()" size="sm"
@@ -161,6 +158,8 @@
         <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
         <flux:spacer />
+
+        <livewire:notifikasi guard="web" :key="'notifikasi-mobile'" />
 
         <flux:dropdown position="top" align="end">
             <flux:profile :initials="$currentUser->initials()" icon-trailing="chevron-down" />

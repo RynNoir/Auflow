@@ -9,8 +9,14 @@ use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Notifications\KurirDitugaskanNotification;
+use App\Notifications\PesananBaruNotification;
+use App\Notifications\PesananDibatalkanPelangganNotification;
+use App\Notifications\PesananNotification;
+use App\Notifications\StatusPesananBerubahNotification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,6 +25,7 @@ use Illuminate\Validation\ValidationException;
  * Otorisasi diperiksa di sini agar berlaku sama untuk website dan API Android.
  * Penolakan berupa AuthorizationException (403) atau ValidationException (422).
  * Method mengembalikan model terbaru; instance yang dikirim pemanggil tidak ikut diperbarui.
+ * Notifikasi dalam aplikasi (US-30) dikirim di dalam transaksi yang sama, sehingga ikut batal bila perubahan gagal.
  */
 class StatusPesananService
 {
@@ -44,7 +51,11 @@ class StatusPesananService
                 ]);
             }
 
-            return $this->catatRiwayat($terkunci, null, $pengubah);
+            $riwayat = $this->catatRiwayat($terkunci, null, $pengubah);
+
+            $this->beritahuStafCabang($terkunci, new PesananBaruNotification($terkunci), $pengubah);
+
+            return $riwayat;
         });
     }
 
@@ -78,7 +89,11 @@ class StatusPesananService
                 ]);
             }
 
-            return $this->terapkanStatus($terkunci, $statusBaru, $pengubah);
+            $diperbarui = $this->terapkanStatus($terkunci, $statusBaru, $pengubah);
+
+            $this->beritahuPelanggan($diperbarui, new StatusPesananBerubahNotification($diperbarui));
+
+            return $diperbarui;
         });
     }
 
@@ -112,7 +127,15 @@ class StatusPesananService
                 ]);
             }
 
-            return $this->terapkanStatus($terkunci, StatusTransaksi::Dibatalkan, $pengubah, $alasan);
+            $dibatalkan = $this->terapkanStatus($terkunci, StatusTransaksi::Dibatalkan, $pengubah, $alasan);
+
+            if ($pengubah instanceof Pelanggan) {
+                $this->beritahuStafCabang($dibatalkan, new PesananDibatalkanPelangganNotification($dibatalkan, $alasan));
+            } else {
+                $this->beritahuPelanggan($dibatalkan, new StatusPesananBerubahNotification($dibatalkan, $alasan));
+            }
+
+            return $dibatalkan;
         });
     }
 
@@ -142,8 +165,15 @@ class StatusPesananService
                 ]);
             }
 
+            $kurirLama = $terkunci->kurir_id;
+
             $terkunci->kurir_id = $kurir->id;
             $terkunci->save();
+
+            // Menugaskan ulang kurir yang sama tidak menghasilkan notifikasi ganda.
+            if ($kurirLama !== $kurir->id) {
+                $kurir->notify(new KurirDitugaskanNotification($terkunci));
+            }
 
             return $terkunci;
         });
@@ -167,6 +197,29 @@ class StatusPesananService
         $this->catatRiwayat($pesanan, $statusLama, $pengubah, $catatan);
 
         return $pesanan;
+    }
+
+    /**
+     * Kasir dan Admin Cabang aktif di cabang pesanan, kecuali staf yang memicu perubahan.
+     */
+    private function beritahuStafCabang(Transaksi $pesanan, PesananNotification $notifikasi, User|Pelanggan|null $pemicu = null): void
+    {
+        $penerima = User::query()
+            ->where('cabang_id', $pesanan->cabang_id)
+            ->whereIn('role', [Role::Kasir, Role::AdminCabang])
+            ->where('is_active', true)
+            ->when($pemicu instanceof User, fn ($query) => $query->whereKeyNot($pemicu->id))
+            ->get();
+
+        Notification::send($penerima, $notifikasi);
+    }
+
+    /**
+     * Pelanggan pemilik pesanan online. COD manual dari Kasir tidak punya akun pelanggan, jadi dilewati.
+     */
+    private function beritahuPelanggan(Transaksi $pesanan, PesananNotification $notifikasi): void
+    {
+        $pesanan->pelanggan?->notify($notifikasi);
     }
 
     private function catatRiwayat(Transaksi $pesanan, ?StatusTransaksi $statusLama, User|Pelanggan $pengubah, ?string $catatan = null): RiwayatStatus

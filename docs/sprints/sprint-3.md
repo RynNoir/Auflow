@@ -93,6 +93,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1. Periksa juga catatan di `sprint-
 - **US-21:** password pelanggan ada di `pelanggan.password` (cast `hashed`). Penanda "wajib ganti password" belum ada di ERD dan perlu disepakati.
 - **US-22:** `Role::canAccessWeb()` hanya untuk website. API Android butuh aturannya sendiri (hanya Kasir dan Kurir yang aktif dan punya cabang). Laravel Sanctum belum terpasang.
 - **US-30:** model `Pelanggan` dan `User` perlu trait `Notifiable`. `User` sudah memilikinya, `Pelanggan` belum.
+- **US-22 dan Android (ditambahkan 29 Nov 2026, dari US-30):** notifikasi kurir (`KurirDitugaskanNotification`) sudah tersimpan di tabel `notifications`, tetapi belum ada yang menampilkannya. API kurir cukup membaca `$user->notifications()` / `unreadNotifications()` dan menandai dibaca. Notifikasi dipicu dari `StatusPesananService`, jadi perubahan status lewat API ikut mengirim notifikasi ke pelanggan.
 - **Akun uji:** `php artisan db:seed` membuat akun default per peran staf (lihat `sprint-1.md`).
 
 ## Definition of Done
@@ -216,3 +217,39 @@ Tambahkan catatan dengan format:
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):**
   - `feat(US-13): add customer order history page with live status timeline and cancellation`
+
+### US-30 — Notifikasi dalam aplikasi
+- **Tanggal:** 29 November 2026
+- **Story/Task:** US-30 task 19–20, branch `feature/US-30-notifikasi`
+- **Dikerjakan oleh:** Reyhan (PIC) dengan bantuan AI (Claude Code). Task 20 (ikon dan daftar notifikasi) di J-01 tercatat milik Velisa; dikerjakan sekalian dan perlu ditinjau Velisa.
+- **Keputusan yang dipakai (disetujui Reyhan, 29 Nov 2026):**
+  - Pembatalan oleh pelanggan juga memberi notifikasi ke Kasir dan Admin Cabang (tambahan di luar AC, agar pesanan batal tidak tetap disiapkan).
+  - Pesanan COD yang diinput Kasir ikut memberi notifikasi ke staf lain di cabang; pembuat pesanan tidak menerima notifikasi.
+  - Notifikasi dikirim langsung (tanpa antrean) di dalam transaksi database yang sama; tidak butuh queue worker.
+  - Lonceng diperbarui tiap 30 detik (`wire:poll.30s.visible`); daftar menampilkan 10 notifikasi terbaru.
+  - Penghapusan notifikasi lama belum dibuat. **Keputusan terbuka untuk PO.**
+- **Perubahan:**
+  - Migration `create_notifications_table` (bawaan Laravel) dan trait `Notifiable` di model `Pelanggan`.
+  - Kelas `app/Notifications/`: `PesananNotification` (dasar), `PesananBaruNotification`, `KurirDitugaskanNotification`, `StatusPesananBerubahNotification`, `PesananDibatalkanPelangganNotification`. Isi hanya id pesanan, jumlah galon, status, judul, dan pesan (tanpa nama, nomor HP, atau alamat).
+  - `StatusPesananService` mengirim notifikasi pada `catatStatusAwal`, `tugaskanKurir` (hanya bila kurir berganti), `ubahStatus`, dan `batalkan`.
+  - Komponen Livewire `resources/views/components/⚡notifikasi.blade.php` (guard `web` atau `pelanggan`): badge belum dibaca, daftar, keadaan kosong, tandai dibaca, dan tandai semua dibaca. Klik notifikasi membuka Daftar Pesanan (staf) atau Pesanan Saya (pelanggan).
+  - Lonceng dipasang di header staf (desktop dan mobile, menggantikan tombol yang belum berfungsi) dan navbar pelanggan (hanya saat login).
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Notifikasi memakai tabel bawaan Laravel.
+  - Pesanan baru → Kasir dan Admin Cabang aktif di cabang pesanan; staf nonaktif, cabang lain, kurir, dan Super Admin tidak menerima.
+  - Penugasan → kurir yang ditugaskan, satu kali (penugasan ulang kurir yang sama tidak mengirim lagi).
+  - Perubahan status dan pembatalan oleh depot → pelanggan pemilik pesanan online; COD manual tanpa akun tidak mengirim apa pun.
+  - Tidak ada teks status WhatsApp "terkirim".
+  - Perubahan yang ditolak dan transaksi yang gagal tidak meninggalkan notifikasi.
+  - Lonceng hanya menampilkan dan mengubah notifikasi milik akun yang login (termasuk staf dan pelanggan dengan id sama); tamu dan guard tak dikenal ditolak 403; alasan batal di-escape.
+- **Tes dan hasil:**
+  - `composer test`: Pint lulus, PHPStan 0 error, PHPUnit 522/522 (1.901 assertions).
+  - `tests/Feature/Notifikasi/NotifikasiPesananTest.php`: 12 tes; `tests/Feature/Notifikasi/LoncengNotifikasiTest.php`: 10 tes.
+  - `npm run build` berhasil.
+- **Yang belum selesai / blocker:**
+  - Belum diuji di MariaDB (server tidak menyala saat pengujian) dan belum dicek di browser.
+  - Notifikasi kurir baru tersimpan; tampilannya menunggu aplikasi Android (US-22/US-23).
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-30): add in-app notifications for orders, courier assignment, and status changes`
