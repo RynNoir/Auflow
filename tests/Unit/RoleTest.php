@@ -15,14 +15,6 @@ class RoleTest extends TestCase
         $this->assertTrue(Role::Kurir->requiresCabang());
     }
 
-    public function test_kurir_is_the_only_role_without_staff_website_access(): void
-    {
-        $this->assertTrue(Role::SuperAdmin->canAccessWeb());
-        $this->assertTrue(Role::AdminCabang->canAccessWeb());
-        $this->assertTrue(Role::Kasir->canAccessWeb());
-        $this->assertFalse(Role::Kurir->canAccessWeb());
-    }
-
     public function test_roles_match_erd_values(): void
     {
         $this->assertSame(

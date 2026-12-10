@@ -93,6 +93,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // [US-16] Kasir: verifikasi catatan canvassing kurir
     Route::livewire('kasir/canvassing', 'pages::kasir.canvassing')->name('kasir.canvassing');
 
+    // Kurir: tugas pengantaran dan catatan canvassing
+    Route::livewire('kurir/tugas', 'pages::kurir.tugas')->name('kurir.tugas');
+    Route::livewire('kurir/canvassing', 'pages::kurir.canvassing')->name('kurir.canvassing');
+
     // [US-19] Admin Cabang: pencatatan pengeluaran depot
     Route::livewire('cabang/pengeluaran', 'pages::cabang.pengeluaran')->name('cabang.pengeluaran');
 

@@ -45,6 +45,8 @@ class LaporanPenjualanTest extends TestCase
             ->get(route('cabang.laporan'))
             ->assertRedirect(route('akses-ditolak'));
 
+        auth('web')->logout();
+
         $this->actingAs(Pelanggan::factory()->create(), 'pelanggan')
             ->get(route('cabang.laporan'))
             ->assertForbidden();

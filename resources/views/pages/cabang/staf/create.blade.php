@@ -75,7 +75,7 @@
                             {{ __('Kasir (Website Staf)') }}
                         </option>
                         <option value="{{ \App\Enums\Role::Kurir->value }}" @selected(old('role') === \App\Enums\Role::Kurir->value)>
-                            {{ __('Kurir (Aplikasi Android)') }}
+                            {{ __('Kurir (Website & Aplikasi Android)') }}
                         </option>
                     </select>
                     @error('role')

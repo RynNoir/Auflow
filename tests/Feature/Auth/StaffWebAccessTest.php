@@ -47,19 +47,26 @@ class StaffWebAccessTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_kurir_is_redirected_to_access_denied_page(): void
+    public function test_kurir_can_log_in_and_lands_on_own_tasks(): void
     {
         $user = User::factory()->kurir()->create();
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-            ->assertRedirect(route('akses-ditolak'));
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertRedirect(route('kurir.tugas'));
+    }
+
+    public function test_kurir_without_cabang_is_rejected(): void
+    {
+        $user = User::factory()->kurir()->create(['cabang_id' => null]);
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => self::PESAN_UMUM]);
 
         $this->assertGuest();
-
-        $this->get(route('akses-ditolak'))
-            ->assertForbidden()
-            ->assertSee('Anda tidak memiliki akses ke halaman ini')
-            ->assertSee('Kurir menggunakan aplikasi Android Auflow.');
     }
 
     public function test_inactive_account_gets_the_generic_message(): void
@@ -130,12 +137,28 @@ class StaffWebAccessTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_kurir_session_is_sent_to_access_denied_page(): void
+    public function test_kurir_is_denied_on_other_staff_pages_without_being_logged_out(): void
     {
-        $this->actingAs(User::factory()->kurir()->create());
+        $kurir = User::factory()->kurir()->create();
+        $this->actingAs($kurir);
 
-        $this->get(route('dashboard'))->assertRedirect(route('akses-ditolak'));
+        foreach (['kasir.transaksi', 'kasir.pesanan-cod', 'kasir.canvassing', 'cabang.pesanan', 'cabang.transaksi', 'cabang.laporan', 'cabang.pengeluaran', 'cabang.staf.index', 'cabang.reset-password-pelanggan', 'admin.cabang.index', 'admin.qr-statis'] as $rute) {
+            $this->get(route($rute))->assertRedirect(route('akses-ditolak'));
+        }
 
+        $this->get(route('akses-ditolak'))->assertForbidden()->assertSee('Anda tidak memiliki akses ke halaman ini');
+        $this->assertAuthenticatedAs($kurir);
+        $this->get(route('profile.edit'))->assertOk();
+    }
+
+    public function test_kurir_deactivated_mid_session_is_logged_out(): void
+    {
+        $kurir = User::factory()->kurir()->create();
+        $this->actingAs($kurir)->get(route('kurir.tugas'))->assertOk();
+
+        $kurir->forceFill(['is_active' => false])->save();
+
+        $this->get(route('kurir.tugas'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 

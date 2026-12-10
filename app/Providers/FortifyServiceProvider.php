@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,10 +32,9 @@ class FortifyServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure staff login for the staff website (Super Admin, Admin Cabang, Kasir).
+     * Configure staff login for the staff website (Super Admin, Admin Cabang, Kasir, Kurir).
      *
      * Kredensial salah, akun nonaktif, dan staf cabang tanpa cabang mendapat pesan umum yang sama.
-     * Kurir dengan kredensial benar diarahkan ke halaman akses ditolak (J-01 US-01).
      */
     private function configureAuthentication(): void
     {
@@ -49,10 +47,6 @@ class FortifyServiceProvider extends ServiceProvider
 
             if (! $user->is_active || ($user->role->requiresCabang() && $user->cabang_id === null)) {
                 return null;
-            }
-
-            if (! $user->role->canAccessWeb()) {
-                throw new HttpResponseException(redirect()->route('akses-ditolak'));
             }
 
             return $user;

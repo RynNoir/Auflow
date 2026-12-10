@@ -65,9 +65,9 @@ class StatusPesananService
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function ubahStatus(Transaksi $pesanan, StatusTransaksi $statusBaru, User $pengubah): Transaksi
+    public function ubahStatus(Transaksi $pesanan, StatusTransaksi $statusBaru, User $pengubah, ?string $catatan = null): Transaksi
     {
-        return DB::transaction(function () use ($pesanan, $statusBaru, $pengubah): Transaksi {
+        return DB::transaction(function () use ($pesanan, $statusBaru, $pengubah, $catatan): Transaksi {
             $terkunci = $this->kunci($pesanan);
 
             $this->pastikanBolehMemajukan($terkunci, $pengubah);
@@ -89,7 +89,7 @@ class StatusPesananService
                 ]);
             }
 
-            $diperbarui = $this->terapkanStatus($terkunci, $statusBaru, $pengubah);
+            $diperbarui = $this->terapkanStatus($terkunci, $statusBaru, $pengubah, $catatan);
 
             $this->beritahuPelanggan($diperbarui, new StatusPesananBerubahNotification($diperbarui));
 

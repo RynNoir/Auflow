@@ -41,11 +41,28 @@
         </div>
 
         <flux:sidebar.nav>
-            <flux:sidebar.item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard*')"
-                class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                wire:navigate>
-                {{ __('Dasbor') }}
-            </flux:sidebar.item>
+            @if ($currentUser->role === \App\Enums\Role::Kurir)
+                <flux:sidebar.item icon="truck" :href="route('kurir.tugas')"
+                    :current="request()->routeIs('kurir.tugas')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Tugas Saya') }}
+                </flux:sidebar.item>
+
+                <flux:sidebar.item icon="banknotes" :href="route('kurir.canvassing')"
+                    :current="request()->routeIs('kurir.canvassing')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Canvassing') }}
+                </flux:sidebar.item>
+            @else
+                <flux:sidebar.item icon="squares-2x2" :href="route('dashboard')"
+                    :current="request()->routeIs('dashboard*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Dasbor') }}
+                </flux:sidebar.item>
+            @endif
 
             @if ($currentUser->isSuperAdmin())
                 <flux:sidebar.item icon="building-office-2" :href="route('admin.cabang.index')"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -11,11 +12,18 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Menjaga batas website staf:
  * - sesi staf yang tidak lagi berhak (nonaktif, Admin Cabang/Kasir tanpa cabang) dikeluarkan ke halaman masuk;
- * - sesi Kurir dikeluarkan ke halaman akses ditolak (Kurir hanya memakai aplikasi Android);
+ * - Kurir hanya boleh membuka halaman kurir dan pengaturan akunnya; halaman staf lain diarahkan ke akses ditolak;
  * - pelanggan (guard `pelanggan`) yang membuka area staf mendapat 403.
  */
 class EnsureStaffCanAccessWeb
 {
+    /**
+     * Daftar izin (bukan daftar larangan), supaya halaman staf baru otomatis tertutup bagi Kurir.
+     *
+     * @var list<string>
+     */
+    private const PATH_KURIR = ['kurir/*', 'settings', 'settings/*', 'user/*', 'logout'];
+
     /**
      * Handle an incoming request.
      *
@@ -26,15 +34,21 @@ class EnsureStaffCanAccessWeb
         $staff = Auth::guard('web')->user();
 
         if ($staff instanceof User && ! $staff->canAccessStaffWeb()) {
-            $wrongRole = ! $staff->role->canAccessWeb();
-
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return $wrongRole
-                ? redirect()->route('akses-ditolak')
-                : redirect()->route('login')->with('status', __('Sesi Anda telah berakhir. Silakan masuk kembali.'));
+            return redirect()->route('login')->with('status', __('Sesi Anda telah berakhir. Silakan masuk kembali.'));
+        }
+
+        if ($staff instanceof User && $staff->role === Role::Kurir && $this->isStaffArea($request)) {
+            if ($request->routeIs('dashboard')) {
+                return redirect()->route('kurir.tugas');
+            }
+
+            if (! $request->is(self::PATH_KURIR)) {
+                return redirect()->route('akses-ditolak');
+            }
         }
 
         if (! $staff && Auth::guard('pelanggan')->check()) {

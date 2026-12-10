@@ -164,11 +164,11 @@ class SuperAdminDashboardTest extends TestCase
             ->assertDontSee('Dasbor Super Admin');
     }
 
-    public function test_kurir_is_sent_to_access_denied_page(): void
+    public function test_kurir_is_sent_to_own_tasks(): void
     {
         $this->actingAs(User::factory()->kurir()->create())
             ->get(route('dashboard'))
-            ->assertRedirect(route('akses-ditolak'));
+            ->assertRedirect(route('kurir.tugas'));
     }
 
     public function test_branch_names_are_escaped(): void

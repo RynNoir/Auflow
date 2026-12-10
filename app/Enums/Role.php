@@ -31,14 +31,6 @@ enum Role: string
     }
 
     /**
-     * Website staf untuk Super Admin, Admin Cabang, dan Kasir (PRD v1.2 §4). Kurir hanya memakai aplikasi Android.
-     */
-    public function canAccessWeb(): bool
-    {
-        return $this !== self::Kurir;
-    }
-
-    /**
      * Aplikasi Android (REST API) hanya untuk Kasir dan Kurir (PRD v1.2 §4, §7.J).
      */
     public function canAccessApi(): bool
