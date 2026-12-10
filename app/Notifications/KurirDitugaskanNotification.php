@@ -3,7 +3,7 @@
 namespace App\Notifications;
 
 /**
- * Penugasan pesanan untuk kurir. Kurir tidak memakai website, jadi notifikasi ini dibaca lewat aplikasi Android.
+ * Penugasan pesanan untuk kurir, dibaca lewat lonceng di website dan aplikasi Android.
  */
 class KurirDitugaskanNotification extends PesananNotification
 {

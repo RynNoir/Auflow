@@ -45,14 +45,12 @@ class DatabaseSeederTest extends TestCase
         config(['auflow.seed.default_password' => 'rahasia-lokal-123']);
         $this->seed();
 
-        foreach (['superadmin@auflow.test', 'admin.cabang@auflow.test', 'kasir@auflow.test'] as $email) {
+        foreach (['superadmin@auflow.test', 'admin.cabang@auflow.test', 'kasir@auflow.test', 'kurir@auflow.test'] as $email) {
             $this->post(route('login.store'), ['email' => $email, 'password' => 'rahasia-lokal-123'])
                 ->assertRedirect(route('dashboard', absolute: false));
             $this->post(route('logout'));
         }
 
-        $this->post(route('login.store'), ['email' => 'kurir@auflow.test', 'password' => 'rahasia-lokal-123'])
-            ->assertRedirect(route('akses-ditolak'));
     }
 
     public function test_it_generates_a_random_password_when_none_is_configured(): void

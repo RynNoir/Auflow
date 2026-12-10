@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Role;
 use App\Models\Pelanggan;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,7 +75,10 @@ new class extends Component {
             return;
         }
 
-        $this->redirectRoute('cabang.pesanan', navigate: true);
+        $akun = $this->penerima();
+        $tujuan = $akun instanceof User && $akun->role === Role::Kurir ? 'kurir.tugas' : 'cabang.pesanan';
+
+        $this->redirectRoute($tujuan, navigate: true);
     }
 
     public function tandaiSemuaDibaca(): void

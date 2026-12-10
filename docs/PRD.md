@@ -16,7 +16,7 @@
 Auflow adalah sistem digital untuk pencatatan transaksi, pemesanan, distribusi air galon isi ulang, penjualan galon kosong baru, pencatatan pengeluaran, dan pelaporan operasional CV. Aufa. Sistem menggantikan buku besar dengan alur digital untuk tiga kanal: walk-in, COD/antar-jemput, dan canvassing.
 
 Auflow terdiri dari:
-- **Website** (Laravel + Livewire): landing page publik, portal pelanggan, dan halaman staf (Super Admin, Admin Cabang, Kasir).
+- **Website** (Laravel + Livewire): landing page publik, portal pelanggan, dan halaman staf (Super Admin, Admin Cabang, Kasir, Kurir).
 - **Aplikasi Android** (Flutter): untuk Kasir dan Kurir, dalam satu aplikasi dengan menu menyesuaikan role.
 
 Pelanggan memakai website responsif, bukan aplikasi tersendiri.
@@ -59,7 +59,7 @@ Target angka kuantitatif (misalnya waktu respons) **belum ditetapkan** (*Terbuka
 | Super Admin | Website | Mengelola data cabang (nama, alamat, koordinat) dan akun Admin Cabang; mengunggah/mengganti gambar QR statis per cabang; melihat dashboard dan laporan lintas cabang |
 | Admin Cabang | Website | Mengelola akun Kasir/Kurir di cabangnya; menugaskan kurir dan memantau status; membatalkan pesanan; mereset password pelanggan; mencatat pengeluaran; melihat rekap cabang |
 | Kasir | Website + Android | Mencatat walk-in dan galon baru; menginput COD manual; menugaskan kurir; membatalkan pesanan; memverifikasi canvassing; mereset password pelanggan; melihat daftar transaksi |
-| Kurir/Petugas Lapangan | Android | Melihat tugas miliknya; memperbarui status COD; mengonfirmasi pembayaran (tunai atau bukti QR); mencatat dan memperbaiki canvassing |
+| Kurir/Petugas Lapangan | Website + Android | Melihat tugas miliknya; memperbarui status COD; mengonfirmasi pembayaran (tunai atau bukti QR); mencatat dan memperbaiki canvassing |
 | Pelanggan | Website responsif | Mendaftar/login (Google atau nomor HP + password); memesan antar-jemput; membatalkan pesanan yang masih diproses; melihat status, linimasa, dan riwayat; mengubah password; menghubungi depot lewat `wa.me` |
 
 Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini diperiksa di backend. Super Admin memiliki akses lintas cabang. Akun staf **dinonaktifkan, tidak dihapus**, dan akun nonaktif tidak bisa login di web maupun Android.
@@ -159,12 +159,12 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Bila memilih QR, halaman menampilkan gambar QR statis per cabang yang diunggah Super Admin, sesuai cabang yang dipilih pelanggan (keputusan PO 10 November 2026). Cabang yang belum memiliki QR tidak memakai QR cabang lain.
 
 ### E. Pengiriman
-- Kurir hanya melihat tugas yang ditugaskan kepadanya.
+- Kurir (web atau Android) hanya melihat tugas yang ditugaskan kepadanya.
 - Kurir memperbarui status sesuai transisi yang diizinkan.
 - Kurir menandai `selesai` setelah mengantar dan mengonfirmasi pembayaran tunai atau bukti QR.
 
 ### F. Canvassing
-- Kurir mencatat jumlah galon dan metode bayar di Android; total Rp7.000 × jumlah.
+- Kurir (web atau Android) mencatat jumlah galon dan metode bayar; total Rp7.000 × jumlah.
 - Kasir (web atau Android) menerima atau menolak (dengan alasan) catatan `menunggu_verifikasi`.
 - Kurir memperbaiki catatan yang ditolak. Satu penjualan dicatat satu kali.
 
@@ -247,7 +247,7 @@ Arah visual: **Aqua Professional** — bersih, modern, profesional, dengan warna
 - Referensi visual: `docs/design/README.md` (gambar di `docs/design/references/`) hanya untuk gaya. Fitur, harga, label, dan data di gambar yang tidak ada di PRD tidak diimplementasikan; bila bertentangan, PRD yang berlaku.
 - Admin: sidebar, ringkasan, tabel, filter, aksi cepat.
 - Kasir (web dan Android): form satu kolom, input jumlah jelas, total otomatis, tombol simpan besar.
-- Kurir: kartu tugas, alamat dan status terlihat (teks + badge), tombol aksi besar.
+- Kurir (web dan Android): kartu tugas, alamat dan status terlihat (teks + badge), tombol aksi besar.
 - Pelanggan: landing page ringkas, pemesanan sederhana, riwayat dan linimasa status; portal pelanggan tidak menyerupai dashboard admin.
 - Gunakan loading, empty, error state, konfirmasi aksi destruktif (misalnya pembatalan), dan toast feedback.
 - Hindari animasi berat dan dekorasi yang menghambat operasional.
@@ -320,6 +320,7 @@ User story baru boleh berstatus `DONE` jika:
 | Notifikasi internal | Tabel bawaan Laravel; pemicu di §7.I |
 | Rekonsiliasi J-01 Sprint 1 | Selesai: periode 12–25 Okt, US-01–US-07 diperbarui |
 | Kasir perlu akses website? | Ya, Kasir memakai website dan Android |
+| Kurir perlu akses website? | Ya, Kurir memakai website dan Android; di website hanya halaman Tugas Saya, Canvassing, dan pengaturan akun |
 | Riwayat status | Tabel `RIWAYAT_STATUS` + linimasa pelanggan |
 
 ### Masih terbuka

@@ -311,6 +311,8 @@ class PengeluaranTest extends TestCase
             ->get(route('cabang.pengeluaran'))
             ->assertRedirect(route('akses-ditolak'));
 
+        auth('web')->logout();
+
         $this->actingAs(Pelanggan::factory()->create(), 'pelanggan')
             ->get(route('cabang.pengeluaran'))
             ->assertForbidden();

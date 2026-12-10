@@ -136,7 +136,7 @@ class StafManagementTest extends TestCase
         $response->assertSee('Tambah Staf Cabang');
         $response->assertSee('Cabang Rumbai');
         $response->assertSee('Kasir (Website Staf)');
-        $response->assertSee('Kurir (Aplikasi Android)');
+        $response->assertSee('Kurir (Website & Aplikasi Android)');
     }
 
     public function test_admin_cabang_can_create_kasir_account(): void
