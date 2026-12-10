@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api;
 
+use App\Models\DetailTransaksi;
 use App\Models\Transaksi;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,6 +27,13 @@ class TransaksiResource extends JsonResource
             'jenis_item' => $this->jenis_item->value,
             'jenis_item_label' => $this->jenis_item->label(),
             'jumlah_galon' => $this->jumlah_galon,
+            'items' => $this->whenLoaded('detail', fn (): array => array_values($this->detail->map(fn (DetailTransaksi $baris): array => [
+                'produk' => $baris->produk,
+                'nama' => $baris->nama,
+                'jumlah' => $baris->jumlah,
+                'harga_satuan' => $baris->harga_satuan,
+                'subtotal' => $baris->subtotal,
+            ])->all())),
             'total_harga' => $this->total_harga,
             'metode_bayar' => $this->metode_bayar->value,
             'metode_bayar_label' => $this->metode_bayar->label(),

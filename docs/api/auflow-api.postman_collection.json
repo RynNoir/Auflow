@@ -145,6 +145,37 @@
       "description": "Endpoint pencatatan transaksi dari aplikasi Flutter. Harga dihitung otomatis di server dari `config/auflow.php` dan cabang diambil dari profil staf login.",
       "item": [
         {
+          "name": "Katalog Produk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/katalog",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "katalog"
+              ]
+            },
+            "description": "Daftar produk (`produk`, `nama`, `jenis_item`, `harga_walk_in`, `harga_cod`) untuk form transaksi."
+          },
+          "response": []
+        },
+        {
           "name": "Simpan Transaksi Walk-in & Galon Baru (Khusus Kasir)",
           "request": {
             "method": "POST",
@@ -167,7 +198,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"jenis_item\": \"isi_ulang\",\n  \"jumlah_galon\": 3,\n  \"metode_bayar\": \"tunai\"\n}"
+              "raw": "{\n  \"items\": [\n    { \"produk\": \"isi_ulang\", \"jumlah\": 3 },\n    { \"produk\": \"galon_keran_air\", \"jumlah\": 1 }\n  ],\n  \"metode_bayar\": \"tunai\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/v1/transaksi/walk-in",
@@ -181,7 +212,7 @@
                 "walk-in"
               ]
             },
-            "description": "Mencatat transaksi walk-in langsung berstatus `selesai`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `jenis_item`: `isi_ulang` (Rp6.000) atau `galon_baru` (sesuai `config('auflow.harga.galon_baru')`).\n- `jumlah_galon`: bilangan bulat `1..500`.\n- `metode_bayar`: `tunai` atau `qr`."
+            "description": "Mencatat transaksi walk-in langsung berstatus `selesai`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `items`: daftar `{produk, jumlah}`. Kode `produk` diambil dari `GET /api/v1/katalog`, total jumlah `1..500`.\n- Format lama (isi ulang saja): `jenis_item`: `isi_ulang` dan `jumlah_galon`: `1..500`.\n- `metode_bayar`: `tunai` atau `qr`."
           },
           "response": []
         },
@@ -208,7 +239,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama_pemesan\": \"Budi Santoso\",\n  \"no_hp_pemesan\": \"081234567890\",\n  \"alamat_antar\": \"Jl. Utama Dadok Tunggul Hitam No. 12\",\n  \"jumlah_galon\": 2,\n  \"metode_bayar\": \"tunai\"\n}"
+              "raw": "{\n  \"nama_pemesan\": \"Budi Santoso\",\n  \"no_hp_pemesan\": \"081234567890\",\n  \"alamat_antar\": \"Jl. Utama Dadok Tunggul Hitam No. 12\",\n  \"items\": [\n    { \"produk\": \"isi_ulang\", \"jumlah\": 2 }\n  ],\n  \"metode_bayar\": \"tunai\"\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/v1/transaksi/cod",
@@ -222,7 +253,7 @@
                 "cod"
               ]
             },
-            "description": "Mencatat pesanan COD manual (dari telepon/WhatsApp) dengan status awal `diproses` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `nama_pemesan`: string, 2–100 karakter.\n- `no_hp_pemesan`: nomor telepon/WhatsApp 9–20 karakter (`0-9`, `+`, `-`, spasi).\n- `alamat_antar`: string, 5–500 karakter.\n- `jumlah_galon`: bilangan bulat `1..500` (Rp7.000/galon).\n- `metode_bayar`: `tunai` atau `qr`."
+            "description": "Mencatat pesanan COD manual (dari telepon/WhatsApp) dengan status awal `diproses` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `nama_pemesan`: string, 2–100 karakter.\n- `no_hp_pemesan`: nomor telepon/WhatsApp 9–20 karakter (`0-9`, `+`, `-`, spasi).\n- `alamat_antar`: string, 5–500 karakter.\n- `items`: daftar `{produk, jumlah}` dari `GET /api/v1/katalog`, total jumlah `1..500`. Format lama `jumlah_galon` (isi ulang saja) tetap diterima.\n- `metode_bayar`: `tunai` atau `qr`."
           },
           "response": []
         },

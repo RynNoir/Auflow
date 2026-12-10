@@ -164,7 +164,7 @@
                         </p>
                     </div>
 
-                    <div class="mt-12 grid gap-6 grid-cols-1 {{ $hargaGalonBaru !== null ? 'md:grid-cols-3 max-w-7xl' : 'md:grid-cols-2 max-w-4xl' }} mx-auto items-stretch">
+                    <div class="mt-12 grid gap-6 grid-cols-1 {{ $galonBaru !== [] ? 'md:grid-cols-3 max-w-7xl' : 'md:grid-cols-2 max-w-4xl' }} mx-auto items-stretch">
                         {{-- Kartu Walk-in --}}
                         <div class="flex flex-col justify-between rounded-3xl border border-line bg-surface p-7 shadow-2xs transition hover:shadow-card">
                             <div>
@@ -268,28 +268,30 @@
                             </div>
                         </div>
 
-                        {{-- Kartu Galon Kosong Baru (tampil bila config auflow.harga.galon_baru terisi; nilai masih sementara, PRD §6) --}}
-                        @if($hargaGalonBaru !== null)
+                        {{-- Kartu Galon Baru (tampil bila config auflow.galon_baru terisi) --}}
+                        @if($galonBaru !== [])
                             <div class="flex flex-col justify-between rounded-3xl border border-line bg-surface p-7 shadow-2xs transition hover:shadow-card" data-test="card-galon-baru">
                                 <div>
                                     <div class="flex items-center justify-between">
                                         <span class="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
-                                            {{ __('Khusus Walk-in') }}
+                                            {{ __('Depot & Antar') }}
                                         </span>
                                         <span class="text-xs text-muted">Galon Baru</span>
                                     </div>
 
-                                    <h3 class="mt-4 text-xl font-bold text-ink">Galon Kosong Baru</h3>
+                                    <h3 class="mt-4 text-xl font-bold text-ink">Galon Baru</h3>
                                     <p class="mt-2 text-sm text-muted">
-                                        Beli galon kosong baru resmi CV. Aufa. Tersedia khusus pembelian langsung di depot walk-in.
+                                        Beli galon baru resmi CV. Aufa di depot atau pesan antar. Harganya sama.
                                     </p>
 
-                                    <div class="mt-6 flex items-baseline gap-1">
-                                        <span class="text-3xl font-bold text-ink" data-test="price-galon-baru">
-                                            Rp{{ number_format($hargaGalonBaru, 0, ',', '.') }}
-                                        </span>
-                                        <span class="text-sm font-medium text-muted">/ unit</span>
-                                    </div>
+                                    <ul class="mt-6 divide-y divide-line" data-test="price-galon-baru">
+                                        @foreach ($galonBaru as $produk)
+                                            <li class="flex items-baseline justify-between gap-3 py-2">
+                                                <span class="text-sm text-ink">{{ $produk['nama'] }}</span>
+                                                <span class="shrink-0 font-bold text-ink">Rp{{ number_format($produk['harga'], 0, ',', '.') }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
 
                                     <ul class="mt-6 space-y-2.5 text-xs text-muted">
                                         <li class="flex items-center gap-2">
@@ -299,10 +301,6 @@
                                         <li class="flex items-center gap-2">
                                             <svg class="size-4 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                                             <span>Material food-grade, tebal, & tahan lama</span>
-                                        </li>
-                                        <li class="flex items-center gap-2">
-                                            <svg class="size-4 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                                            <span>Hanya dapat dibeli walk-in di depot</span>
                                         </li>
                                     </ul>
                                 </div>

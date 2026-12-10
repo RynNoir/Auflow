@@ -89,7 +89,7 @@ class TransaksiFactory extends Factory
         $item = $attributes['jenis_item'] instanceof JenisItem ? $attributes['jenis_item'] : JenisItem::from($attributes['jenis_item']);
 
         return match (true) {
-            $item === JenisItem::GalonBaru => (int) config('auflow.harga.galon_baru'),
+            $item === JenisItem::GalonBaru => (int) config('auflow.galon_baru.galon_tanpa_keran.harga'),
             $kanal === Kanal::WalkIn => (int) config('auflow.harga.walk_in'),
             default => (int) config('auflow.harga.cod'),
         };

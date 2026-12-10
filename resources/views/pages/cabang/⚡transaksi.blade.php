@@ -195,7 +195,7 @@ class extends Component {
         // Kunci di server: hanya transaksi dari cabang staf yang bersangkutan
         return Transaksi::query()
             ->where('cabang_id', $staf->cabang_id)
-            ->with(['pencatat:id,name', 'pelanggan:id,nama,no_hp', 'kurir:id,name']);
+            ->with(['pencatat:id,name', 'pelanggan:id,nama,no_hp', 'kurir:id,name', 'detail']);
     }
 
     /**
@@ -422,7 +422,7 @@ class extends Component {
                                         {{ $trx->jumlah_galon }} {{ __('galon') }}
                                     </div>
                                     <div class="text-[11px] text-muted">
-                                        {{ $trx->jenis_item->label() }}
+                                        <x-rincian-item :transaksi="$trx" />
                                     </div>
                                 </td>
 

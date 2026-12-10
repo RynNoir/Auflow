@@ -53,7 +53,7 @@ Jika dua sumber bertentangan, jangan diam-diam memilih. Jelaskan konflik dan min
 - Jika tes tidak bisa dijalankan, jelaskan alasannya.
 - Untuk data pelanggan, kumpulkan seminimal mungkin dan jangan bocorkan data ke log.
 - Jangan mengimplementasikan peminjaman galon atau WhatsApp API otomatis; fitur tersebut di luar scope terbaru.
-- Semua harga ada di satu file konfigurasi `config/auflow.php` (bukan tabel, bukan menu). Galon kosong baru hanya dijual melalui walk-in dan nominalnya masih nilai sementara. Satu transaksi berisi satu jenis item.
+- Semua harga ada di satu file konfigurasi `config/auflow.php` (bukan tabel, bukan menu). Galon baru dijual di walk-in dan COD (manual/online) dengan harga yang sama; canvassing hanya isi ulang. Satu transaksi boleh berisi beberapa produk (tabel `detail_transaksi`, ditulis lewat `KeranjangService`).
 - Akun staf ada di tabel `users` (guard `web`, role `super_admin`/`admin_cabang`/`kasir`/`kurir`). Akun pelanggan ada di tabel `pelanggan` (guard `pelanggan`, model `App\Models\Pelanggan`). Jangan mencampur keduanya.
 
 ## 6. Design/UX

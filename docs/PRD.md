@@ -13,7 +13,7 @@
 
 ## 1. Ringkasan produk
 
-Auflow adalah sistem digital untuk pencatatan transaksi, pemesanan, distribusi air galon isi ulang, penjualan galon kosong baru, pencatatan pengeluaran, dan pelaporan operasional CV. Aufa. Sistem menggantikan buku besar dengan alur digital untuk tiga kanal: walk-in, COD/antar-jemput, dan canvassing.
+Auflow adalah sistem digital untuk pencatatan transaksi, pemesanan, distribusi air galon isi ulang, penjualan galon baru, pencatatan pengeluaran, dan pelaporan operasional CV. Aufa. Sistem menggantikan buku besar dengan alur digital untuk tiga kanal: walk-in, COD/antar-jemput, dan canvassing.
 
 Auflow terdiri dari:
 - **Website** (Laravel + Livewire): landing page publik, portal pelanggan, dan halaman staf (Super Admin, Admin Cabang, Kasir, Kurir).
@@ -57,7 +57,7 @@ Target angka kuantitatif (misalnya waktu respons) **belum ditetapkan** (*Terbuka
 | Peran | Platform | Hak/kebutuhan utama |
 |---|---|---|
 | Super Admin | Website | Mengelola data cabang (nama, alamat, koordinat) dan akun Admin Cabang; mengunggah/mengganti gambar QR statis per cabang; melihat dashboard dan laporan lintas cabang |
-| Admin Cabang | Website | Mengelola akun Kasir/Kurir di cabangnya; menugaskan kurir dan memantau status; membatalkan pesanan; mereset password pelanggan; mencatat pengeluaran; melihat rekap cabang |
+| Admin Cabang | Website | Mengelola akun Kasir/Kurir di cabangnya; mencatat walk-in dan COD manual; menugaskan kurir dan memantau status; membatalkan pesanan; mereset password pelanggan; mencatat pengeluaran; melihat rekap cabang |
 | Kasir | Website + Android | Mencatat walk-in dan galon baru; menginput COD manual; menugaskan kurir; membatalkan pesanan; memverifikasi canvassing; mereset password pelanggan; melihat daftar transaksi |
 | Kurir/Petugas Lapangan | Website + Android | Melihat tugas miliknya; memperbarui status COD; mengonfirmasi pembayaran (tunai atau bukti QR); mencatat dan memperbaiki canvassing |
 | Pelanggan | Website responsif | Mendaftar/login (Google atau nomor HP + password); memesan antar-jemput; membatalkan pesanan yang masih diproses; melihat status, linimasa, dan riwayat; mengubah password; menghubungi depot lewat `wa.me` |
@@ -71,8 +71,8 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Login staf berbasis email/password dan role.
 - Login pelanggan via Google dan via nomor HP + password (tanpa OTP).
 - Reset password pelanggan secara manual oleh Kasir/Admin Cabang.
-- Transaksi walk-in dan penjualan galon kosong baru (walk-in saja).
-- COD/antar-jemput: dibuat manual oleh Kasir atau online oleh pelanggan.
+- Transaksi walk-in, dan penjualan galon baru lewat walk-in maupun antar.
+- COD/antar-jemput: dibuat manual oleh Kasir/Admin Cabang atau online oleh pelanggan.
 - Penugasan kurir, pembaruan status, pembatalan pesanan, riwayat status, dan linimasa pelanggan.
 - Canvassing dicatat kurir dan diverifikasi kasir.
 - Pembayaran tunai dan QR statis.
@@ -99,12 +99,17 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Air isi ulang walk-in: **Rp6.000/galon**.
 - Air isi ulang COD/antar-jemput: **Rp7.000/galon**.
 - Canvassing: **Rp7.000/galon**.
-- Galon kosong baru: hanya walk-in; nominal **belum ditetapkan** (*Terbuka*), sementara memakai nilai dummy.
+- Galon baru (harga mitra, Desember 2026; sama untuk walk-in dan antar):
+  - tanpa keran, tanpa air: **Rp145.000**
+  - tanpa keran + air: **Rp150.000**
+  - dengan keran, tanpa air: **Rp150.000**
+  - dengan keran + air: **Rp155.000**
+- Kasir, Admin Cabang, dan pelanggan memakai katalog yang sama. Canvassing tetap isi ulang saja.
 - Semua harga sama di semua cabang dan disimpan di **satu file konfigurasi aplikasi** (bukan tabel, bukan menu). Mengubah harga berarti mengubah file lalu deploy ulang.
 - `total_harga` disimpan di setiap transaksi agar histori tidak berubah ketika harga diubah.
 
 ### Transaksi
-- Satu transaksi berisi satu jenis item (`isi_ulang` atau `galon_baru`), sesuai model data.
+- Satu transaksi boleh berisi beberapa produk. Rinciannya disimpan di `DETAIL_TRANSAKSI`; `jenis_item` di transaksi menjadi ringkasan (`isi_ulang`, `galon_baru`, atau `campuran`).
 - Walk-in dan canvassing tidak menyimpan data pelanggan.
 - COD membutuhkan nama pemesan, nomor HP, alamat antar, jumlah galon, cabang, dan metode bayar. COD manual boleh tanpa akun pelanggan (`pelanggan_id` kosong).
 - Metode bayar: tunai atau QR statis, untuk semua kanal. Pembayaran QR tidak dianggap terverifikasi otomatis.
@@ -146,12 +151,12 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Leaflet + tile OpenStreetMap dengan atribusi wajib.
 
 ### C. Walk-in dan galon baru
-- Kasir (web atau Android) memilih item, jumlah, dan metode bayar.
+- Kasir (web atau Android) atau Admin Cabang (web) memilih produk, jumlah, dan metode bayar.
 - Sistem menghitung total dari file konfigurasi harga dan menyimpan `dicatat_oleh`.
 
 ### D. COD manual dan online
-- Kasir menginput pesanan dari telepon/WhatsApp (web atau Android).
-- Pelanggan memilih cabang, jumlah, alamat, dan metode bayar di website.
+- Kasir (web atau Android) atau Admin Cabang (web) menginput pesanan dari telepon/WhatsApp.
+- Pelanggan memilih cabang, produk dan jumlah, alamat, serta metode bayar di website.
 - Pesanan masuk ke antrean cabang berstatus `diproses` dan memicu notifikasi.
 - Kasir/Admin Cabang menugaskan kurir aktif dari cabang yang sama.
 - Pelanggan, Kasir, atau Admin Cabang dapat membatalkan selama `diproses`.
@@ -187,14 +192,15 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - **Kurir:** daftar tugas, update status + konfirmasi pembayaran, input dan perbaikan canvassing.
 - REST API Laravel + Sanctum; token disimpan aman dan dicabut bila akun dinonaktifkan.
 
-## 8. Model data (*Disepakati*: 6 tabel inti)
+## 8. Model data (*Disepakati*: 7 tabel inti)
 
 | Tabel | Kolom |
 |---|---|
 | CABANG | id, nama_cabang, alamat, latitude, longitude |
 | USER_STAFF | id, cabang_id (kosong untuk Super Admin), nama, email, password, role (super_admin, admin_cabang, kasir, kurir), aktif |
 | PELANGGAN | id, nama, no_hp, email, google_id, password, alamat (no_hp dan email unik bila terisi) |
-| TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, dicatat_oleh, diverifikasi_oleh |
+| TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru, campuran), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, dicatat_oleh, diverifikasi_oleh |
+| DETAIL_TRANSAKSI | id, transaksi_id, produk, nama, jumlah, harga_satuan, subtotal |
 | RIWAYAT_STATUS | id, transaksi_id, status_lama, status_baru, diubah_oleh_staff, diubah_oleh_pelanggan, catatan, created_at |
 | PENGELUARAN | id, cabang_id, user_id, kategori, jumlah, tanggal, keterangan |
 
@@ -310,7 +316,7 @@ User story baru boleh berstatus `DONE` jika:
 | Pertanyaan lama | Keputusan |
 |---|---|
 | Harga galon kosong dikonfigurasi Super Admin? | Tidak. Semua harga tetap di file konfigurasi |
-| Isi ulang dan galon kosong dalam satu transaksi? | Tidak. Satu transaksi satu jenis item |
+| Isi ulang dan galon baru dalam satu transaksi? | Ya, sejak Desember 2026. Rincian di `DETAIL_TRANSAKSI` |
 | QR statis mulai kapan? | Sprint 2 (US-14) |
 | Satu QR untuk semua cabang atau per cabang? | Per cabang, tanpa QR bersama sebagai cadangan (keputusan PO 10 November 2026) |
 | Pemulihan akun nomor HP | Reset manual oleh Kasir/Admin Cabang lewat `wa.me` |
@@ -324,7 +330,7 @@ User story baru boleh berstatus `DONE` jika:
 | Riwayat status | Tabel `RIWAYAT_STATUS` + linimasa pelanggan |
 
 ### Masih terbuka
-1. Berapa harga galon kosong baru? (konfirmasi mitra)
+1. ~~Berapa harga galon kosong baru?~~ Sudah ditetapkan mitra, lihat §6.
 2. Bagaimana penanganan gagal antar (pelanggan tidak di tempat, alamat salah)?
 3. Apakah pelanggan boleh memesan tanpa akun ("Pesan sebagai Tamu")? Sampai diputuskan: wajib login. (Konflik K3.)
 4. Data mitra untuk konten publik: nama, alamat, koordinat 2 cabang pilot, jam operasional, nomor WhatsApp, dan klaim layanan/higienitas yang boleh ditampilkan. (Konflik K8–K9.)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Concerns\MengelolaKeranjang;
 use App\Enums\JenisItem;
 use App\Enums\Kanal;
 use App\Enums\MetodePembayaran;
@@ -8,6 +9,7 @@ use App\Models\Cabang;
 use App\Models\Pelanggan;
 use App\Models\Transaksi;
 use App\Services\CustomerPhoneService;
+use App\Services\KeranjangService;
 use App\Services\QrCodeService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
@@ -23,15 +25,12 @@ use Livewire\Component;
 new #[Title('Pesan Air Galon')]
 #[Layout('layouts.pelanggan')]
 class extends Component {
+    use MengelolaKeranjang;
+
     /**
      * Cabang tujuan pengantaran yang dipilih pelanggan.
      */
     public ?int $cabang_id = null;
-
-    /**
-     * Jumlah galon yang dipesan (bilangan bulat, minimal 1).
-     */
-    public int $jumlah_galon = 1;
 
     /**
      * Alamat pengantaran lengkap.
@@ -56,7 +55,7 @@ class extends Component {
     /**
      * Data konfirmasi pesanan yang baru berhasil disimpan.
      *
-     * @var array{id: int, nama_pemesan: string, alamat_antar: string, cabang: string, jumlah: int, harga_satuan: int, total: int, metode: string, metode_kode: string, qr_url: string|null, status: string, tanggal: string}|null
+     * @var array{id: int, nama_pemesan: string, alamat_antar: string, cabang: string, jumlah: int, rincian: list<array{nama: string, jumlah: int}>, total: int, metode: string, metode_kode: string, qr_url: string|null, status: string, tanggal: string}|null
      */
     public ?array $pesananBerhasil = null;
 
@@ -111,22 +110,26 @@ class extends Component {
         return $pelanggan instanceof Pelanggan && ($pelanggan->no_hp === null || $pelanggan->no_hp === '');
     }
 
-    /**
-     * Harga satuan air galon COD dari konfigurasi (PRD §6: Rp7.000 / galon).
-     */
-    #[Computed]
-    public function hargaSatuan(): int
+    protected function kanalKeranjang(): Kanal
     {
-        return (int) config('auflow.harga.cod', 7000);
+        return Kanal::Cod;
+    }
+
+    protected function batasKeranjang(): int
+    {
+        return KeranjangService::MAKSIMAL_ONLINE;
     }
 
     /**
-     * Total harga dihitung di server; nilai browser diabaikan.
+     * Jumlah galon kosong yang perlu disiapkan pelanggan untuk ditukar; galon baru tidak memerlukannya.
      */
     #[Computed]
-    public function totalHarga(): int
+    public function galonDitukar(): int
     {
-        return max(0, $this->jumlah_galon) * $this->hargaSatuan;
+        return array_sum(array_column(
+            array_filter($this->rincianKeranjang, fn (array $baris): bool => $baris['jenis'] === JenisItem::IsiUlang),
+            'jumlah',
+        ));
     }
 
     /**
@@ -152,25 +155,10 @@ class extends Component {
         }
     }
 
-    public function tambahJumlah(): void
-    {
-        $this->jumlah_galon = min(20, $this->jumlah_galon + 1);
-    }
-
-    public function kurangiJumlah(): void
-    {
-        $this->jumlah_galon = max(1, $this->jumlah_galon - 1);
-    }
-
-    public function setJumlah(int $jumlah): void
-    {
-        $this->jumlah_galon = min(20, max(1, $jumlah));
-    }
-
     public function pesanLagi(): void
     {
         $this->pesananBerhasil = null;
-        $this->jumlah_galon = 1;
+        $this->kosongkanKeranjang();
         $this->metode_bayar = 'tunai';
     }
 
@@ -186,7 +174,7 @@ class extends Component {
     {
         $rules = [
             'cabang_id' => ['required', 'integer', Rule::exists('cabang', 'id')->where('is_active', true)],
-            'jumlah_galon' => ['required', 'integer', 'min:1', 'max:20'],
+            'keranjang' => $this->aturanKeranjang(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
         ];
@@ -206,10 +194,6 @@ class extends Component {
         return [
             'cabang_id.required' => __('Pilih cabang tujuan pengantaran.'),
             'cabang_id.exists' => __('Cabang yang dipilih tidak aktif atau tidak ditemukan.'),
-            'jumlah_galon.required' => __('Jumlah galon wajib diisi.'),
-            'jumlah_galon.integer' => __('Jumlah galon harus berupa bilangan bulat.'),
-            'jumlah_galon.min' => __('Jumlah galon minimal 1.'),
-            'jumlah_galon.max' => __('Jumlah galon maksimal 20 per pesanan online.'),
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
@@ -246,15 +230,12 @@ class extends Component {
                 $normalizedPhone = $pelanggan->no_hp;
             }
 
-            // 5. Hitung total di SERVER murni dari konfigurasi; nilai browser diabaikan
-            $jumlah = (int) $validated['jumlah_galon'];
-            $hargaSatuan = $this->hargaSatuan;
-            $totalHargaServer = $jumlah * $hargaSatuan;
+            // 5. Siapkan metode bayar dan cabang tujuan
             $metodeEnum = MetodePembayaran::from($validated['metode_bayar']);
             $cabang = Cabang::findOrFail((int) $validated['cabang_id']);
 
             // 6. Simpan pesanan dan catat status awal dalam satu transaksi DB
-            $pesanan = DB::transaction(function () use ($pelanggan, $validated, $totalHargaServer, $metodeEnum, $jumlah, $normalizedPhone, $cabang): Transaksi {
+            $pesanan = DB::transaction(function () use ($pelanggan, $validated, $metodeEnum, $normalizedPhone, $cabang): Transaksi {
                 // Simpan no_hp ke profil pelanggan jika baru dilengkapi (akun Google)
                 if ($this->needsPhone) {
                     $pelanggan->no_hp = $normalizedPhone;
@@ -273,9 +254,6 @@ class extends Component {
                 $transaksi->pelanggan_id = $pelanggan->id;
                 $transaksi->kurir_id = null; // Kurir ditugaskan di US-12
                 $transaksi->jenis_kanal = Kanal::Cod;
-                $transaksi->jenis_item = JenisItem::IsiUlang; // Online hanya isi ulang (PRD §5)
-                $transaksi->jumlah_galon = $jumlah;
-                $transaksi->total_harga = $totalHargaServer;
                 $transaksi->metode_bayar = $metodeEnum;
                 $transaksi->status = StatusTransaksi::Diproses;
                 $transaksi->tanggal = CarbonImmutable::today();
@@ -284,7 +262,8 @@ class extends Component {
                 $transaksi->alamat_antar = $alamatBaru;
                 $transaksi->dicatat_oleh = null; // Dipesan sendiri oleh pelanggan
                 $transaksi->diverifikasi_oleh = null;
-                $transaksi->save();
+                // Jumlah dan total dihitung di server dari konfigurasi harga
+                app(KeranjangService::class)->simpan($transaksi, $validated['keranjang'], $this->batasKeranjang());
 
                 // Catat status awal di riwayat_status
                 app(StatusPesananService::class)->catatStatusAwal($transaksi, $pelanggan);
@@ -304,8 +283,8 @@ class extends Component {
             'alamat_antar' => (string) $pesanan->alamat_antar,
             'cabang' => $cabang->nama,
             'jumlah' => $pesanan->jumlah_galon,
-            'harga_satuan' => $hargaSatuan,
-            'total' => $totalHargaServer,
+            'rincian' => $pesanan->rincianItem(),
+            'total' => $pesanan->total_harga,
             'metode' => $pesanan->metode_bayar->label(),
             'metode_kode' => $pesanan->metode_bayar->value,
             'qr_url' => $pesanan->metode_bayar === MetodePembayaran::Qr ? app(QrCodeService::class)->getQrCodeUrl($cabang) : null,
@@ -315,7 +294,7 @@ class extends Component {
 
         // 8. Reset form untuk pesanan berikutnya
         $this->alamat_antar = $pelanggan->fresh()?->alamat ?? '';
-        $this->jumlah_galon = 1;
+        $this->kosongkanKeranjang();
         $this->metode_bayar = 'tunai';
         $this->phone = '';
         $this->cabang_id = null;
@@ -347,8 +326,12 @@ class extends Component {
                         <span class="font-bold text-ink text-sm">{{ $pesananBerhasil['cabang'] }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-muted">{{ __('Jumlah Isi Ulang') }}</span>
-                        <span class="font-bold text-ink">{{ $pesananBerhasil['jumlah'] }} galon</span>
+                        <span class="text-muted">{{ __('Isi Pesanan') }}</span>
+                        <ul class="text-right font-bold text-ink" data-test="konfirmasi-rincian">
+                            @foreach ($pesananBerhasil['rincian'] as $item)
+                                <li>{{ $item['jumlah'] }}× {{ $item['nama'] }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-muted">{{ __('Metode Pembayaran') }}</span>
@@ -445,72 +428,12 @@ class extends Component {
                                     <div class="flex size-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
                                         <flux:icon.shopping-bag variant="mini" class="size-4" />
                                     </div>
-                                    <span class="font-bold text-ink text-sm">{{ __('1. Jumlah Galon Isi Ulang') }}</span>
+                                    <span class="font-bold text-ink text-sm">{{ __('1. Pilih Produk & Jumlah') }}</span>
                                 </div>
-                                <span class="text-xs font-bold text-primary bg-primary-soft px-2.5 py-1 rounded-lg">
-                                    {{ $this->rupiah($this->hargaSatuan) }} / galon
-                                </span>
+                                <span class="text-xs text-muted">{{ __('Maksimal :maks galon', ['maks' => \App\Services\KeranjangService::MAKSIMAL_ONLINE]) }}</span>
                             </div>
 
-                            {{-- Stepper Kuantitas Galon --}}
-                            <div class="rounded-2xl bg-surface p-4 border border-line/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <h2 class="font-bold text-ink text-sm">{{ __('Air Minum Isi Ulang 19 Liter') }}</h2>
-                                    <p class="text-xs text-muted mt-0.5">{{ __('Galon dibersihkan dan diisi ulang higienis') }}</p>
-                                </div>
-
-                                <div class="flex items-center gap-3 self-end sm:self-center">
-                                    <button
-                                        type="button"
-                                        wire:click="kurangiJumlah"
-                                        class="flex size-10 items-center justify-center rounded-xl border border-line bg-white text-ink shadow-2xs transition hover:bg-surface-low disabled:opacity-40"
-                                        :disabled="{{ $jumlah_galon <= 1 ? 'true' : 'false' }}"
-                                        data-test="btn-kurangi"
-                                        title="Kurangi"
-                                    >
-                                        <flux:icon.minus variant="mini" class="size-4" />
-                                    </button>
-
-                                    <div class="w-12 text-center">
-                                        <span class="text-2xl font-extrabold text-ink" data-test="jumlah-galon">
-                                            {{ $jumlah_galon }}
-                                        </span>
-                                        <span class="text-[10px] text-muted block -mt-1">{{ __('galon') }}</span>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        wire:click="tambahJumlah"
-                                        class="flex size-10 items-center justify-center rounded-xl bg-primary text-white shadow-2xs transition hover:bg-primary-strong disabled:opacity-40"
-                                        :disabled="{{ $jumlah_galon >= 20 ? 'true' : 'false' }}"
-                                        data-test="btn-tambah"
-                                        title="Tambah"
-                                    >
-                                        <flux:icon.plus variant="mini" class="size-4" />
-                                    </button>
-                                </div>
-                            </div>
-
-                            {{-- Pintasan Kuantitas Cepat --}}
-                            <div class="mt-4 flex items-center justify-between flex-wrap gap-2 text-xs">
-                                <span class="text-muted">{{ __('Pilih cepat:') }}</span>
-                                <div class="flex items-center gap-1.5">
-                                    @foreach ([1, 2, 3, 5, 10] as $preset)
-                                        <button
-                                            type="button"
-                                            wire:click="setJumlah({{ $preset }})"
-                                            class="rounded-xl px-3 py-1.5 text-xs font-semibold transition
-                                                {{ $jumlah_galon === $preset ? 'bg-primary text-white shadow-2xs' : 'bg-white border border-line text-ink hover:bg-surface-low' }}"
-                                        >
-                                            {{ $preset }} galon
-                                        </button>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            @error('jumlah_galon')
-                                <p class="mt-2 text-xs text-danger">{{ $message }}</p>
-                            @enderror
+                            <x-katalog-produk :katalog="$this->katalog" :keranjang="$keranjang" />
                         </div>
 
                         {{-- KARTU 2: TUJUAN PENGANTARAN --}}
@@ -703,14 +626,14 @@ class extends Component {
 
                             {{-- Rincian Biaya --}}
                             <div class="space-y-3 text-xs">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-muted">{{ $jumlah_galon }}x {{ __('Air Galon Isi Ulang') }}</span>
-                                    <span class="font-bold text-ink">{{ $this->rupiah($this->totalHarga) }}</span>
-                                </div>
-                                <div class="flex justify-between items-center text-muted">
-                                    <span>{{ __('Tarif per galon') }}</span>
-                                    <span>{{ $this->rupiah($this->hargaSatuan) }}</span>
-                                </div>
+                                @forelse ($this->rincianKeranjang as $baris)
+                                    <div class="flex justify-between gap-3" wire:key="ringkasan-{{ $baris['produk'] }}" data-test="ringkasan-{{ $baris['produk'] }}">
+                                        <span class="text-muted">{{ $baris['jumlah'] }}× {{ $baris['nama'] }}</span>
+                                        <span class="shrink-0 font-bold text-ink">{{ $this->rupiah($baris['subtotal']) }}</span>
+                                    </div>
+                                @empty
+                                    <p class="text-muted">{{ __('Pilih 1 sampai :maks galon.', ['maks' => \App\Services\KeranjangService::MAKSIMAL_ONLINE]) }}</p>
+                                @endforelse
                                 <div class="flex justify-between items-center pt-2 border-t border-line/60">
                                     <span class="text-muted">{{ __('Biaya Pengantaran') }}</span>
                                     <span class="font-bold text-success">{{ __('Gratis') }}</span>
@@ -730,11 +653,13 @@ class extends Component {
                                 </div>
                             </div>
 
-                            {{-- Pengingat Galon Kosong --}}
-                            <div class="mt-4 rounded-xl bg-surface-low p-3 text-[11px] text-muted flex items-start gap-2 border border-line/60">
-                                <flux:icon.arrow-path variant="mini" class="size-3.5 text-primary shrink-0 mt-0.5" />
-                                <span>{{ __('Siapkan') }} <strong class="text-ink">{{ $jumlah_galon }} {{ __('galon kosong') }}</strong> {{ __('untuk ditukar saat kurir tiba di alamat Anda.') }}</span>
-                            </div>
+                            {{-- Pengingat Galon Kosong (hanya untuk isi ulang) --}}
+                            @if ($this->galonDitukar > 0)
+                                <div class="mt-4 rounded-xl bg-surface-low p-3 text-[11px] text-muted flex items-start gap-2 border border-line/60" data-test="pengingat-galon-kosong">
+                                    <flux:icon.arrow-path variant="mini" class="size-3.5 text-primary shrink-0 mt-0.5" />
+                                    <span>{{ __('Siapkan') }} <strong class="text-ink">{{ $this->galonDitukar }} {{ __('galon kosong') }}</strong> {{ __('untuk ditukar saat kurir tiba di alamat Anda.') }}</span>
+                                </div>
+                            @endif
 
                             {{-- Tombol Pesan Sekarang --}}
                             <button

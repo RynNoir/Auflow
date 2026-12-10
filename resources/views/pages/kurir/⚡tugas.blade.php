@@ -75,6 +75,7 @@ class extends Component {
     public function tugasList(): LengthAwarePaginator
     {
         $query = $this->queryTugas()
+            ->with('detail')
             ->whereIn('status', $this->daftarTab[$this->tab]['status'])
             ->orderBy('id', $this->tab === 'riwayat' ? 'desc' : 'asc');
 
@@ -309,6 +310,8 @@ class extends Component {
                                 <span class="min-w-0 break-words">{{ $tugas->alamat_antar }}</span>
                             </span>
                         </div>
+
+                        <x-rincian-item :transaksi="$tugas" class="text-sm font-semibold text-ink" />
 
                         <div class="grid grid-cols-3 gap-2 rounded-xl bg-surface-low p-3 text-sm">
                             <div>

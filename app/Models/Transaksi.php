@@ -154,6 +154,32 @@ class Transaksi extends Model
     }
 
     /**
+     * Isi transaksi per produk. Kosong untuk canvassing.
+     *
+     * @return HasMany<DetailTransaksi, $this>
+     */
+    public function detail(): HasMany
+    {
+        return $this->hasMany(DetailTransaksi::class)->orderBy('id');
+    }
+
+    /**
+     * Isi transaksi untuk ditampilkan. Transaksi tanpa rincian (canvassing) berisi satu jenis item.
+     *
+     * @return list<array{nama: string, jumlah: int}>
+     */
+    public function rincianItem(): array
+    {
+        if ($this->detail->isEmpty()) {
+            return [['nama' => $this->jenis_item->label(), 'jumlah' => $this->jumlah_galon]];
+        }
+
+        return array_values($this->detail
+            ->map(fn (DetailTransaksi $baris): array => ['nama' => $baris->nama, 'jumlah' => $baris->jumlah])
+            ->all());
+    }
+
+    /**
      * Riwayat perubahan status, dari yang paling awal.
      *
      * @return HasMany<RiwayatStatus, $this>

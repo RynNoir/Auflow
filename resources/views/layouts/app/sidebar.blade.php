@@ -103,7 +103,7 @@
                 </flux:sidebar.item>
             @endif
 
-            @if ($currentUser->role === \App\Enums\Role::Kasir)
+            @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)
                 <flux:sidebar.item icon="banknotes" :href="route('kasir.transaksi')"
                     :current="request()->routeIs('kasir.transaksi*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
@@ -118,6 +118,9 @@
                     {{ __('Pesanan COD') }}
                 </flux:sidebar.item>
 
+            @endif
+
+            @if ($currentUser->role === \App\Enums\Role::Kasir)
                 <flux:sidebar.item icon="check-badge" :href="route('kasir.canvassing')"
                     :current="request()->routeIs('kasir.canvassing*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"

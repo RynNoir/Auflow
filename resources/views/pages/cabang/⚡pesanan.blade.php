@@ -103,7 +103,7 @@ class extends Component {
     public function pesananList(): LengthAwarePaginator
     {
         $query = $this->queryPesanan()
-            ->with(['kurir:id,name', 'riwayatStatus'])
+            ->with(['kurir:id,name', 'riwayatStatus', 'detail'])
             ->whereIn('status', $this->daftarTab[$this->tab]['status'])
             ->orderBy('id', in_array($this->tab, ['selesai', 'dibatalkan'], true) ? 'desc' : 'asc');
 
@@ -138,12 +138,6 @@ class extends Component {
     public function cabangAktif(): bool
     {
         return (bool) $this->staf()->cabang?->is_active;
-    }
-
-    #[Computed]
-    public function bisaTambahManual(): bool
-    {
-        return $this->staf()->role === Role::Kasir;
     }
 
     public function bukaTugaskanKurir(int $pesananId): void
@@ -267,13 +261,11 @@ class extends Component {
             </flux:text>
         </div>
 
-        @if ($this->bisaTambahManual)
-            <div>
-                <flux:button variant="primary" icon="plus" :href="route('kasir.pesanan-cod')" wire:navigate data-test="tambah-pesanan-manual">
-                    {{ __('Tambah Pesanan Manual') }}
-                </flux:button>
-            </div>
-        @endif
+        <div>
+            <flux:button variant="primary" icon="plus" :href="route('kasir.pesanan-cod')" wire:navigate data-test="tambah-pesanan-manual">
+                {{ __('Tambah Pesanan Manual') }}
+            </flux:button>
+        </div>
     </div>
 
     @if (! $this->cabangAktif)
@@ -384,7 +376,7 @@ class extends Component {
                                     @endif
                                 </td>
                                 <td class="block pb-2 align-top lg:table-cell lg:px-4 lg:py-3.5">
-                                    <div class="font-semibold text-ink">{{ __(':jumlah galon', ['jumlah' => $pesanan->jumlah_galon]) }}</div>
+                                    <x-rincian-item :transaksi="$pesanan" class="font-semibold text-ink" />
                                     <div class="font-bold text-primary">Rp{{ number_format($pesanan->total_harga, 0, ',', '.') }}</div>
                                     <div class="text-xs text-muted">{{ $pesanan->metode_bayar->label() }}</div>
                                 </td>

@@ -28,7 +28,6 @@ class VerifikasiCanvassingTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-09 10:00:00'));
         config([
             'auflow.harga.walk_in' => 6000,
-            'auflow.harga.galon_baru' => 45000,
             'auflow.harga.cod' => 7000,
         ]);
     }

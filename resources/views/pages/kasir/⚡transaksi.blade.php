@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\JenisItem;
+use App\Concerns\MengelolaKeranjang;
 use App\Enums\Kanal;
 use App\Enums\MetodePembayaran;
 use App\Enums\Role;
@@ -8,6 +8,7 @@ use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Services\KeranjangService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -17,15 +18,7 @@ use Livewire\Component;
 
 new #[Title('Transaksi Walk-in & Galon Baru')]
     class extends Component {
-    /**
-     * Jenis item yang dipilih: 'isi_ulang' atau 'galon_baru'.
-     */
-    public string $jenis_item = 'isi_ulang';
-
-    /**
-     * Jumlah galon yang ditransaksikan (bilangan bulat, minimal 1).
-     */
-    public int $jumlah_galon = 1;
+    use MengelolaKeranjang;
 
     /**
      * Metode pembayaran: 'tunai' atau 'qr'.
@@ -42,37 +35,36 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
     /**
      * Data konfirmasi transaksi yang baru saja berhasil disimpan.
      *
-     * @var array{id: int, item: string, jumlah: int, harga_satuan: int, total: int, metode: string, tanggal: string}|null
+     * @var array{id: int, rincian: list<array{nama: string, jumlah: int}>, total: int, metode: string, tanggal: string}|null
      */
     public ?array $transaksiTerakhir = null;
 
     public function mount(): void
     {
-        $this->authorizeKasir();
+        $this->authorizePetugas();
     }
 
     public function hydrate(): void
     {
         // Otorisasi diulang di setiap request Livewire, bukan hanya saat halaman pertama dibuka.
-        $this->authorizeKasir();
+        $this->authorizePetugas();
     }
 
     /**
-     * Memastikan hanya akun Kasir aktif yang boleh berinteraksi.
-     * Super Admin, Admin Cabang, Kurir, Pelanggan, dan tamu ditolak (403).
+     * Hanya Kasir dan Admin Cabang. Super Admin, Kurir, Pelanggan, dan tamu ditolak.
      */
-    private function authorizeKasir(): User
+    private function authorizePetugas(): User
     {
         /** @var User|null $user */
         $user = Auth::user();
 
-        abort_unless($user instanceof User && $user->role === Role::Kasir, 403);
+        abort_unless($user instanceof User && in_array($user->role, [Role::Kasir, Role::AdminCabang], true), 403);
 
         return $user;
     }
 
     /**
-     * Memeriksa apakah cabang kasir tersedia dan berstatus aktif.
+     * Memeriksa apakah cabang petugas tersedia dan berstatus aktif.
      */
     #[Computed]
     public function cabangAktif(): bool
@@ -88,7 +80,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
     }
 
     /**
-     * Nama cabang tempat Kasir bertugas.
+     * Nama cabang tempat petugas bekerja.
      */
     #[Computed]
     public function namaCabang(): string
@@ -99,34 +91,14 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
         return $user?->cabang?->nama ?? __('Cabang Tidak Ditentukan');
     }
 
-    /**
-     * Harga satuan per galon dari konfigurasi resmi (config/auflow.php).
-     */
-    #[Computed]
-    public function hargaSatuan(): int
+    protected function kanalKeranjang(): Kanal
     {
-        return match ($this->jenis_item) {
-            JenisItem::GalonBaru->value => (int) config('auflow.harga.galon_baru'),
-            default => (int) config('auflow.harga.walk_in'),
-        };
+        return Kanal::WalkIn;
     }
 
-    /**
-     * Total harga untuk preview di antarmuka (dihitung dinamis, bukan input klien).
-     */
-    #[Computed]
-    public function totalHarga(): int
+    protected function batasKeranjang(): int
     {
-        $jumlah = max(0, (int) $this->jumlah_galon);
-
-        return $jumlah * $this->hargaSatuan;
-    }
-
-    public function pilihItem(string $item): void
-    {
-        if (in_array($item, [JenisItem::IsiUlang->value, JenisItem::GalonBaru->value], true)) {
-            $this->jenis_item = $item;
-        }
+        return KeranjangService::MAKSIMAL_STAF;
     }
 
     public function pilihMetode(string $metode): void
@@ -134,21 +106,6 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
         if (in_array($metode, [MetodePembayaran::Tunai->value, MetodePembayaran::Qr->value], true)) {
             $this->metode_bayar = $metode;
         }
-    }
-
-    public function tambahJumlah(int $delta = 1): void
-    {
-        $this->jumlah_galon = max(1, $this->jumlah_galon + $delta);
-    }
-
-    public function kurangiJumlah(): void
-    {
-        $this->jumlah_galon = max(1, $this->jumlah_galon - 1);
-    }
-
-    public function setJumlah(int $jumlah): void
-    {
-        $this->jumlah_galon = max(1, $jumlah);
     }
 
     public function rupiah(int $angka): string
@@ -162,9 +119,8 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
     protected function rules(): array
     {
         return [
-            'jenis_item' => ['required', 'string', Rule::enum(JenisItem::class)],
+            'keranjang' => $this->aturanKeranjang(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
-            'jumlah_galon' => ['required', 'integer', 'min:1', 'max:500'],
         ];
     }
 
@@ -174,24 +130,18 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
     protected function messages(): array
     {
         return [
-            'jenis_item.required' => __('Pilih jenis item transaksi.'),
-            'jenis_item.Illuminate\Validation\Rules\Enum' => __('Jenis item tidak sah.'),
             'metode_bayar.required' => __('Pilih metode pembayaran.'),
             'metode_bayar.Illuminate\Validation\Rules\Enum' => __('Metode pembayaran tidak sah.'),
-            'jumlah_galon.required' => __('Jumlah galon wajib diisi.'),
-            'jumlah_galon.integer' => __('Jumlah galon harus berupa bilangan bulat.'),
-            'jumlah_galon.min' => __('Jumlah galon minimal 1.'),
-            'jumlah_galon.max' => __('Jumlah galon maksimal 500 per transaksi walk-in.'),
         ];
     }
 
     public function simpan(): void
     {
-        // 1. Otorisasi ulang peran Kasir pada setiap request simpan
-        $kasir = $this->authorizeKasir();
+        // 1. Otorisasi ulang peran pada setiap request simpan
+        $petugas = $this->authorizePetugas();
 
-        // 2. Kasir tanpa cabang atau cabang nonaktif tidak bisa menyimpan (pesan aman, bukan error 500)
-        if ($kasir->cabang_id === null || !$kasir->cabang || !$kasir->cabang->is_active) {
+        // 2. Petugas tanpa cabang atau cabang nonaktif tidak bisa menyimpan (pesan aman, bukan error 500)
+        if ($petugas->cabang_id === null || !$petugas->cabang || !$petugas->cabang->is_active) {
             $this->addError('cabang', __('Cabang Anda sedang tidak aktif atau belum ditentukan. Transaksi walk-in tidak dapat disimpan.'));
 
             return;
@@ -200,50 +150,33 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
         // 3. Validasi input form
         $validated = $this->validate();
 
-        // 4. Hitung total di SERVER murni dari konfigurasi; nilai dari browser diabaikan
-        $itemEnum = JenisItem::from($validated['jenis_item']);
-        $metodeEnum = MetodePembayaran::from($validated['metode_bayar']);
-        $jumlah = (int) $validated['jumlah_galon'];
-
-        $hargaSatuan = match ($itemEnum) {
-            JenisItem::GalonBaru => (int) config('auflow.harga.galon_baru'),
-            JenisItem::IsiUlang => (int) config('auflow.harga.walk_in'),
-        };
-        $totalHargaServer = $jumlah * $hargaSatuan;
-
-        // 5. Simpan transaksi walk-in selesai dengan field otomatis dari server
+        // 4. Simpan transaksi selesai; jumlah dan total dihitung KeranjangService dari konfigurasi
         $transaksi = new Transaksi();
-        $transaksi->cabang_id = (int) $kasir->cabang_id; // Dari server (auth Kasir), bukan input browser
+        $transaksi->cabang_id = (int) $petugas->cabang_id; // Dari server, bukan input browser
         $transaksi->pelanggan_id = null; // Transaksi walk-in tanpa data pelanggan
         $transaksi->kurir_id = null;
         $transaksi->jenis_kanal = Kanal::WalkIn;
-        $transaksi->jenis_item = $itemEnum;
-        $transaksi->jumlah_galon = $jumlah;
-        $transaksi->total_harga = $totalHargaServer; // Total dihitung di server
-        $transaksi->metode_bayar = $metodeEnum;
+        $transaksi->metode_bayar = MetodePembayaran::from($validated['metode_bayar']);
         $transaksi->status = StatusTransaksi::Selesai;
         $transaksi->tanggal = CarbonImmutable::today();
         $transaksi->nama_pemesan = null;
         $transaksi->no_hp_pemesan = null;
         $transaksi->alamat_antar = null;
-        $transaksi->dicatat_oleh = (int) $kasir->id; // Kasir yang login
+        $transaksi->dicatat_oleh = $petugas->id;
         $transaksi->diverifikasi_oleh = null;
-        $transaksi->save();
+        app(KeranjangService::class)->simpan($transaksi, $validated['keranjang'], $this->batasKeranjang());
 
-        // 6. Tampilkan konfirmasi berisi total setelah tersimpan
+        // 5. Tampilkan konfirmasi berisi total setelah tersimpan
         $this->transaksiTerakhir = [
-            'id' => (int) $transaksi->id,
-            'item' => $transaksi->jenis_item->label(),
-            'jumlah' => $transaksi->jumlah_galon,
-            'harga_satuan' => $hargaSatuan,
-            'total' => $totalHargaServer,
+            'id' => $transaksi->id,
+            'rincian' => $transaksi->rincianItem(),
+            'total' => $transaksi->total_harga,
             'metode' => $transaksi->metode_bayar->label(),
             'tanggal' => $transaksi->tanggal->translatedFormat('d F Y'),
         ];
 
-        // 7. Form kembali kosong / default untuk transaksi baru berikutnya
-        $this->jenis_item = JenisItem::IsiUlang->value;
-        $this->jumlah_galon = 1;
+        // 6. Form kembali kosong / default untuk transaksi baru berikutnya
+        $this->kosongkanKeranjang();
         $this->metode_bayar = MetodePembayaran::Tunai->value;
         $this->browser_total = null;
         $this->browser_cabang_id = null;
@@ -263,7 +196,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                 {{ __('Input Transaksi Walk-in & Galon Baru') }}
             </h1>
             <p class="text-xs text-muted">
-                {{ __('Pencatatan transaksi langsung di depot untuk isi ulang air dan penjualan galon kosong baru.') }}
+                {{ __('Pencatatan transaksi langsung di depot untuk isi ulang air dan penjualan galon baru.') }}
             </p>
         </div>
 
@@ -327,14 +260,11 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
 
             <div class="flex flex-wrap items-center justify-between gap-4 border-t border-success/20 pt-3 text-xs">
                 <div class="flex flex-wrap items-center gap-4">
-                    <div>
-                        <span class="text-muted">{{ __('Item:') }}</span>
-                        <span class="font-bold text-ink ml-1">{{ $transaksiTerakhir['item'] }}</span>
-                    </div>
-                    <div>
-                        <span class="text-muted">{{ __('Jumlah:') }}</span>
-                        <span class="font-bold text-ink ml-1">{{ $transaksiTerakhir['jumlah'] }} galon</span>
-                    </div>
+                    <ul class="font-bold text-ink" data-test="konfirmasi-rincian">
+                        @foreach ($transaksiTerakhir['rincian'] as $item)
+                            <li>{{ $item['jumlah'] }}× {{ $item['nama'] }}</li>
+                        @endforeach
+                    </ul>
                     <div>
                         <span class="text-muted">{{ __('Metode:') }}</span>
                         <span class="font-bold text-ink ml-1">{{ $transaksiTerakhir['metode'] }}</span>
@@ -355,144 +285,26 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
     <form wire:submit="simpan" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {{-- Kolom Kiri: Input Item, Jumlah, dan Metode Bayar (8 Kolom) --}}
         <div class="flex flex-col gap-6 lg:col-span-7 xl:col-span-8">
-            {{-- Bagian 1: Pilih Jenis Item --}}
+            {{-- Bagian 1: Pilih Produk --}}
             <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card border border-line/60">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span
                             class="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary text-xs font-bold">1</span>
-                        <h3 class="text-sm font-bold text-deep">{{ __('Pilih Jenis Item') }}</h3>
+                        <h3 class="text-sm font-bold text-deep">{{ __('Pilih Produk & Jumlah') }}</h3>
                     </div>
-                    <span class="text-[11px] text-muted">{{ __('Satu transaksi untuk satu jenis item') }}</span>
+                    <span class="text-[11px] text-muted">{{ __('Bisa lebih dari satu produk') }}</span>
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {{-- Opsi A: Air Isi Ulang --}}
-                    <button type="button" wire:click="pilihItem('isi_ulang')" data-test="opsi-isi-ulang"
-                        class="flex flex-col gap-2 rounded-xl border p-4 text-left transition relative cursor-pointer {{ $jenis_item === 'isi_ulang' ? 'border-primary bg-primary-soft/30 ring-2 ring-primary/40 shadow-xs' : 'border-line bg-white hover:border-line/80 hover:bg-surface/50' }}">
-                        <div class="flex items-center justify-between">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                                <flux:icon.arrow-path variant="mini" class="size-3" />
-                                {{ __('Isi Ulang') }}
-                            </span>
-                            @if ($jenis_item === 'isi_ulang')
-                                <flux:icon.check-circle variant="mini" class="size-5 text-primary" />
-                            @endif
-                        </div>
-
-                        <div class="flex flex-col gap-0.5">
-                            <span class="text-sm font-bold text-ink">{{ __('Air Isi Ulang') }}</span>
-                            <span class="text-xs text-muted">{{ __('Pelanggan membawa galon sendiri') }}</span>
-                        </div>
-
-                        <div class="mt-2 pt-2 border-t border-line/60 flex items-baseline justify-between">
-                            <span class="text-[11px] text-muted">{{ __('Tarif resmi:') }}</span>
-                            <span class="text-base font-bold text-primary" data-test="harga-satuan-isi-ulang">
-                                {{ $this->rupiah((int) config('auflow.harga.walk_in')) }}
-                            </span>
-                        </div>
-                    </button>
-
-                    {{-- Opsi B: Galon Kosong Baru --}}
-                    <button type="button" wire:click="pilihItem('galon_baru')" data-test="opsi-galon-baru"
-                        class="flex flex-col gap-2 rounded-xl border p-4 text-left transition relative cursor-pointer {{ $jenis_item === 'galon_baru' ? 'border-primary bg-primary-soft/30 ring-2 ring-primary/40 shadow-xs' : 'border-line bg-white hover:border-line/80 hover:bg-surface/50' }}">
-                        <div class="flex items-center justify-between">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-0.5 text-[11px] font-semibold text-warning">
-                                <flux:icon.sparkles variant="mini" class="size-3" />
-                                {{ __('Galon Baru') }}
-                            </span>
-                            @if ($jenis_item === 'galon_baru')
-                                <flux:icon.check-circle variant="mini" class="size-5 text-primary" />
-                            @endif
-                        </div>
-
-                        <div class="flex flex-col gap-0.5">
-                            <span class="text-sm font-bold text-ink">{{ __('Galon Kosong Baru') }}</span>
-                            <span class="text-xs text-muted">{{ __('Khusus walk-in (nilai sementara)') }}</span>
-                        </div>
-
-                        <div class="mt-2 pt-2 border-t border-line/60 flex items-baseline justify-between">
-                            <span class="text-[11px] text-muted">{{ __('Tarif sementara:') }}</span>
-                            <span class="text-base font-bold text-primary" data-test="harga-satuan-galon-baru">
-                                {{ $this->rupiah((int) config('auflow.harga.galon_baru')) }}
-                            </span>
-                        </div>
-                    </button>
-                </div>
-
-                @error('jenis_item')
-                    <span class="text-xs font-semibold text-danger" data-test="error-jenis-item">{{ $message }}</span>
-                @enderror
+                <x-katalog-produk :katalog="$this->katalog" :keranjang="$keranjang" />
             </div>
 
-            {{-- Bagian 2: Jumlah Galon --}}
+            {{-- Bagian 2: Metode Pembayaran --}}
             <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card border border-line/60">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span
                             class="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary text-xs font-bold">2</span>
-                        <h3 class="text-sm font-bold text-deep">{{ __('Jumlah Galon') }}</h3>
-                    </div>
-                    <span class="text-[11px] text-muted">{{ __('Minimal 1 galon') }}</span>
-                </div>
-
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    {{-- Stepper Kontrol (- Angka +) --}}
-                    <div class="flex items-center rounded-xl border border-line bg-surface p-1 shadow-xs">
-                        <button type="button" wire:click="kurangiJumlah" data-test="btn-kurang-jumlah"
-                            class="flex size-10 items-center justify-center rounded-lg bg-white text-ink hover:bg-surface-low active:bg-primary-soft transition disabled:opacity-40 shadow-2xs"
-                            @if ($jumlah_galon <= 1) disabled @endif>
-                            <flux:icon.minus variant="mini" class="size-4" />
-                        </button>
-
-                        <input type="number" min="1" max="500" wire:model.live="jumlah_galon"
-                            data-test="input-jumlah-galon"
-                            class="w-20 border-0 bg-transparent text-center text-lg font-bold text-ink focus:outline-none focus:ring-0" />
-
-                        <button type="button" wire:click="tambahJumlah(1)" data-test="btn-tambah-jumlah"
-                            class="flex size-10 items-center justify-center rounded-lg bg-white text-ink hover:bg-surface-low active:bg-primary-soft transition shadow-2xs">
-                            <flux:icon.plus variant="mini" class="size-4" />
-                        </button>
-                    </div>
-
-                    {{-- Tombol Pintasan Cepat (+1, +2, +5, +10) --}}
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" wire:click="setJumlah(1)"
-                            class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary transition shadow-2xs">
-                            {{ __('1') }}
-                        </button>
-                        <button type="button" wire:click="setJumlah(2)"
-                            class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary transition shadow-2xs">
-                            {{ __('2') }}
-                        </button>
-                        <button type="button" wire:click="setJumlah(5)"
-                            class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary transition shadow-2xs">
-                            {{ __('5') }}
-                        </button>
-                        <button type="button" wire:click="setJumlah(10)"
-                            class="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-primary hover:text-primary transition shadow-2xs">
-                            {{ __('10') }}
-                        </button>
-                        <button type="button" wire:click="tambahJumlah(5)"
-                            class="rounded-lg border border-primary/30 bg-primary-soft/60 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary-soft transition shadow-2xs">
-                            {{ __('+5') }}
-                        </button>
-                    </div>
-                </div>
-
-                @error('jumlah_galon')
-                    <span class="text-xs font-semibold text-danger" data-test="error-jumlah-galon">{{ $message }}</span>
-                @enderror
-            </div>
-
-            {{-- Bagian 3: Metode Pembayaran --}}
-            <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card border border-line/60">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span
-                            class="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary text-xs font-bold">3</span>
                         <h3 class="text-sm font-bold text-deep">{{ __('Metode Pembayaran') }}</h3>
                     </div>
                     <span class="text-[11px] text-muted">{{ __('Pilih Tunai atau QR statis') }}</span>
@@ -555,25 +367,18 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                         {{ $this->rupiah($this->totalHarga) }}
                     </span>
                     <span class="text-[11px] text-muted">
-                        {{ $this->jumlah_galon }} × {{ $this->rupiah($this->hargaSatuan) }}
+                        {{ __(':jumlah galon', ['jumlah' => $this->jumlahTotal]) }}
                     </span>
                 </div>
 
                 {{-- Tabel Rincian Data --}}
                 <div class="flex flex-col divide-y divide-line/60 text-xs">
-                    <div class="flex items-center justify-between py-2.5">
-                        <span class="text-muted">{{ __('Jenis Item') }}</span>
-                        <span class="font-semibold text-ink" data-test="ringkasan-item">
-                            {{ $jenis_item === 'galon_baru' ? __('Galon Kosong Baru') : __('Air Isi Ulang') }}
-                        </span>
-                    </div>
-
-                    <div class="flex items-center justify-between py-2.5">
-                        <span class="text-muted">{{ __('Jumlah') }}</span>
-                        <span class="font-semibold text-ink" data-test="ringkasan-jumlah">
-                            {{ $jumlah_galon }} {{ __('galon') }}
-                        </span>
-                    </div>
+                    @foreach ($this->rincianKeranjang as $baris)
+                        <div class="flex items-center justify-between gap-3 py-2.5" wire:key="ringkasan-{{ $baris['produk'] }}" data-test="ringkasan-{{ $baris['produk'] }}">
+                            <span class="text-ink">{{ $baris['jumlah'] }}× {{ $baris['nama'] }}</span>
+                            <span class="shrink-0 font-semibold text-ink">{{ $this->rupiah($baris['subtotal']) }}</span>
+                        </div>
+                    @endforeach
 
                     <div class="flex items-center justify-between py-2.5">
                         <span class="text-muted">{{ __('Metode Bayar') }}</span>

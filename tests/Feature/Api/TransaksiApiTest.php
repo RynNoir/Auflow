@@ -12,6 +12,7 @@ use App\Models\Transaksi;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TransaksiApiTest extends TestCase
@@ -25,7 +26,6 @@ class TransaksiApiTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-12-01 10:00:00'));
         config([
             'auflow.harga.walk_in' => 6000,
-            'auflow.harga.galon_baru' => 45000,
             'auflow.harga.cod' => 7000,
         ]);
     }
@@ -56,14 +56,13 @@ class TransaksiApiTest extends TestCase
             ->assertJsonPath('data.pelanggan_id', null);
 
         $resGalonBaru = $this->withToken($token)->postJson('/api/v1/transaksi/walk-in', [
-            'jenis_item' => JenisItem::GalonBaru->value,
-            'jumlah_galon' => 2,
+            'items' => [['produk' => 'galon_tanpa_keran_air', 'jumlah' => 2]],
             'metode_bayar' => MetodePembayaran::Qr->value,
         ]);
 
         $resGalonBaru->assertCreated()
             ->assertJsonPath('data.jenis_item', JenisItem::GalonBaru->value)
-            ->assertJsonPath('data.total_harga', 90000)
+            ->assertJsonPath('data.total_harga', 300000)
             ->assertJsonPath('data.metode_bayar', MetodePembayaran::Qr->value);
     }
 
@@ -93,10 +92,73 @@ class TransaksiApiTest extends TestCase
         $this->assertSame($kasir->id, $transaksi->dicatat_oleh);
     }
 
-    public function test_walkin_galon_baru_ditolak_jika_harga_di_konfigurasi_null(): void
+    public function test_keranjang_campuran_disimpan_dengan_rincian_dan_harga_sesuai_kanal(): void
     {
-        config(['auflow.harga.galon_baru' => null]);
+        $kasir = User::factory()->kasir()->create();
+        $token = $kasir->createToken('flutter-kasir')->plainTextToken;
+        $items = [['produk' => 'isi_ulang', 'jumlah' => 2], ['produk' => 'galon_keran_air', 'jumlah' => 1]];
 
+        $this->withToken($token)->postJson('/api/v1/transaksi/walk-in', ['items' => $items, 'metode_bayar' => 'tunai'])
+            ->assertCreated()
+            ->assertJsonPath('data.jenis_item', 'campuran')
+            ->assertJsonPath('data.jumlah_galon', 3)
+            ->assertJsonPath('data.total_harga', 167000)
+            ->assertJsonPath('data.items.1', ['produk' => 'galon_keran_air', 'nama' => 'Galon baru dengan keran + air', 'jumlah' => 1, 'harga_satuan' => 155000, 'subtotal' => 155000]);
+
+        $this->withToken($token)->postJson('/api/v1/transaksi/cod', [
+            'nama_pemesan' => 'Bu Siti', 'no_hp_pemesan' => '081234567890', 'alamat_antar' => 'Jl. Merpati 12',
+            'items' => $items, 'metode_bayar' => 'tunai',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.total_harga', 169000)
+            ->assertJsonPath('data.status', 'diproses');
+    }
+
+    /**
+     * @return array<string, array{0: mixed, 1: string}>
+     */
+    public static function itemsTidakSah(): array
+    {
+        return [
+            'kosong' => [[], 'items'],
+            'bukan daftar' => ['isi_ulang', 'items'],
+            'produk tidak ada' => [[['produk' => 'kopi', 'jumlah' => 1]], 'items'],
+            'jumlah nol' => [[['produk' => 'isi_ulang', 'jumlah' => 0]], 'items.0.jumlah'],
+            'tanpa jumlah' => [[['produk' => 'isi_ulang']], 'items.0.jumlah'],
+            'produk ganda' => [[['produk' => 'isi_ulang', 'jumlah' => 1], ['produk' => 'isi_ulang', 'jumlah' => 1]], 'items.0.produk'],
+            'total di atas 500' => [[['produk' => 'isi_ulang', 'jumlah' => 500], ['produk' => 'galon_keran', 'jumlah' => 1]], 'items'],
+        ];
+    }
+
+    #[DataProvider('itemsTidakSah')]
+    public function test_items_tidak_sah_ditolak(mixed $items, string $kolom): void
+    {
+        $token = User::factory()->kasir()->create()->createToken('flutter-kasir')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/transaksi/walk-in', ['items' => $items, 'metode_bayar' => 'tunai'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([$kolom]);
+
+        $this->assertDatabaseCount('transaksi', 0);
+        $this->assertDatabaseCount('detail_transaksi', 0);
+    }
+
+    public function test_katalog_api_berisi_harga_walk_in_dan_cod(): void
+    {
+        $this->getJson('/api/v1/katalog')->assertUnauthorized();
+
+        $token = User::factory()->kasir()->create()->createToken('flutter-kasir')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/katalog')
+            ->assertOk()
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('data.0', ['produk' => 'isi_ulang', 'nama' => 'Air isi ulang', 'jenis_item' => 'isi_ulang', 'harga_walk_in' => 6000, 'harga_cod' => 7000])
+            ->assertJsonPath('data.4.harga_walk_in', 155000)
+            ->assertJsonPath('data.4.harga_cod', 155000);
+    }
+
+    public function test_format_lama_galon_baru_ditolak_karena_jenisnya_tidak_jelas(): void
+    {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
         $token = $kasir->createToken('flutter-kasir')->plainTextToken;

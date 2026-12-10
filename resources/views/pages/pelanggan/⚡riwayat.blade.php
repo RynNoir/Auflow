@@ -88,7 +88,7 @@ class extends Component {
         $pelanggan = $this->authorizePelanggan();
 
         return Transaksi::query()
-            ->with(['cabang', 'kurir', 'riwayatStatus'])
+            ->with(['cabang', 'kurir', 'riwayatStatus', 'detail'])
             ->where('pelanggan_id', $pelanggan->id)
             ->whereIn('status', [
                 StatusTransaksi::Diproses,
@@ -110,7 +110,7 @@ class extends Component {
         $pelanggan = $this->authorizePelanggan();
 
         return Transaksi::query()
-            ->with(['cabang', 'kurir', 'riwayatStatus'])
+            ->with(['cabang', 'kurir', 'riwayatStatus', 'detail'])
             ->where('pelanggan_id', $pelanggan->id)
             ->whereIn('status', [
                 StatusTransaksi::Selesai,
@@ -458,7 +458,7 @@ class extends Component {
                                 <div class="space-y-2">
                                     <div class="flex justify-between items-center">
                                         <span class="text-muted">{{ __('Rincian Pesanan') }}</span>
-                                        <span class="font-bold text-ink">{{ $pesanan->jumlah_galon }} galon (Isi Ulang)</span>
+                                        <x-rincian-item :transaksi="$pesanan" class="text-right font-bold text-ink" />
                                     </div>
                                     <div class="flex justify-between items-center">
                                         <span class="text-muted">{{ __('Metode Pembayaran') }}</span>
@@ -576,8 +576,8 @@ class extends Component {
                         <div class="py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                             <div>
                                 <span class="text-muted block text-[11px]">{{ __('Jumlah & Total') }}</span>
-                                <span class="font-bold text-ink">{{ $pesanan->jumlah_galon }} galon</span>
-                                <span class="text-primary font-bold ml-1">({{ $this->rupiah($pesanan->total_harga) }})</span>
+                                <x-rincian-item :transaksi="$pesanan" class="font-bold text-ink" />
+                                <span class="text-primary font-bold">({{ $this->rupiah($pesanan->total_harga) }})</span>
                             </div>
 
                             <div>

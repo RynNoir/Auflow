@@ -135,13 +135,13 @@ class PesananTest extends TestCase
         $this->actingAs(User::factory()->superAdmin()->create())->get(route('dashboard'))->assertDontSee($url, false);
     }
 
-    public function test_manual_order_button_is_shown_only_to_cashier(): void
+    public function test_manual_order_button_is_shown_to_cashier_and_branch_admin(): void
     {
         $this->actingAs(User::factory()->kasir()->create());
         Livewire::test('pages::cabang.pesanan')->assertSeeHtml('data-test="tambah-pesanan-manual"');
 
         $this->actingAs(User::factory()->adminCabang()->create());
-        Livewire::test('pages::cabang.pesanan')->assertDontSeeHtml('data-test="tambah-pesanan-manual"');
+        Livewire::test('pages::cabang.pesanan')->assertSeeHtml('data-test="tambah-pesanan-manual"');
     }
 
     /**

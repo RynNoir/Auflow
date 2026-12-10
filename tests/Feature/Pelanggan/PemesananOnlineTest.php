@@ -49,7 +49,7 @@ class PemesananOnlineTest extends TestCase
     {
         return [
             'cabang_id' => $cabang->id,
-            'jumlah_galon' => 2,
+            'keranjang' => ['isi_ulang' => 2],
             'alamat_antar' => 'Jl. Raya Padang No. 10 RT 02 RW 05 Kec. Kuranji',
             'metode_bayar' => 'tunai',
         ];
@@ -97,7 +97,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 3)
+            ->set('keranjang.isi_ulang', 3)
             ->set('alamat_antar', 'Jl. Pahlawan No. 5 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -126,7 +126,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Nipah No. 20 Padang')
             ->set('metode_bayar', 'qr')
             ->call('simpan')
@@ -154,7 +154,7 @@ class PemesananOnlineTest extends TestCase
             ->test('pages::pelanggan.pesan')
             ->set('phone', '081234567890')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Sudirman No. 7 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -179,7 +179,7 @@ class PemesananOnlineTest extends TestCase
             ->test('pages::pelanggan.pesan')
             ->set('phone', '') // Tidak diisi
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Test No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -197,7 +197,7 @@ class PemesananOnlineTest extends TestCase
             ->test('pages::pelanggan.pesan')
             ->set('phone', $existing->no_hp)
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Duplikat No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -217,7 +217,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Test Riwayat No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -248,7 +248,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->set('alamat_antar', 'Jl. Test Security No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->set('browser_total', 999999) // Manipulasi dari browser
@@ -279,7 +279,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabangNonaktif->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Test No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -294,11 +294,11 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 0)
+            ->set('keranjang.isi_ulang', 0)
             ->set('alamat_antar', 'Jl. Test No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon']);
+            ->assertHasErrors(['keranjang']);
     }
 
     public function test_validasi_menolak_jumlah_galon_melebihi_batas_maksimal(): void
@@ -309,11 +309,11 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 21) // Melebihi batas 20
+            ->set('keranjang.isi_ulang', 21) // Melebihi batas 20
             ->set('alamat_antar', 'Jl. Test No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon']);
+            ->assertHasErrors(['keranjang']);
     }
 
     public function test_validasi_menolak_alamat_antar_kosong(): void
@@ -324,7 +324,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', '')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -344,7 +344,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', $inputBerbahaya)
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -372,7 +372,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', $alamat)
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -408,7 +408,7 @@ class PemesananOnlineTest extends TestCase
             Livewire::actingAs($pelanggan, 'pelanggan')
                 ->test('pages::pelanggan.pesan')
                 ->set('cabang_id', $cabang->id)
-                ->set('jumlah_galon', 1)
+                ->set('keranjang.isi_ulang', 1)
                 ->set('alamat_antar', 'Jl. Test Lock No. 1 Padang')
                 ->set('metode_bayar', 'tunai')
                 ->call('simpan')
@@ -424,10 +424,10 @@ class PemesananOnlineTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
-    // 9. Jenis item: hanya isi ulang (bukan galon baru)
+    // 9. Jenis item bawaan
     // -------------------------------------------------------------------------
 
-    public function test_pesanan_online_selalu_isi_ulang_bukan_galon_baru(): void
+    public function test_pesanan_online_bawaan_berisi_isi_ulang(): void
     {
         $pelanggan = $this->pelangganDenganHp();
         $cabang = $this->cabangAktif();
@@ -435,7 +435,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Test Jenis Item No. 1 Padang')
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
@@ -465,7 +465,7 @@ class PemesananOnlineTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', $alamat)
             ->set('metode_bayar', 'tunai')
             ->call('simpan')

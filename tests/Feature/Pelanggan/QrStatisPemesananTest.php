@@ -174,7 +174,7 @@ class QrStatisPemesananTest extends TestCase
             ->call('pilihMetode', 'qr')
             ->assertSee('Rp7.000');
 
-        $component->call('setJumlah', 3)
+        $component->set('keranjang.isi_ulang', 3)
             ->assertSee('Rp21.000');
     }
 
@@ -188,7 +188,7 @@ class QrStatisPemesananTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->set('alamat_antar', 'Jl. Ahmad Yani No. 15 Padang')
             ->call('pilihMetode', 'qr')
             ->call('simpan')
@@ -218,7 +218,7 @@ class QrStatisPemesananTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->set('alamat_antar', 'Jl. Ahmad Yani No. 15 Padang')
             ->call('pilihMetode', 'qr')
             ->call('simpan')
@@ -240,7 +240,7 @@ class QrStatisPemesananTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Ahmad Yani No. 15 Padang')
             ->call('pilihMetode', 'tunai')
             ->call('simpan')
@@ -257,7 +257,7 @@ class QrStatisPemesananTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
             ->set('cabang_id', $cabang->id)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Ahmad Yani No. 15 Padang')
             ->call('pilihMetode', 'qr')
             ->call('simpan')
