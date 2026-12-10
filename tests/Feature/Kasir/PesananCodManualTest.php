@@ -27,7 +27,6 @@ class PesananCodManualTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-05 10:00:00'));
         config([
             'auflow.harga.walk_in' => 6000,
-            'auflow.harga.galon_baru' => 45000,
             'auflow.harga.cod' => 7000,
         ]);
     }
@@ -45,12 +44,12 @@ class PesananCodManualTest extends TestCase
             ->assertSee('Input Pesanan COD Manual')
             ->assertSee($cabang->nama)
             ->assertSee('Data Pemesan & Alamat Antar')
-            ->assertSee('Layanan & Kuantitas')
+            ->assertSee('Produk & Jumlah')
             ->assertSeeHtml('data-test="preview-total-harga"')
             ->assertSeeHtml('data-test="tombol-simpan"');
     }
 
-    public function test_menu_pesanan_cod_hanya_tampil_untuk_kasir_di_sidebar(): void
+    public function test_menu_pesanan_cod_tampil_untuk_kasir_dan_admin_cabang(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
@@ -63,11 +62,11 @@ class PesananCodManualTest extends TestCase
             ->assertOk()
             ->assertSee('Pesanan COD');
 
-        // Admin Cabang tidak melihat menu Pesanan COD
+        // Admin Cabang melihat menu Pesanan COD
         $this->actingAs($adminCabang)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Pesanan COD');
+            ->assertSee('Pesanan COD');
 
         // Super Admin tidak melihat menu Pesanan COD
         $this->actingAs($superAdmin)
@@ -93,14 +92,14 @@ class PesananCodManualTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_cabang_ditolak_mengakses_pesanan_cod(): void
+    public function test_admin_cabang_dapat_mengakses_pesanan_cod(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $adminCabang = User::factory()->adminCabang()->for($cabang)->create();
 
         $this->actingAs($adminCabang)
             ->get(route('kasir.pesanan-cod'))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     public function test_kurir_ditolak_mengakses_pesanan_cod(): void
@@ -144,7 +143,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Ibu Nurul')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10, Padang')
-            ->set('jumlah_galon', 3)
+            ->set('keranjang.isi_ulang', 3)
             ->set('metode_bayar', 'tunai')
             ->call('simpan')
             ->assertHasNoErrors()
@@ -153,7 +152,7 @@ class PesananCodManualTest extends TestCase
             ->assertSee('Ibu Nurul')
             ->assertSee('081234567890')
             ->assertSee('Jl. Merpati No. 10, Padang')
-            ->assertSee('3 Galon Isi Ulang')
+            ->assertSee('3× Air isi ulang')
             ->assertSee('Rp21.000');
 
         // Pastikan pesanan tersimpan di database persis sesuai PRD & ERD
@@ -200,7 +199,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Pak Bambang')
             ->set('no_hp_pemesan', '085299887766')
             ->set('alamat_antar', 'Komplek Permata Hijau B-4')
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->call('pilihMetode', 'qr')
             ->call('simpan')
             ->assertHasNoErrors()
@@ -228,7 +227,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Penyerang')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Alamat Uji Coba')
-            ->set('jumlah_galon', 5)
+            ->set('keranjang.isi_ulang', 5)
             ->set('metode_bayar', 'tunai')
             ->set('browser_total', 500)
             ->set('browser_cabang_id', 99999)
@@ -245,29 +244,29 @@ class PesananCodManualTest extends TestCase
 
     // ─── 4. Stepper & Interaktivitas UI ───────────────────────────────────────
 
-    public function test_stepper_dan_tombol_pintasan_mengubah_kuantitas_dan_preview_total(): void
+    public function test_stepper_mengubah_jumlah_dan_preview_total(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.pesanan-cod')
-            ->assertSeeHtml('data-test="jumlah-galon-text"')
-            ->assertSee('1')
+            ->assertSeeHtml('data-test="jumlah-isi_ulang"')
             ->assertSee('Rp7.000')
             // Tambah 1 -> 2 galon (Rp14.000)
-            ->call('tambahJumlah', 1)
+            ->call('ubahJumlah', 'isi_ulang', 1)
             ->assertSee('Rp14.000')
-            // Pintasan 5 galon -> Rp35.000
-            ->call('setJumlah', 5)
+            // Ketik 5 galon -> Rp35.000
+            ->set('keranjang.isi_ulang', '5')
             ->assertSee('Rp35.000')
             // Kurangi 1 -> 4 galon (Rp28.000)
-            ->call('kurangiJumlah')
+            ->call('ubahJumlah', 'isi_ulang', -1)
             ->assertSee('Rp28.000')
-            // Kurangi sampai batas minimal 1 tidak pernah di bawah 1
-            ->call('setJumlah', 1)
-            ->call('kurangiJumlah')
-            ->assertSee('Rp7.000');
+            // Tidak pernah di bawah 0, dan produk di luar katalog diabaikan
+            ->call('ubahJumlah', 'isi_ulang', -99)
+            ->assertSet('keranjang.isi_ulang', 0)
+            ->call('ubahJumlah', 'produk_palsu', 1)
+            ->assertNotSet('keranjang.produk_palsu', 1);
     }
 
     public function test_tombol_input_pesanan_baru_mereset_kartu_konfirmasi(): void
@@ -280,7 +279,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Ibu Nurul')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10, Padang')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertSeeHtml('data-test="konfirmasi-sukses"')
             ->call('inputPesananBaru')
@@ -299,7 +298,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', '')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['nama_pemesan' => 'required']);
 
@@ -308,7 +307,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'A')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['nama_pemesan' => 'min']);
     }
@@ -324,7 +323,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '12345')
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['no_hp_pemesan' => 'regex']);
 
@@ -334,7 +333,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '08123abcde')
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['no_hp_pemesan' => 'regex']);
     }
@@ -349,7 +348,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', '')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['alamat_antar' => 'required']);
 
@@ -358,7 +357,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Gang')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['alamat_antar' => 'min']);
     }
@@ -373,18 +372,18 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10')
-            ->set('jumlah_galon', 0)
+            ->set('keranjang.isi_ulang', 0)
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon' => 'min']);
+            ->assertHasErrors(['keranjang']);
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.pesanan-cod')
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10')
-            ->set('jumlah_galon', 501)
+            ->set('keranjang.isi_ulang', 501)
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon' => 'max']);
+            ->assertHasErrors(['keranjang']);
     }
 
     public function test_validasi_metode_bayar_harus_tunai_atau_qr(): void
@@ -397,7 +396,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Budi')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->set('metode_bayar', 'transfer_bank')
             ->call('simpan')
             ->assertHasErrors(['metode_bayar']);
@@ -416,7 +415,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', 'Ibu Nurul')
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', 'Jl. Merpati No. 10, Padang')
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasErrors(['cabang'])
             ->assertSee('Cabang Anda sedang tidak aktif');
@@ -439,7 +438,7 @@ class PesananCodManualTest extends TestCase
             ->set('nama_pemesan', $namaXSS)
             ->set('no_hp_pemesan', '081234567890')
             ->set('alamat_antar', $alamatXSS)
-            ->set('jumlah_galon', 1)
+            ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
             ->assertHasNoErrors()
             ->assertSeeHtml(e($namaXSS))

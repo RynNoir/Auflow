@@ -15,6 +15,7 @@ use App\Http\Resources\Api\TransaksiResource;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Services\KeranjangService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,28 @@ class TransaksiController extends Controller
 {
     public function __construct(
         private readonly StatusPesananService $statusPesananService,
+        private readonly KeranjangService $keranjangService,
     ) {}
+
+    /**
+     * Katalog produk beserta harga walk-in dan COD untuk form di aplikasi Android.
+     */
+    public function katalog(): JsonResponse
+    {
+        $cod = $this->keranjangService->katalog(Kanal::Cod);
+
+        return response()->json([
+            'data' => collect($this->keranjangService->katalog(Kanal::WalkIn))
+                ->map(fn (array $produk, string $kode): array => [
+                    'produk' => $kode,
+                    'nama' => $produk['nama'],
+                    'jenis_item' => $produk['jenis']->value,
+                    'harga_walk_in' => $produk['harga'],
+                    'harga_cod' => $cod[$kode]['harga'],
+                ])
+                ->values(),
+        ]);
+    }
 
     /**
      * Simpan transaksi walk-in & galon baru oleh Kasir (PRD §7.C, §7.J).
@@ -37,31 +59,13 @@ class TransaksiController extends Controller
     {
         $kasir = $this->stafAktifCabangAktif($request, Role::Kasir);
 
-        $itemEnum = JenisItem::from($request->string('jenis_item')->toString());
         $metodeEnum = MetodePembayaran::from($request->string('metode_bayar')->toString());
-        $jumlah = $request->integer('jumlah_galon');
-
-        $hargaConfig = match ($itemEnum) {
-            JenisItem::GalonBaru => config('auflow.harga.galon_baru'),
-            JenisItem::IsiUlang => config('auflow.harga.walk_in'),
-        };
-
-        if ($hargaConfig === null || (int) $hargaConfig <= 0) {
-            throw ValidationException::withMessages([
-                'jenis_item' => [__('Harga untuk jenis item yang dipilih belum tersedia.')],
-            ]);
-        }
-
-        $totalHarga = $jumlah * (int) $hargaConfig;
 
         $transaksi = new Transaksi;
         $transaksi->cabang_id = (int) $kasir->cabang_id;
         $transaksi->pelanggan_id = null;
         $transaksi->kurir_id = null;
         $transaksi->jenis_kanal = Kanal::WalkIn;
-        $transaksi->jenis_item = $itemEnum;
-        $transaksi->jumlah_galon = $jumlah;
-        $transaksi->total_harga = $totalHarga;
         $transaksi->metode_bayar = $metodeEnum;
         $transaksi->status = StatusTransaksi::Selesai;
         $transaksi->tanggal = CarbonImmutable::today();
@@ -70,9 +74,9 @@ class TransaksiController extends Controller
         $transaksi->alamat_antar = null;
         $transaksi->dicatat_oleh = (int) $kasir->id;
         $transaksi->diverifikasi_oleh = null;
-        $transaksi->save();
+        $this->keranjangService->simpan($transaksi, $request->keranjang(), KeranjangService::MAKSIMAL_STAF, 'items');
 
-        $transaksi->load('cabang');
+        $transaksi->load(['cabang', 'detail']);
 
         return response()->json([
             'message' => __('Transaksi walk-in berhasil disimpan.'),
@@ -87,20 +91,14 @@ class TransaksiController extends Controller
     {
         $kasir = $this->stafAktifCabangAktif($request, Role::Kasir);
 
-        $jumlah = $request->integer('jumlah_galon');
-        $hargaSatuan = (int) config('auflow.harga.cod', 7000);
-        $totalHarga = $jumlah * $hargaSatuan;
         $metodeEnum = MetodePembayaran::from($request->string('metode_bayar')->toString());
 
-        $pesanan = DB::transaction(function () use ($kasir, $request, $jumlah, $totalHarga, $metodeEnum): Transaksi {
+        $pesanan = DB::transaction(function () use ($kasir, $request, $metodeEnum): Transaksi {
             $transaksi = new Transaksi;
             $transaksi->cabang_id = (int) $kasir->cabang_id;
             $transaksi->pelanggan_id = null;
             $transaksi->kurir_id = null;
             $transaksi->jenis_kanal = Kanal::Cod;
-            $transaksi->jenis_item = JenisItem::IsiUlang;
-            $transaksi->jumlah_galon = $jumlah;
-            $transaksi->total_harga = $totalHarga;
             $transaksi->metode_bayar = $metodeEnum;
             $transaksi->status = StatusTransaksi::Diproses;
             $transaksi->tanggal = CarbonImmutable::today();
@@ -109,14 +107,14 @@ class TransaksiController extends Controller
             $transaksi->alamat_antar = trim($request->string('alamat_antar')->toString());
             $transaksi->dicatat_oleh = (int) $kasir->id;
             $transaksi->diverifikasi_oleh = null;
-            $transaksi->save();
+            $this->keranjangService->simpan($transaksi, $request->keranjang(), KeranjangService::MAKSIMAL_STAF, 'items');
 
             $this->statusPesananService->catatStatusAwal($transaksi, $kasir);
 
             return $transaksi;
         });
 
-        $pesanan->load('cabang');
+        $pesanan->load(['cabang', 'detail']);
 
         return response()->json([
             'message' => __('Pesanan COD manual berhasil disimpan.'),

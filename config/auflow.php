@@ -29,16 +29,28 @@ return [
     | Mengubah harga berarti mengubah file ini (atau .env) lalu deploy ulang.
     | - Walk-in: Rp6.000 / galon
     | - COD / Antar-Jemput dan canvassing: Rp7.000 / galon
-    | - Galon kosong baru: nilai sementara sampai dikonfirmasi mitra; HARGA_GALON_BARU
-    |   kosong memakai 45000, bernilai 0 menyembunyikan kartu galon baru di landing page.
+    | - Galon baru: harga sama untuk walk-in dan diantar (lihat `galon_baru`).
     |
     */
     'harga' => [
         'walk_in' => 6000,
         'cod' => 7000,
-        'galon_baru' => env('HARGA_GALON_BARU') !== null && env('HARGA_GALON_BARU') !== ''
-            ? ((int) env('HARGA_GALON_BARU') > 0 ? (int) env('HARGA_GALON_BARU') : null)
-            : 45000,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Katalog Galon Baru
+    |--------------------------------------------------------------------------
+    |
+    | Harga dari mitra (Desember 2026). Kunci disimpan di `detail_transaksi.produk`,
+    | jadi jangan mengganti kunci yang sudah pernah dijual.
+    |
+    */
+    'galon_baru' => [
+        'galon_tanpa_keran' => ['nama' => 'Galon baru tanpa keran, tanpa air', 'harga' => 145000],
+        'galon_tanpa_keran_air' => ['nama' => 'Galon baru tanpa keran + air', 'harga' => 150000],
+        'galon_keran' => ['nama' => 'Galon baru dengan keran, tanpa air', 'harga' => 150000],
+        'galon_keran_air' => ['nama' => 'Galon baru dengan keran + air', 'harga' => 155000],
     ],
 
     /*

@@ -40,7 +40,7 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_hides_galon_baru_card_when_unconfigured(): void
     {
-        config(['auflow.harga.galon_baru' => null]);
+        config(['auflow.galon_baru' => []]);
 
         $response = $this->get(route('home'));
 
@@ -50,14 +50,13 @@ class LandingPageTest extends TestCase
 
     public function test_landing_page_shows_galon_baru_card_when_configured(): void
     {
-        config(['auflow.harga.galon_baru' => 45000]);
 
         $response = $this->get(route('home'));
 
         $response->assertOk();
         $response->assertSee('data-test="card-galon-baru"', false);
-        $response->assertSee('Rp45.000');
-        $response->assertSee('Galon Kosong Baru');
+        $response->assertSeeInOrder(['Rp145.000', 'Rp150.000', 'Rp150.000', 'Rp155.000']);
+        $response->assertSee('Galon baru dengan keran + air');
     }
 
     public function test_landing_page_includes_active_branches_in_map_data(): void

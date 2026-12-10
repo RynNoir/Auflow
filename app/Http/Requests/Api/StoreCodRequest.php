@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Api;
 
 use App\Enums\MetodePembayaran;
+use App\Services\KeranjangService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreCodRequest extends FormRequest
 {
+    use MenerimaItems;
+
     public function authorize(): bool
     {
         return true;
@@ -22,7 +25,8 @@ class StoreCodRequest extends FormRequest
             'nama_pemesan' => ['required', 'string', 'min:2', 'max:100'],
             'no_hp_pemesan' => ['required', 'string', 'regex:/^[0-9+\-\s]{9,20}$/'],
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
-            'jumlah_galon' => ['required', 'integer', 'min:1', 'max:500'],
+            'jumlah_galon' => ['required_without:items', 'integer', 'min:1', 'max:'.KeranjangService::MAKSIMAL_STAF],
+            ...$this->aturanItems(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
         ];
     }
@@ -41,7 +45,7 @@ class StoreCodRequest extends FormRequest
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
-            'jumlah_galon.required' => __('Jumlah galon wajib diisi.'),
+            'jumlah_galon.required_without' => __('Jumlah galon wajib diisi.'),
             'jumlah_galon.integer' => __('Jumlah galon harus berupa bilangan bulat.'),
             'jumlah_galon.min' => __('Jumlah galon minimal 1.'),
             'jumlah_galon.max' => __('Jumlah galon maksimal 500 per pesanan.'),

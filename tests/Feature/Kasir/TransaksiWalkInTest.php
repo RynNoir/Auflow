@@ -27,7 +27,6 @@ class TransaksiWalkInTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-11-05 10:00:00'));
         config([
             'auflow.harga.walk_in' => 6000,
-            'auflow.harga.galon_baru' => 45000,
             'auflow.harga.cod' => 7000,
         ]);
     }
@@ -44,13 +43,13 @@ class TransaksiWalkInTest extends TestCase
             ->assertOk()
             ->assertSee('Input Transaksi Walk-in & Galon Baru')
             ->assertSee($cabang->nama)
-            ->assertSee('Air Isi Ulang')
-            ->assertSee('Galon Kosong Baru')
+            ->assertSee('Air isi ulang')
+            ->assertSee('Galon baru tanpa keran, tanpa air')
             ->assertSeeHtml('data-test="total-harga"')
             ->assertSeeHtml('data-test="btn-simpan-transaksi"');
     }
 
-    public function test_menu_transaksi_walkin_hanya_tampil_untuk_kasir_di_sidebar(): void
+    public function test_menu_transaksi_walkin_tampil_untuk_kasir_dan_admin_cabang(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
@@ -63,11 +62,11 @@ class TransaksiWalkInTest extends TestCase
             ->assertOk()
             ->assertSee('Transaksi Walk-in');
 
-        // Admin Cabang tidak melihat menu Transaksi Walk-in
+        // Admin Cabang melihat menu Transaksi Walk-in
         $this->actingAs($adminCabang)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Transaksi Walk-in');
+            ->assertSee('Transaksi Walk-in');
 
         // Super Admin tidak melihat menu Transaksi Walk-in
         $this->actingAs($superAdmin)
@@ -85,8 +84,7 @@ class TransaksiWalkInTest extends TestCase
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jenis_item', JenisItem::IsiUlang->value)
-            ->set('jumlah_galon', 4)
+            ->set('keranjang.isi_ulang', 4)
             ->set('metode_bayar', MetodePembayaran::Tunai->value)
             ->call('simpan')
             ->assertHasNoErrors()
@@ -120,13 +118,13 @@ class TransaksiWalkInTest extends TestCase
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->call('pilihItem', JenisItem::GalonBaru->value)
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 0)
+            ->set('keranjang.galon_keran_air', 2)
             ->call('pilihMetode', MetodePembayaran::Qr->value)
             ->call('simpan')
             ->assertHasNoErrors()
             ->assertSeeHtml('data-test="konfirmasi-transaksi"')
-            ->assertSee('Rp90.000'); // 2 * 45000 = 90.000
+            ->assertSee('Rp310.000'); // 2 * 155.000
 
         $transaksi = Transaksi::first();
         $this->assertNotNull($transaksi);
@@ -135,7 +133,7 @@ class TransaksiWalkInTest extends TestCase
         $this->assertSame(Kanal::WalkIn, $transaksi->jenis_kanal);
         $this->assertSame(JenisItem::GalonBaru, $transaksi->jenis_item);
         $this->assertSame(2, $transaksi->jumlah_galon);
-        $this->assertSame(90000, $transaksi->total_harga);
+        $this->assertSame(310000, $transaksi->total_harga);
         $this->assertSame(MetodePembayaran::Qr, $transaksi->metode_bayar);
         $this->assertSame(StatusTransaksi::Selesai, $transaksi->status);
         $this->assertSame($kasir->id, $transaksi->dicatat_oleh);
@@ -148,19 +146,19 @@ class TransaksiWalkInTest extends TestCase
 
         $component = Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->call('pilihItem', JenisItem::GalonBaru->value)
-            ->set('jumlah_galon', 3)
+            ->set('keranjang.isi_ulang', 0)
+            ->set('keranjang.galon_tanpa_keran', 3)
             ->call('pilihMetode', MetodePembayaran::Qr->value)
             ->call('simpan')
             ->assertHasNoErrors();
 
         // Konfirmasi tampil dengan total
         $component->assertSeeHtml('data-test="konfirmasi-transaksi"')
-            ->assertSee('Rp135.000'); // 3 * 45.000
+            ->assertSee('Rp435.000'); // 3 * 145.000
 
         // Form kembali ke default (kosong/reset)
-        $this->assertSame(JenisItem::IsiUlang->value, $component->get('jenis_item'));
-        $this->assertSame(1, $component->get('jumlah_galon'));
+        $this->assertSame(1, $component->get('keranjang.isi_ulang'));
+        $this->assertSame(0, $component->get('keranjang.galon_tanpa_keran'));
         $this->assertSame(MetodePembayaran::Tunai->value, $component->get('metode_bayar'));
     }
 
@@ -174,8 +172,7 @@ class TransaksiWalkInTest extends TestCase
         // Coba manipulasi total melalui browser_total = 1000
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jenis_item', JenisItem::IsiUlang->value)
-            ->set('jumlah_galon', 5) // 5 * 6000 = 30.000
+            ->set('keranjang.isi_ulang', 5) // 5 * 6000 = 30.000
             ->set('metode_bayar', MetodePembayaran::Tunai->value)
             ->set('browser_total', 1000) // Nilai manipulasi
             ->call('simpan')
@@ -196,8 +193,7 @@ class TransaksiWalkInTest extends TestCase
         // Coba manipulasi cabang melalui browser_cabang_id
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jenis_item', JenisItem::IsiUlang->value)
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->set('metode_bayar', MetodePembayaran::Tunai->value)
             ->set('browser_cabang_id', $cabangLain->id)
             ->call('simpan')
@@ -211,16 +207,16 @@ class TransaksiWalkInTest extends TestCase
 
     // ─── 4. Validasi Input ───────────────────────────────────────────────────
 
-    public function test_validasi_menolak_jenis_item_yang_tidak_sah(): void
+    public function test_validasi_menolak_produk_yang_tidak_ada_di_katalog(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jenis_item', 'kopi_galon')
+            ->set('keranjang.kopi_galon', 1)
             ->call('simpan')
-            ->assertHasErrors(['jenis_item']);
+            ->assertHasErrors(['keranjang']);
 
         $this->assertSame(0, Transaksi::count());
     }
@@ -246,15 +242,15 @@ class TransaksiWalkInTest extends TestCase
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jumlah_galon', 0)
+            ->set('keranjang.isi_ulang', 0)
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon']);
+            ->assertHasErrors(['keranjang']);
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jumlah_galon', -5)
+            ->set('keranjang.isi_ulang', -5)
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon']);
+            ->assertHasErrors(['keranjang']);
 
         $this->assertSame(0, Transaksi::count());
     }
@@ -266,9 +262,9 @@ class TransaksiWalkInTest extends TestCase
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jumlah_galon', 501)
+            ->set('keranjang.isi_ulang', 501)
             ->call('simpan')
-            ->assertHasErrors(['jumlah_galon']);
+            ->assertHasErrors(['keranjang']);
 
         $this->assertSame(0, Transaksi::count());
     }
@@ -282,7 +278,7 @@ class TransaksiWalkInTest extends TestCase
 
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jumlah_galon', 2)
+            ->set('keranjang.isi_ulang', 2)
             ->call('simpan')
             ->assertHasErrors(['cabang'])
             ->assertSeeHtml('data-test="error-cabang"');
@@ -304,7 +300,7 @@ class TransaksiWalkInTest extends TestCase
         // Pemanggilan simpan langsung melalui Livewire menghasilkan pesan aman, bukan error 500
         Livewire::actingAs($kasir)
             ->test('pages::kasir.transaksi')
-            ->set('jumlah_galon', 3)
+            ->set('keranjang.isi_ulang', 3)
             ->call('simpan')
             ->assertHasErrors(['cabang'])
             ->assertSeeHtml('data-test="error-cabang"');
@@ -312,7 +308,7 @@ class TransaksiWalkInTest extends TestCase
         $this->assertSame(0, Transaksi::count());
     }
 
-    public function test_super_admin_dan_admin_cabang_ditolak_dari_halaman_input_transaksi(): void
+    public function test_super_admin_ditolak_dan_admin_cabang_dapat_membuka_halaman_input_transaksi(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $superAdmin = User::factory()->superAdmin()->create();
@@ -323,10 +319,10 @@ class TransaksiWalkInTest extends TestCase
             ->get(route('kasir.transaksi'))
             ->assertForbidden();
 
-        // Admin Cabang ditolak (403)
+        // Admin Cabang dapat mencatat transaksi di cabangnya
         $this->actingAs($adminCabang)
             ->get(route('kasir.transaksi'))
-            ->assertForbidden();
+            ->assertOk();
     }
 
     public function test_kurir_ditolak_dari_halaman_input_transaksi(): void
@@ -365,13 +361,13 @@ class TransaksiWalkInTest extends TestCase
             ->test('pages::kasir.transaksi')
             ->assertOk();
 
-        // Ubah role pengguna menjadi Admin Cabang di tengah sesi
-        $kasir->role = Role::AdminCabang;
+        // Ubah role pengguna menjadi Kurir di tengah sesi
+        $kasir->role = Role::Kurir;
         $kasir->save();
         auth()->setUser($kasir->fresh());
 
-        // Request Livewire berikutnya (misal panggil pilihItem) langsung menolak akses (403)
-        $component->call('pilihItem', JenisItem::GalonBaru->value);
+        // Request Livewire berikutnya (misal panggil ubahJumlah) langsung menolak akses (403)
+        $component->call('ubahJumlah', 'isi_ulang', 1);
         $component->assertForbidden();
     }
 }

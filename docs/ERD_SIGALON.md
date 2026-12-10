@@ -1,7 +1,7 @@
 # ERD — SIGALON
 
 **Versi:** 1.1 (25 Oktober 2026), sesuai Dokumentasi SIGALON v1.1 dan PRD v1.2  
-**Isi:** 6 tabel inti — CABANG, USER_STAFF, PELANGGAN, TRANSAKSI, RIWAYAT_STATUS, PENGELUARAN
+**Isi:** 7 tabel inti — CABANG, USER_STAFF, PELANGGAN, TRANSAKSI, DETAIL_TRANSAKSI, RIWAYAT_STATUS, PENGELUARAN
 
 Tabel bawaan framework (notifikasi Laravel, token Sanctum, sesi) tidak digambar. Semua tabel memakai `created_at` dan `updated_at` bawaan Laravel. Harga tidak disimpan di tabel, melainkan di file konfigurasi aplikasi.
 
@@ -17,6 +17,7 @@ erDiagram
     USER_STAFF |o--o{ TRANSAKSI : "mencatat (dicatat_oleh)"
     USER_STAFF |o--o{ TRANSAKSI : "memverifikasi (diverifikasi_oleh)"
     USER_STAFF ||--o{ PENGELUARAN : "menginput"
+    TRANSAKSI ||--o{ DETAIL_TRANSAKSI : "berisi"
     TRANSAKSI ||--o{ RIWAYAT_STATUS : "memiliki"
     USER_STAFF |o--o{ RIWAYAT_STATUS : "mengubah"
     PELANGGAN |o--o{ RIWAYAT_STATUS : "membatalkan"
@@ -55,13 +56,25 @@ erDiagram
         timestamp updated_at
     }
 
+    DETAIL_TRANSAKSI {
+        bigint id PK
+        bigint transaksi_id FK
+        varchar produk "kode produk di config/auflow.php"
+        varchar nama
+        int jumlah
+        bigint harga_satuan
+        bigint subtotal
+        timestamp created_at
+        timestamp updated_at
+    }
+
     TRANSAKSI {
         bigint id PK
         bigint cabang_id FK
         bigint pelanggan_id FK "kosong untuk walk-in, canvassing, COD manual"
         bigint kurir_id FK "kurir pengantar atau pencatat canvassing"
         enum jenis_kanal "walk_in, cod, canvassing"
-        enum jenis_item "isi_ulang, galon_baru"
+        enum jenis_item "isi_ulang, galon_baru, campuran"
         int jumlah_galon
         decimal total_harga
         enum metode_bayar "tunai, qr"
@@ -114,6 +127,7 @@ Semua relasi satu-ke-banyak.
 | USER_STAFF | TRANSAKSI | `dicatat_oleh` | Tidak | Kasir/staf yang mencatat; kosong untuk pesanan online |
 | USER_STAFF | TRANSAKSI | `diverifikasi_oleh` | Tidak | Kasir yang menerima/menolak canvassing |
 | USER_STAFF | PENGELUARAN | `user_id` | Ya | Admin Cabang penginput |
+| TRANSAKSI | DETAIL_TRANSAKSI | `transaksi_id` | Ya | Satu baris per produk; tidak dipakai canvassing |
 | TRANSAKSI | RIWAYAT_STATUS | `transaksi_id` | Ya | Satu baris per perubahan status COD/canvassing |
 | USER_STAFF | RIWAYAT_STATUS | `diubah_oleh_staff` | Tidak | Terisi bila staf yang mengubah |
 | PELANGGAN | RIWAYAT_STATUS | `diubah_oleh_pelanggan` | Tidak | Terisi bila pelanggan membatalkan |
@@ -136,11 +150,11 @@ Pada setiap baris RIWAYAT_STATUS, tepat satu dari `diubah_oleh_staff` atau `diub
 |---|---|---|---|---|
 | `pelanggan_id` | – | ✔ | – | – |
 | `kurir_id` | – | ✔ (setelah ditugaskan) | ✔ (setelah ditugaskan) | ✔ |
-| `jenis_item` | `isi_ulang` / `galon_baru` | `isi_ulang` | `isi_ulang` | `isi_ulang` |
+| `jenis_item` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` |
 | `nama_pemesan`, `no_hp_pemesan`, `alamat_antar` | – | ✔ | ✔ | – |
 | `dicatat_oleh` | ✔ | – | ✔ | ✔ |
 | `diverifikasi_oleh` | – | – | – | ✔ (setelah diverifikasi) |
-| Harga satuan (dari file konfigurasi) | Rp6.000 / harga galon baru | Rp7.000 | Rp7.000 | Rp7.000 |
+| Harga satuan (dari file konfigurasi) | Rp6.000 / harga galon baru | Rp7.000 / harga galon baru | Rp7.000 / harga galon baru | Rp7.000 |
 
 **Akun PELANGGAN**
 
