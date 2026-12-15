@@ -1,7 +1,8 @@
 {
     "version": 2,
     "framework": null,
-    "buildCommand": "npm run build",
+    "installCommand": "echo Dependensi PHP dipasang oleh vercel-php",
+    "buildCommand": "test -f public/build/manifest.json || (echo Aset belum dibangun. Jalankan npm run build di laptop lalu commit public/build ke branch deploy/vercel. && exit 1)",
     "outputDirectory": "public",
     "functions": {
         "api/index.php": {
