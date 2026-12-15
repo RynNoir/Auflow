@@ -13,23 +13,29 @@ class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_pilot_branches_and_one_default_account_per_staff_role(): void
+    public function test_it_seeds_pilot_branches_with_staff_accounts_for_each_branch(): void
     {
         config(['auflow.seed.default_password' => 'rahasia-lokal-123']);
 
         $this->seed();
 
         $this->assertSame(2, Cabang::count());
-        $cabangPertama = Cabang::query()->orderBy('id')->firstOrFail();
+        $dadok = Cabang::where('nama', 'Cabang Dadok Tunggul Hitam')->firstOrFail()->id;
+        $siteba = Cabang::where('nama', 'Cabang Siteba')->firstOrFail()->id;
 
         $harapan = [
             'superadmin@auflow.test' => [Role::SuperAdmin, null],
-            'admin.cabang@auflow.test' => [Role::AdminCabang, $cabangPertama->id],
-            'kasir@auflow.test' => [Role::Kasir, $cabangPertama->id],
-            'kurir@auflow.test' => [Role::Kurir, $cabangPertama->id],
+            'admin.cabang@auflow.test' => [Role::AdminCabang, $dadok],
+            'kasir@auflow.test' => [Role::Kasir, $dadok],
+            'kurir@auflow.test' => [Role::Kurir, $dadok],
+            'kurir2@auflow.test' => [Role::Kurir, $dadok],
+            'admin.siteba@auflow.test' => [Role::AdminCabang, $siteba],
+            'kasir.siteba@auflow.test' => [Role::Kasir, $siteba],
+            'kurir.siteba@auflow.test' => [Role::Kurir, $siteba],
+            'kurir2.siteba@auflow.test' => [Role::Kurir, $siteba],
         ];
 
-        $this->assertSame(4, User::count());
+        $this->assertSame(9, User::count());
 
         foreach ($harapan as $email => [$role, $cabangId]) {
             $user = User::where('email', $email)->firstOrFail();
@@ -45,7 +51,7 @@ class DatabaseSeederTest extends TestCase
         config(['auflow.seed.default_password' => 'rahasia-lokal-123']);
         $this->seed();
 
-        foreach (['superadmin@auflow.test', 'admin.cabang@auflow.test', 'kasir@auflow.test', 'kurir@auflow.test'] as $email) {
+        foreach (['superadmin@auflow.test', 'admin.cabang@auflow.test', 'kasir@auflow.test', 'kurir@auflow.test', 'admin.siteba@auflow.test', 'kasir.siteba@auflow.test', 'kurir2.siteba@auflow.test'] as $email) {
             $this->post(route('login.store'), ['email' => $email, 'password' => 'rahasia-lokal-123'])
                 ->assertRedirect(route('dashboard', absolute: false));
             $this->post(route('logout'));
@@ -81,7 +87,7 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
         $this->seed();
 
-        $this->assertSame(4, User::count());
+        $this->assertSame(9, User::count());
         $this->assertSame(2, Cabang::count());
     }
 

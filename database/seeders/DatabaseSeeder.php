@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Urutan: 2 cabang pilot (CabangSeeder), lalu 1 akun default per peran staf untuk pengembangan lokal.
+     * Urutan: 2 cabang pilot (CabangSeeder), lalu akun uji staf untuk pengembangan lokal.
      */
     public function run(): void
     {
@@ -31,16 +31,49 @@ class DatabaseSeeder extends Seeder
         $this->seedAkunDefault();
     }
 
+    /**
+     * Akun uji per cabang: 1 Admin Cabang, 1 Kasir, dan 2 Kurir.
+     * Email cabang Dadok Tunggul Hitam tetap seperti sebelumnya agar akun lama dan dokumen pengujian tetap berlaku.
+     *
+     * @var array<string, array{kode: string, admin: string, kasir: string, kurir: list<string>}>
+     */
+    private const AKUN_PER_CABANG = [
+        'Cabang Dadok Tunggul Hitam' => [
+            'kode' => 'Dadok',
+            'admin' => 'admin.cabang@auflow.test',
+            'kasir' => 'kasir@auflow.test',
+            'kurir' => ['kurir@auflow.test', 'kurir2@auflow.test'],
+        ],
+        'Cabang Siteba' => [
+            'kode' => 'Siteba',
+            'admin' => 'admin.siteba@auflow.test',
+            'kasir' => 'kasir.siteba@auflow.test',
+            'kurir' => ['kurir.siteba@auflow.test', 'kurir2.siteba@auflow.test'],
+        ],
+    ];
+
     private function seedAkunDefault(): void
     {
-        $cabang = Cabang::query()->orderBy('id')->first();
-
         $akun = [
-            ['email' => (string) (config('auflow.seed.superadmin_email') ?: 'superadmin@auflow.test'), 'name' => 'Super Admin (dev)', 'role' => Role::SuperAdmin, 'cabang_id' => null],
-            ['email' => 'admin.cabang@auflow.test', 'name' => 'Admin Cabang (dev)', 'role' => Role::AdminCabang, 'cabang_id' => $cabang?->id],
-            ['email' => 'kasir@auflow.test', 'name' => 'Kasir (dev)', 'role' => Role::Kasir, 'cabang_id' => $cabang?->id],
-            ['email' => 'kurir@auflow.test', 'name' => 'Kurir (dev)', 'role' => Role::Kurir, 'cabang_id' => $cabang?->id],
+            ['email' => (string) (config('auflow.seed.superadmin_email') ?: 'superadmin@auflow.test'), 'name' => 'Super Admin (dev)', 'role' => Role::SuperAdmin, 'cabang' => null],
         ];
+
+        foreach (self::AKUN_PER_CABANG as $namaCabang => $data) {
+            $cabang = Cabang::query()->where('nama', $namaCabang)->first();
+
+            if ($cabang === null) {
+                $this->command->warn("{$namaCabang} belum ada; akun cabangnya dilewati.");
+
+                continue;
+            }
+
+            $akun[] = ['email' => $data['admin'], 'name' => "Admin {$data['kode']} (dev)", 'role' => Role::AdminCabang, 'cabang' => $cabang];
+            $akun[] = ['email' => $data['kasir'], 'name' => "Kasir {$data['kode']} (dev)", 'role' => Role::Kasir, 'cabang' => $cabang];
+
+            foreach ($data['kurir'] as $urutan => $email) {
+                $akun[] = ['email' => $email, 'name' => 'Kurir '.$data['kode'].' '.($urutan + 1).' (dev)', 'role' => Role::Kurir, 'cabang' => $cabang];
+            }
+        }
 
         $password = config('auflow.seed.default_password');
         $generated = blank($password);
@@ -52,12 +85,6 @@ class DatabaseSeeder extends Seeder
         $dibuat = [];
 
         foreach ($akun as $data) {
-            if ($data['role']->requiresCabang() && $data['cabang_id'] === null) {
-                $this->command->warn("Belum ada cabang; akun {$data['role']->label()} dilewati.");
-
-                continue;
-            }
-
             if (User::where('email', $data['email'])->exists()) {
                 $this->command->info("Akun {$data['email']} sudah ada; dilewati.");
 
@@ -70,12 +97,12 @@ class DatabaseSeeder extends Seeder
                 'password' => $password,
             ]);
             $user->role = $data['role'];
-            $user->cabang_id = $data['cabang_id'];
+            $user->cabang_id = $data['cabang']?->id;
             $user->is_active = true;
             $user->email_verified_at = now();
             $user->save();
 
-            $dibuat[] = [$data['role']->label(), $data['email'], $cabang && $data['cabang_id'] ? $cabang->nama : '-'];
+            $dibuat[] = [$data['role']->label(), $data['email'], $data['cabang'] !== null ? $data['cabang']->nama : '-'];
         }
 
         if ($dibuat === []) {
