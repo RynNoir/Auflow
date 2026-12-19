@@ -64,7 +64,7 @@ class VerifikasiCanvassingService
 
         if (mb_strlen($alasanBersih) < self::PANJANG_MINIMAL_ALASAN || mb_strlen($alasanBersih) > self::PANJANG_MAKSIMAL_ALASAN) {
             throw ValidationException::withMessages([
-                'alasan' => __('Alasan penolakan wajib diisi, minimal :min dan maksimal :max karakter.', [
+                'alasan' => __('Keterangan pembayaran tidak sesuai wajib diisi, minimal :min dan maksimal :max karakter.', [
                     'min' => self::PANJANG_MINIMAL_ALASAN,
                     'max' => self::PANJANG_MAKSIMAL_ALASAN,
                 ]),
@@ -131,7 +131,7 @@ class VerifikasiCanvassingService
             && $kasir->cabang_id === $transaksi->cabang_id;
 
         if (! $berhak) {
-            throw new AuthorizationException(__('Anda tidak berhak memverifikasi transaksi canvassing ini.'));
+            throw new AuthorizationException(__('Anda tidak berhak memverifikasi pembayaran canvassing ini.'));
         }
     }
 
@@ -158,7 +158,7 @@ class VerifikasiCanvassingService
     {
         if ($transaksi->status !== StatusTransaksi::MenungguVerifikasi) {
             throw ValidationException::withMessages([
-                'status' => __('Catatan canvassing ini sudah diproses sebelumnya (:status).', [
+                'status' => __('Pembayaran canvassing ini sudah diverifikasi sebelumnya (:status).', [
                     'status' => $transaksi->status->label(),
                 ]),
             ]);

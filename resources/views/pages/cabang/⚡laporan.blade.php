@@ -158,12 +158,13 @@ new #[Title('Laporan Penjualan')] class extends Component {
 
     /**
      * @return array{
-     *     ringkasan: array{totalPendapatan: int, totalTransaksi: int, totalGalon: int, totalPengeluaran: int, selisih: int},
-     *     perKanal: list<array{kanal: Kanal, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, persenPendapatan: int}>,
+     *     ringkasan: array{totalPendapatan: int, totalTransaksi: int, totalGalon: int, totalGalonBaru: int, totalPengeluaran: int, selisih: int},
+     *     perKanal: list<array{kanal: Kanal, jumlahTransaksi: int, jumlahGalon: int, jumlahGalonBaru: int, pendapatan: int, persenPendapatan: int}>,
+     *     perProduk: list<array{produk: string, nama: string, jumlah: int, pendapatan: int}>,
      *     pengeluaranPerKategori: list<array{kode: string, label: string, jumlahCatatan: int, total: int}>,
      *     perCabang: list<array{id: int, nama: string, aktif: bool, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, pengeluaran: int, selisih: int, kanal: array<string, array{jumlah: int, pendapatan: int}>}>,
-     *     rekapHarian: list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, pengeluaran: int, selisih: int}>,
-     *     rekapKurir: list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, setoranTunaiCod: int}>
+     *     rekapHarian: list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, jumlahGalonBaru: int, pendapatan: int, pengeluaran: int, selisih: int}>,
+     *     rekapKurir: list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, galonBaruTerantar: int, setoranTunaiCod: int}>
      * }|null
      */
     #[Computed]
@@ -289,7 +290,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
             </flux:heading>
             <flux:text class="text-muted!">
                 @if ($this->isSuperAdmin)
-                    {{ __('Pendapatan transaksi selesai (walk-in, COD selesai, canvassing tervalidasi), pengeluaran, selisih, dan rekap kurir lintas cabang.') }}
+                    {{ __('Pendapatan transaksi selesai (walk-in, COD selesai, canvassing yang pembayarannya sesuai), pengeluaran, selisih, dan rekap kurir lintas cabang.') }}
                 @else
                     {{ __('Rekap pendapatan, pengeluaran depot, selisih, dan kinerja kurir :cabang.', ['cabang' => auth()->user()?->cabang?->nama ?? '-']) }}
                 @endif
@@ -357,7 +358,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                     <div class="flex flex-col gap-1">
                         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Total pendapatan') }}</span>
                         <span class="text-2xl font-bold text-primary" data-test="total-pendapatan">{{ $this->rupiah($ringkasan['totalPendapatan']) }}</span>
-                        <span class="text-xs text-muted">{{ __(':count transaksi sah', ['count' => number_format($ringkasan['totalTransaksi'], 0, ',', '.')]) }}</span>
+                        <span class="text-xs text-muted">{{ __(':count transaksi selesai', ['count' => number_format($ringkasan['totalTransaksi'], 0, ',', '.')]) }}</span>
                     </div>
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                         <flux:icon.banknotes variant="mini" />
@@ -408,7 +409,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                     <div class="flex flex-col gap-1">
                         <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Galon terjual') }}</span>
                         <span class="text-2xl font-bold text-ink" data-test="total-galon">{{ number_format($ringkasan['totalGalon'], 0, ',', '.') }}</span>
-                        <span class="text-xs text-muted">{{ __('Dari transaksi selesai dan tervalidasi') }}</span>
+                        <x-jumlah-galon :isi-ulang="$ringkasan['totalGalon'] - $ringkasan['totalGalonBaru']" :galon-baru="$ringkasan['totalGalonBaru']" class="text-xs text-muted" data-test="rincian-galon" />
                     </div>
                     <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                         <flux:icon.chart-bar variant="mini" />
@@ -421,7 +422,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                 <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card">
                     <div class="flex items-baseline justify-between gap-2">
                         <flux:heading>{{ __('Pendapatan per kanal') }}</flux:heading>
-                        <span class="text-xs text-muted">{{ __('Hanya transaksi sah') }}</span>
+                        <span class="text-xs text-muted">{{ __('Hanya transaksi selesai') }}</span>
                     </div>
 
                     <ul class="flex flex-col gap-4">
@@ -435,11 +436,9 @@ new #[Title('Laporan Penjualan')] class extends Component {
                                     <div class="h-full rounded-full bg-brand" style="width: {{ $item['persenPendapatan'] }}%"></div>
                                 </div>
                                 <span class="text-xs text-muted">
-                                    {{ __(':transaksi transaksi · :galon galon · :persen% dari pendapatan', [
-                                        'transaksi' => number_format($item['jumlahTransaksi'], 0, ',', '.'),
-                                        'galon' => number_format($item['jumlahGalon'], 0, ',', '.'),
-                                        'persen' => $item['persenPendapatan'],
-                                    ]) }}
+                                    {{ __(':transaksi transaksi', ['transaksi' => number_format($item['jumlahTransaksi'], 0, ',', '.')]) }}
+                                    · <x-jumlah-galon :isi-ulang="$item['jumlahGalon'] - $item['jumlahGalonBaru']" :galon-baru="$item['jumlahGalonBaru']" />
+                                    · {{ __(':persen% dari pendapatan', ['persen' => $item['persenPendapatan']]) }}
                                 </span>
                             </li>
                         @endforeach
@@ -472,6 +471,8 @@ new #[Title('Laporan Penjualan')] class extends Component {
                     @endif
                 </div>
             </div>
+
+            <x-produk-terjual :produk="$laporan['perProduk']" />
 
             {{-- Ringkasan Gabungan per Cabang (khusus Super Admin saat melihat Semua cabang) --}}
             @if ($this->isSuperAdmin && $cabangFilter === '')
@@ -596,7 +597,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                                         @endif
                                         <td class="px-3 py-3 text-right font-semibold text-success" data-test="kurir-selesai-{{ $kurir['kurirId'] }}">{{ number_format($kurir['antaranSelesai'], 0, ',', '.') }}</td>
                                         <td class="px-3 py-3 text-right font-medium text-danger" data-test="kurir-batal-{{ $kurir['kurirId'] }}">{{ number_format($kurir['antaranDibatalkan'], 0, ',', '.') }}</td>
-                                        <td class="px-3 py-3 text-right text-ink" data-test="kurir-galon-{{ $kurir['kurirId'] }}">{{ number_format($kurir['galonTerantar'], 0, ',', '.') }}</td>
+                                        <td class="px-3 py-3 text-right text-ink" data-test="kurir-galon-{{ $kurir['kurirId'] }}"><x-jumlah-galon :isi-ulang="$kurir['galonTerantar'] - $kurir['galonBaruTerantar']" :galon-baru="$kurir['galonBaruTerantar']" /></td>
                                         <td class="px-3 py-3 text-right font-bold text-primary" data-test="kurir-setoran-{{ $kurir['kurirId'] }}">{{ $this->rupiah($kurir['setoranTunaiCod']) }}</td>
                                     </tr>
                                 @endforeach
@@ -625,7 +626,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                                     </div>
                                     <div>
                                         <dt class="text-muted">{{ __('Galon') }}</dt>
-                                        <dd class="font-semibold text-ink">{{ $kurir['galonTerantar'] }}</dd>
+                                        <dd class="font-semibold text-ink"><x-jumlah-galon :isi-ulang="$kurir['galonTerantar'] - $kurir['galonBaruTerantar']" :galon-baru="$kurir['galonBaruTerantar']" /></dd>
                                     </div>
                                 </dl>
                             </li>
@@ -653,7 +654,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                             <thead>
                                 <tr class="bg-surface-low text-left text-xs font-semibold uppercase tracking-wider text-muted">
                                     <th scope="col" class="rounded-l-lg px-3 py-2.5">{{ __('Tanggal') }}</th>
-                                    <th scope="col" class="px-3 py-2.5 text-right">{{ __('Transaksi sah') }}</th>
+                                    <th scope="col" class="px-3 py-2.5 text-right">{{ __('Transaksi selesai') }}</th>
                                     <th scope="col" class="px-3 py-2.5 text-right">{{ __('Galon') }}</th>
                                     <th scope="col" class="px-3 py-2.5 text-right">{{ __('Pendapatan') }}</th>
                                     <th scope="col" class="px-3 py-2.5 text-right">{{ __('Pengeluaran') }}</th>
@@ -667,7 +668,7 @@ new #[Title('Laporan Penjualan')] class extends Component {
                                             {{ $hari['tanggal']->translatedFormat('D, d M Y') }}
                                         </th>
                                         <td class="px-3 py-3 text-right text-ink">{{ number_format($hari['jumlahTransaksi'], 0, ',', '.') }}</td>
-                                        <td class="px-3 py-3 text-right text-ink">{{ number_format($hari['jumlahGalon'], 0, ',', '.') }}</td>
+                                        <td class="px-3 py-3 text-right text-ink"><x-jumlah-galon :isi-ulang="$hari['jumlahGalon'] - $hari['jumlahGalonBaru']" :galon-baru="$hari['jumlahGalonBaru']" /></td>
                                         <td class="px-3 py-3 text-right font-semibold text-primary">{{ $this->rupiah($hari['pendapatan']) }}</td>
                                         <td class="px-3 py-3 text-right font-semibold text-danger">{{ $this->rupiah($hari['pengeluaran']) }}</td>
                                         <td @class([

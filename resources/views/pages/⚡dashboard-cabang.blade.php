@@ -5,6 +5,7 @@ use App\Enums\Role;
 use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
 use App\Models\Transaksi;
+use App\Services\PenjualanProdukService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
@@ -48,7 +49,8 @@ new #[Title('Dasbor Cabang')] class extends Component {
      *     periodeLabel: string,
      *     totalPendapatan: int,
      *     totalTransaksi: int,
-     *     perKanal: list<array{kanal: Kanal, jumlah: int, pendapatan: int, persen: int}>
+     *     perKanal: list<array{kanal: Kanal, jumlah: int, isiUlang: int, galonBaru: int, pendapatan: int, persen: int}>,
+     *     perProduk: list<array{produk: string, nama: string, jumlah: int, pendapatan: int}>
      * }
      */
     #[Computed]
@@ -57,6 +59,9 @@ new #[Title('Dasbor Cabang')] class extends Component {
         [$dari, $sampai] = $this->rentangTanggal();
         $baris = Transaksi::ringkasanPerCabangDanKanal($dari, $sampai, $this->cabangId);
         $cabang = Cabang::find($this->cabangId);
+
+        $penjualanProduk = app(PenjualanProdukService::class);
+        $perProduk = $penjualanProduk->perProduk($dari, $sampai, $this->cabangId);
 
         $totalPendapatan = (int) $baris->sum('pendapatan');
 
@@ -68,6 +73,7 @@ new #[Title('Dasbor Cabang')] class extends Component {
             $perKanal[] = [
                 'kanal' => $kanal,
                 'jumlah' => (int) $milikKanal->sum('jumlah_transaksi'),
+                ...$penjualanProduk->pisahGalon($perProduk->where('kanal', $kanal)),
                 'pendapatan' => $pendapatan,
                 'persen' => $totalPendapatan > 0 ? (int) round($pendapatan / $totalPendapatan * 100) : 0,
             ];
@@ -79,6 +85,7 @@ new #[Title('Dasbor Cabang')] class extends Component {
             'totalPendapatan' => $totalPendapatan,
             'totalTransaksi' => (int) $baris->sum('jumlah_transaksi'),
             'perKanal' => $perKanal,
+            'perProduk' => $penjualanProduk->daftarProduk($perProduk),
         ];
     }
 
@@ -211,7 +218,7 @@ new #[Title('Dasbor Cabang')] class extends Component {
                 <div class="flex flex-col gap-1">
                     <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Transaksi selesai') }}</span>
                     <span class="text-2xl font-bold text-ink" data-test="total-transaksi">{{ number_format($ringkasan['totalTransaksi'], 0, ',', '.') }}</span>
-                    <span class="text-xs text-muted">{{ __('Walk-in, COD yang sudah diantar dan dibayar, canvassing yang sudah diterima Kasir. Pesanan yang masih berjalan atau dibatalkan tidak dihitung.') }}</span>
+                    <span class="text-xs text-muted">{{ __('Walk-in, COD yang sudah diantar dan dibayar, canvassing yang pembayarannya sudah dipastikan sesuai oleh Kasir. Pesanan yang masih berjalan atau dibatalkan tidak dihitung.') }}</span>
                 </div>
                 <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary shadow-xs">
                     <flux:icon.receipt-percent variant="mini" class="size-5" />
@@ -272,11 +279,14 @@ new #[Title('Dasbor Cabang')] class extends Component {
                         </div>
                         <span class="text-[11px] text-muted">
                             {{ __(':count transaksi', ['count' => number_format($item['jumlah'], 0, ',', '.')]) }}
-                            · {{ $item['persen'] }}% {{ __('dari pendapatan') }}
+                            · <x-jumlah-galon :isi-ulang="$item['isiUlang']" :galon-baru="$item['galonBaru']" />
+                                    · {{ $item['persen'] }}% {{ __('dari pendapatan') }}
                         </span>
                     </li>
                 @endforeach
             </ul>
         </div>
+
+        <x-produk-terjual :produk="$ringkasan['perProduk']" />
     </div>
 </section>

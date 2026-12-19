@@ -25,9 +25,9 @@ class PesananBaruNotification extends PesananNotification
 
     protected function pesan(): string
     {
-        return __('Pesanan #:id (:jumlah galon) menunggu diproses dan ditugaskan ke kurir.', [
+        return __('Pesanan #:id (:isi) menunggu diproses dan ditugaskan ke kurir.', [
             'id' => $this->transaksiId,
-            'jumlah' => $this->jumlahGalon,
+            'isi' => $this->isi,
         ]);
     }
 }

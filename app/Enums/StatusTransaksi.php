@@ -5,7 +5,8 @@ namespace App\Enums;
 /**
  * Status TRANSAKSI per kanal (ERD v1.1, "Aturan nilai kolom"):
  * walk-in langsung selesai; COD diproses → dijemput → diantar → selesai (atau dibatalkan dari diproses);
- * canvassing menunggu_verifikasi → tervalidasi / ditolak.
+ * canvassing menunggu_verifikasi → tervalidasi / ditolak. Yang diverifikasi hanya pembayarannya, bukan penjualannya,
+ * sehingga labelnya menyebut pembayaran (Desember 2026).
  */
 enum StatusTransaksi: string
 {
@@ -26,9 +27,9 @@ enum StatusTransaksi: string
             self::Diantar => 'Diantar',
             self::Selesai => 'Selesai',
             self::Dibatalkan => 'Dibatalkan',
-            self::MenungguVerifikasi => 'Menunggu verifikasi',
-            self::Tervalidasi => 'Tervalidasi',
-            self::Ditolak => 'Ditolak',
+            self::MenungguVerifikasi => 'Menunggu verifikasi pembayaran',
+            self::Tervalidasi => 'Pembayaran sesuai',
+            self::Ditolak => 'Pembayaran tidak sesuai',
         };
     }
 

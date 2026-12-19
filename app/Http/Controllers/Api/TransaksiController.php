@@ -168,7 +168,7 @@ class TransaksiController extends Controller
         $catatan->load('cabang');
 
         return response()->json([
-            'message' => __('Catatan canvassing berhasil disimpan dan menunggu verifikasi kasir.'),
+            'message' => __('Catatan canvassing berhasil disimpan dan menunggu verifikasi pembayaran oleh kasir.'),
             'data' => new TransaksiResource($catatan),
         ], 201);
     }

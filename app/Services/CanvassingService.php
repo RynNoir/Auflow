@@ -74,7 +74,7 @@ class CanvassingService
 
             if ($terkunci->status !== StatusTransaksi::Ditolak) {
                 throw ValidationException::withMessages([
-                    'status' => __('Hanya catatan yang ditolak yang bisa diperbaiki.'),
+                    'status' => __('Hanya catatan dengan pembayaran tidak sesuai yang bisa diperbaiki.'),
                 ]);
             }
 

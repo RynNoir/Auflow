@@ -21,6 +21,10 @@ use Illuminate\Support\Collection;
  */
 class LaporanPenjualanService
 {
+    public function __construct(
+        private readonly PenjualanProdukService $penjualanProduk,
+    ) {}
+
     public const PERIODE_HARIAN = 'harian';
 
     public const PERIODE_MINGGUAN = 'mingguan';
@@ -70,32 +74,35 @@ class LaporanPenjualanService
      * Membuat data laporan lengkap untuk cabang tertentu atau gabungan semua cabang (`$cabangId = null`).
      *
      * @return array{
-     *     ringkasan: array{totalPendapatan: int, totalTransaksi: int, totalGalon: int, totalPengeluaran: int, selisih: int},
-     *     perKanal: list<array{kanal: Kanal, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, persenPendapatan: int}>,
+     *     ringkasan: array{totalPendapatan: int, totalTransaksi: int, totalGalon: int, totalGalonBaru: int, totalPengeluaran: int, selisih: int},
+     *     perKanal: list<array{kanal: Kanal, jumlahTransaksi: int, jumlahGalon: int, jumlahGalonBaru: int, pendapatan: int, persenPendapatan: int}>,
+     *     perProduk: list<array{produk: string, nama: string, jumlah: int, pendapatan: int}>,
      *     pengeluaranPerKategori: list<array{kode: string, label: string, jumlahCatatan: int, total: int}>,
      *     perCabang: list<array{id: int, nama: string, aktif: bool, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, pengeluaran: int, selisih: int, kanal: array<string, array{jumlah: int, pendapatan: int}>}>,
-     *     rekapHarian: list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, pengeluaran: int, selisih: int}>,
-     *     rekapKurir: list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, setoranTunaiCod: int}>
+     *     rekapHarian: list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, jumlahGalonBaru: int, pendapatan: int, pengeluaran: int, selisih: int}>,
+     *     rekapKurir: list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, galonBaruTerantar: int, setoranTunaiCod: int}>
      * }
      */
     public function buatLaporan(CarbonInterface $dari, CarbonInterface $sampai, ?int $cabangId = null): array
     {
         $barisKanal = Transaksi::ringkasanPerCabangDanKanal($dari, $sampai, $cabangId);
-        $galonPerKanal = $this->agregatGalonPerKanal($dari, $sampai, $cabangId);
+        $perProduk = $this->penjualanProduk->perProduk($dari, $sampai, $cabangId);
 
         $totalPendapatan = (int) $barisKanal->sum('pendapatan');
         $totalTransaksi = (int) $barisKanal->sum('jumlah_transaksi');
-        $totalGalon = (int) $galonPerKanal->sum();
+        $totalGalon = $this->penjualanProduk->pisahGalon($perProduk);
 
         $perKanal = [];
         foreach (Kanal::cases() as $kanal) {
             $milikKanal = $barisKanal->where('jenis_kanal', $kanal);
             $pendapatan = (int) $milikKanal->sum('pendapatan');
+            $galon = $this->penjualanProduk->pisahGalon($perProduk->where('kanal', $kanal));
 
             $perKanal[] = [
                 'kanal' => $kanal,
                 'jumlahTransaksi' => (int) $milikKanal->sum('jumlah_transaksi'),
-                'jumlahGalon' => (int) ($galonPerKanal->get($kanal->value, 0)),
+                'jumlahGalon' => $galon['isiUlang'] + $galon['galonBaru'],
+                'jumlahGalonBaru' => $galon['galonBaru'],
                 'pendapatan' => $pendapatan,
                 'persenPendapatan' => $totalPendapatan > 0 ? (int) round($pendapatan / $totalPendapatan * 100) : 0,
             ];
@@ -108,29 +115,18 @@ class LaporanPenjualanService
             'ringkasan' => [
                 'totalPendapatan' => $totalPendapatan,
                 'totalTransaksi' => $totalTransaksi,
-                'totalGalon' => $totalGalon,
+                'totalGalon' => $totalGalon['isiUlang'] + $totalGalon['galonBaru'],
+                'totalGalonBaru' => $totalGalon['galonBaru'],
                 'totalPengeluaran' => $totalPengeluaran,
                 'selisih' => $totalPendapatan - $totalPengeluaran,
             ],
             'perKanal' => $perKanal,
+            'perProduk' => $this->penjualanProduk->daftarProduk($perProduk),
             'pengeluaranPerKategori' => $pengeluaranPerKategori,
             'perCabang' => $cabangId === null ? $this->agregatPerCabang($dari, $sampai, $barisKanal) : [],
             'rekapHarian' => $this->agregatHarian($dari, $sampai, $cabangId),
             'rekapKurir' => $this->agregatKinerjaKurir($dari, $sampai, $cabangId),
         ];
-    }
-
-    /**
-     * @return Collection<string, int>
-     */
-    private function agregatGalonPerKanal(CarbonInterface $dari, CarbonInterface $sampai, ?int $cabangId): Collection
-    {
-        return $this->queryTransaksiSah($dari, $sampai, $cabangId)
-            ->toBase()
-            ->selectRaw('jenis_kanal, COALESCE(SUM(jumlah_galon), 0) as total_galon')
-            ->groupBy('jenis_kanal')
-            ->get()
-            ->mapWithKeys(fn (object $baris): array => [(string) $baris->jenis_kanal => (int) $baris->total_galon]);
     }
 
     /**
@@ -213,7 +209,7 @@ class LaporanPenjualanService
     }
 
     /**
-     * @return list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, pendapatan: int, pengeluaran: int, selisih: int}>
+     * @return list<array{tanggal: CarbonImmutable, jumlahTransaksi: int, jumlahGalon: int, jumlahGalonBaru: int, pendapatan: int, pengeluaran: int, selisih: int}>
      */
     private function agregatHarian(CarbonInterface $dari, CarbonInterface $sampai, ?int $cabangId): array
     {
@@ -223,6 +219,7 @@ class LaporanPenjualanService
             ->groupByRaw('DATE(tanggal)')
             ->get()
             ->keyBy('hari');
+        $galonBaruHarian = $this->penjualanProduk->galonBaruPer($this->queryTransaksiSah($dari, $sampai, $cabangId), 'DATE(tanggal)');
 
         $pengeluaranHarian = $this->queryPengeluaran($dari, $sampai, $cabangId)
             ->toBase()
@@ -238,7 +235,7 @@ class LaporanPenjualanService
             ->values();
 
         return array_values(
-            $daftarHari->map(function (int|string $hari) use ($transaksiHarian, $pengeluaranHarian): array {
+            $daftarHari->map(function (int|string $hari) use ($transaksiHarian, $pengeluaranHarian, $galonBaruHarian): array {
                 $hariString = (string) $hari;
                 $trx = $transaksiHarian->get($hariString);
                 $pendapatan = $trx !== null ? (int) $trx->pendapatan : 0;
@@ -248,6 +245,7 @@ class LaporanPenjualanService
                     'tanggal' => CarbonImmutable::parse($hariString),
                     'jumlahTransaksi' => $trx !== null ? (int) $trx->jumlah_transaksi : 0,
                     'jumlahGalon' => $trx !== null ? (int) $trx->total_galon : 0,
+                    'jumlahGalonBaru' => (int) $galonBaruHarian->get($hariString, 0),
                     'pendapatan' => $pendapatan,
                     'pengeluaran' => $pengeluaran,
                     'selisih' => $pendapatan - $pengeluaran,
@@ -260,7 +258,7 @@ class LaporanPenjualanService
      * Rekap kinerja kurir per periode (keputusan PO 20 Nov 2026):
      * antaran COD selesai, dibatalkan, galon terantar, dan setoran tunai COD.
      *
-     * @return list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, setoranTunaiCod: int}>
+     * @return list<array{kurirId: int, nama: string, cabangNama: string, aktif: bool, antaranSelesai: int, antaranDibatalkan: int, galonTerantar: int, galonBaruTerantar: int, setoranTunaiCod: int}>
      */
     private function agregatKinerjaKurir(CarbonInterface $dari, CarbonInterface $sampai, ?int $cabangId): array
     {
@@ -289,6 +287,16 @@ class LaporanPenjualanService
             ->get()
             ->keyBy('kurir_id');
 
+        $galonBaruPerKurir = $this->penjualanProduk->galonBaruPer(
+            Transaksi::query()
+                ->antaraTanggal($dari, $sampai)
+                ->where('jenis_kanal', Kanal::Cod)
+                ->whereNotNull('kurir_id')
+                ->where('status', StatusTransaksi::Selesai)
+                ->when($cabangId !== null, fn (Builder $query) => $query->where('cabang_id', $cabangId)),
+            'kurir_id',
+        );
+
         $kurirIdsDariTransaksi = $agregat->keys()
             ->map(fn (int|string $id): int => (int) $id)
             ->all();
@@ -308,7 +316,7 @@ class LaporanPenjualanService
 
         return array_values(
             $kurirList
-                ->map(function (User $kurir) use ($agregat): array {
+                ->map(function (User $kurir) use ($agregat, $galonBaruPerKurir): array {
                     $data = $agregat->get($kurir->id);
 
                     return [
@@ -319,6 +327,7 @@ class LaporanPenjualanService
                         'antaranSelesai' => $data !== null ? (int) $data->antaran_selesai : 0,
                         'antaranDibatalkan' => $data !== null ? (int) $data->antaran_dibatalkan : 0,
                         'galonTerantar' => $data !== null ? (int) $data->galon_terantar : 0,
+                        'galonBaruTerantar' => (int) $galonBaruPerKurir->get($kurir->id, 0),
                         'setoranTunaiCod' => $data !== null ? (int) $data->setoran_tunai_cod : 0,
                     ];
                 })

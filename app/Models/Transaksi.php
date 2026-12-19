@@ -6,6 +6,7 @@ use App\Enums\JenisItem;
 use App\Enums\Kanal;
 use App\Enums\MetodePembayaran;
 use App\Enums\StatusTransaksi;
+use App\Services\KeranjangService;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Factories\TransaksiFactory;
@@ -177,6 +178,23 @@ class Transaksi extends Model
         return array_values($this->detail
             ->map(fn (DetailTransaksi $baris): array => ['nama' => $baris->nama, 'jumlah' => $baris->jumlah])
             ->all());
+    }
+
+    /**
+     * Jumlah galon dalam satu kalimat, misalnya "3 galon" atau "2 isi ulang + 1 galon baru".
+     */
+    public function ringkasanGalon(): string
+    {
+        $galonBaru = $this->detail->isEmpty()
+            ? ($this->jenis_item === JenisItem::GalonBaru ? $this->jumlah_galon : 0)
+            : (int) $this->detail->where('produk', '!=', KeranjangService::ISI_ULANG)->sum('jumlah');
+        $isiUlang = $this->jumlah_galon - $galonBaru;
+
+        return match (true) {
+            $galonBaru === 0 => __(':jumlah galon', ['jumlah' => $isiUlang]),
+            $isiUlang === 0 => __(':jumlah galon baru', ['jumlah' => $galonBaru]),
+            default => __(':isiUlang isi ulang + :galonBaru galon baru', ['isiUlang' => $isiUlang, 'galonBaru' => $galonBaru]),
+        };
     }
 
     /**
