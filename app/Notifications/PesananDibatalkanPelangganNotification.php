@@ -21,9 +21,9 @@ class PesananDibatalkanPelangganNotification extends PesananNotification
 
     protected function pesan(): string
     {
-        return __('Pesanan #:id (:jumlah galon) dibatalkan oleh pelanggan. Alasan: :alasan', [
+        return __('Pesanan #:id (:isi) dibatalkan oleh pelanggan. Alasan: :alasan', [
             'id' => $this->transaksiId,
-            'jumlah' => $this->jumlahGalon,
+            'isi' => $this->isi,
             'alasan' => $this->alasan,
         ]);
     }

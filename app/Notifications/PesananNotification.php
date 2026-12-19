@@ -17,12 +17,18 @@ abstract class PesananNotification extends Notification
 
     public readonly int $jumlahGalon;
 
+    /**
+     * Misalnya "3 galon" atau "2 isi ulang + 1 galon baru".
+     */
+    public readonly string $isi;
+
     public readonly string $status;
 
     public function __construct(Transaksi $pesanan)
     {
         $this->transaksiId = $pesanan->id;
         $this->jumlahGalon = $pesanan->jumlah_galon;
+        $this->isi = $pesanan->ringkasanGalon();
         $this->status = $pesanan->status->value;
     }
 

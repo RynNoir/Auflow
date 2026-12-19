@@ -17,7 +17,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Title('Verifikasi Catatan Canvassing')]
+new #[Title('Verifikasi Pembayaran Canvassing')]
 class extends Component {
     use WithPagination;
 
@@ -200,7 +200,7 @@ class extends Component {
         $catatan = $this->canvassingCabang($catatanId);
 
         if ($catatan->status !== StatusTransaksi::MenungguVerifikasi) {
-            Flux::toast(variant: 'danger', text: __('Catatan canvassing ini sudah diproses sebelumnya.'));
+            Flux::toast(variant: 'danger', text: __('Pembayaran canvassing ini sudah diverifikasi sebelumnya.'));
 
             return;
         }
@@ -226,7 +226,7 @@ class extends Component {
         );
 
         $this->reset('modalTerima', 'catatanTerimaId', 'catatanTerima');
-        Flux::toast(variant: 'success', text: __('Catatan canvassing #CV-:id berhasil diverifikasi (Tervalidasi).', ['id' => $hasil->id]));
+        Flux::toast(variant: 'success', text: __('Pembayaran canvassing #CV-:id dicatat sesuai.', ['id' => $hasil->id]));
     }
 
     /**
@@ -238,7 +238,7 @@ class extends Component {
         $catatan = $this->canvassingCabang($catatanId);
 
         if ($catatan->status !== StatusTransaksi::MenungguVerifikasi) {
-            Flux::toast(variant: 'danger', text: __('Catatan canvassing ini sudah diproses sebelumnya.'));
+            Flux::toast(variant: 'danger', text: __('Pembayaran canvassing ini sudah diverifikasi sebelumnya.'));
 
             return;
         }
@@ -256,9 +256,9 @@ class extends Component {
         $this->validate([
             'alasanTolak' => ['required', 'string', 'min:5', 'max:500'],
         ], [
-            'alasanTolak.required' => __('Alasan penolakan wajib diisi.'),
-            'alasanTolak.min' => __('Alasan penolakan minimal 5 karakter.'),
-            'alasanTolak.max' => __('Alasan penolakan maksimal 500 karakter.'),
+            'alasanTolak.required' => __('Keterangan wajib diisi.'),
+            'alasanTolak.min' => __('Keterangan minimal 5 karakter.'),
+            'alasanTolak.max' => __('Keterangan maksimal 500 karakter.'),
         ]);
 
         $catatan = $this->canvassingCabang((int) $this->catatanTolakId);
@@ -270,7 +270,7 @@ class extends Component {
         );
 
         $this->reset('modalTolak', 'catatanTolakId', 'alasanTolak');
-        Flux::toast(variant: 'success', text: __('Catatan canvassing #CV-:id ditolak.', ['id' => $hasil->id]));
+        Flux::toast(variant: 'success', text: __('Pembayaran canvassing #CV-:id dicatat tidak sesuai dan dikembalikan ke kurir.', ['id' => $hasil->id]));
     }
 
     /**
@@ -325,15 +325,24 @@ class extends Component {
     <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card md:flex-row md:items-end md:justify-between">
         <div class="flex flex-col gap-1">
             <span class="text-xs font-semibold uppercase tracking-wider text-primary">{{ __('Loket Kasir • Kanal Canvassing') }}</span>
-            <flux:heading size="xl" level="1" class="text-deep!">{{ __('Verifikasi Catatan Canvassing') }}</flux:heading>
+            <flux:heading size="xl" level="1" class="text-deep!">{{ __('Verifikasi Pembayaran Canvassing') }}</flux:heading>
             <flux:text class="text-muted!">
-                {{ __('Periksa dan verifikasi setoran penjualan air galon keliling oleh kurir armada di :cabang.', ['cabang' => auth()->user()?->cabang?->nama ?? '-']) }}
+                {{ __('Cocokkan uang tunai atau bukti QR yang disetor kurir dengan catatan penjualannya di :cabang.', ['cabang' => auth()->user()?->cabang?->nama ?? '-']) }}
             </flux:text>
         </div>
 
         <div class="flex items-center gap-2 rounded-xl bg-surface-low px-3 py-2 text-xs font-medium text-ink">
             <flux:icon.building-storefront variant="mini" class="text-primary size-4" />
             <span>{{ auth()->user()?->cabang?->nama ?? '-' }}</span>
+        </div>
+    </div>
+
+    {{-- Penjelasan: yang diperiksa pembayarannya, bukan pesanannya --}}
+    <div class="flex items-start gap-3 rounded-2xl border border-info/20 bg-info-soft p-4 text-sm text-ink" data-test="penjelasan-verifikasi">
+        <flux:icon.information-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-info" />
+        <div class="flex flex-col gap-1">
+            <span class="font-bold">{{ __('Yang diperiksa di sini hanya pembayarannya.') }}</span>
+            <span>{{ __('Pilih "Sesuai" bila uang atau bukti QR cocok dengan catatan kurir. Pilih "Tidak sesuai" bila jumlahnya berbeda; penjualannya tidak dibatalkan, kurir hanya diminta memperbaiki catatannya.') }}</span>
         </div>
     </div>
 
@@ -354,7 +363,7 @@ class extends Component {
             <div class="flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Galon Menunggu') }}</span>
                 <span class="text-2xl font-black text-primary">{{ number_format($this->ringkasanStat['galon_count']) }}</span>
-                <span class="text-xs text-muted">{{ __('Galon isi ulang terantar') }}</span>
+                <span class="text-xs text-muted">{{ __('Galon isi ulang, pembayaran belum dicek') }}</span>
             </div>
             <div class="flex aspect-square size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
                 <flux:icon.archive-box variant="mini" class="size-6" />
@@ -405,7 +414,7 @@ class extends Component {
                     <span class="text-base font-bold text-ink">{{ __('Tidak ada catatan canvassing') }}</span>
                     <span class="text-sm text-muted">
                         @if ($this->tab === 'menunggu')
-                            {{ __('Belum ada catatan canvassing yang menunggu verifikasi dari kurir armada.') }}
+                            {{ __('Belum ada pembayaran canvassing yang menunggu verifikasi.') }}
                         @else
                             {{ __('Tidak ada catatan canvassing pada status ini.') }}
                         @endif
@@ -518,7 +527,7 @@ class extends Component {
                                                 wire:click="bukaTerima({{ $item->id }})"
                                                 data-test="tombol-terima-{{ $item->id }}"
                                             >
-                                                {{ __('Terima') }}
+                                                {{ __('Sesuai') }}
                                             </flux:button>
 
                                             <flux:button
@@ -529,7 +538,7 @@ class extends Component {
                                                 wire:click="bukaTolak({{ $item->id }})"
                                                 data-test="tombol-tolak-{{ $item->id }}"
                                             >
-                                                {{ __('Tolak') }}
+                                                {{ __('Tidak sesuai') }}
                                             </flux:button>
                                         </div>
                                     @elseif ($item->status === StatusTransaksi::Tervalidasi)
@@ -542,7 +551,7 @@ class extends Component {
                                             $riwayatTolak = $item->riwayatStatus->where('status_baru', StatusTransaksi::Ditolak)->last();
                                         @endphp
                                         <div class="flex flex-col text-right leading-tight max-w-xs ml-auto">
-                                            <span class="text-xs font-bold text-danger">{{ __('Ditolak') }}</span>
+                                            <span class="text-xs font-bold text-danger">{{ __('Menunggu perbaikan kurir') }}</span>
                                             @if ($riwayatTolak?->catatan)
                                                 <span class="text-[11px] text-muted truncate" title="{{ $riwayatTolak->catatan }}" data-test="alasan-ditolak-{{ $item->id }}">
                                                     {{ $riwayatTolak->catatan }}
@@ -567,9 +576,9 @@ class extends Component {
     <flux:modal wire:model.self="modalTerima" class="w-full md:w-md" data-test="modal-terima">
         <form wire:submit="simpanTerima" class="flex flex-col gap-5">
             <div>
-                <flux:heading size="lg">{{ __('Terima Setoran Canvassing') }}</flux:heading>
+                <flux:heading size="lg">{{ __('Pembayaran Sesuai') }}</flux:heading>
                 <flux:text class="mt-1">
-                    {{ __('Verifikasi penerimaan uang setoran canvassing #CV-:id menjadi Tervalidasi.', ['id' => $catatanTerimaId]) }}
+                    {{ __('Pastikan uang tunai atau bukti QR untuk canvassing #CV-:id sama dengan jumlah di bawah.', ['id' => $catatanTerimaId]) }}
                 </flux:text>
             </div>
 
@@ -605,7 +614,7 @@ class extends Component {
                     <flux:button type="button" variant="ghost">{{ __('Batal') }}</flux:button>
                 </flux:modal.close>
                 <flux:button type="submit" variant="primary" wire:loading.attr="disabled" data-test="konfirmasi-terima">
-                    <span wire:loading.remove wire:target="simpanTerima">{{ __('Terima Setoran') }}</span>
+                    <span wire:loading.remove wire:target="simpanTerima">{{ __('Ya, Pembayaran Sesuai') }}</span>
                     <span wire:loading wire:target="simpanTerima">{{ __('Memproses...') }}</span>
                 </flux:button>
             </div>
@@ -616,9 +625,9 @@ class extends Component {
     <flux:modal wire:model.self="modalTolak" class="w-full md:w-md" data-test="modal-tolak">
         <form wire:submit="simpanTolak" class="flex flex-col gap-5">
             <div>
-                <flux:heading size="lg" class="text-danger!">{{ __('Tolak Catatan Canvassing') }}</flux:heading>
+                <flux:heading size="lg" class="text-danger!">{{ __('Pembayaran Tidak Sesuai') }}</flux:heading>
                 <flux:text class="mt-1">
-                    {{ __('Catatan #CV-:id akan ditandai Ditolak. Harap cantumkan alasan penolakan secara jelas.', ['id' => $catatanTolakId]) }}
+                    {{ __('Catatan #CV-:id dikembalikan ke kurir untuk diperbaiki. Penjualannya tidak dibatalkan.', ['id' => $catatanTolakId]) }}
                 </flux:text>
             </div>
 
@@ -629,7 +638,7 @@ class extends Component {
                         <span class="font-bold text-ink">{{ $this->catatanTolakItem->kurir?->name ?? '-' }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-muted">{{ __('Setoran yang Ditolak') }}:</span>
+                        <span class="text-muted">{{ __('Catatan kurir') }}:</span>
                         <span class="font-bold text-danger">
                             {{ $this->catatanTolakItem->jumlah_galon }} Galon (Rp{{ number_format($this->catatanTolakItem->total_harga, 0, ',', '.') }})
                         </span>
@@ -638,7 +647,7 @@ class extends Component {
             @endif
 
             <flux:field>
-                <flux:label>{{ __('Alasan penolakan (wajib)') }}</flux:label>
+                <flux:label>{{ __('Apa yang tidak sesuai? (wajib)') }}</flux:label>
                 <flux:textarea
                     wire:model="alasanTolak"
                     rows="3"
@@ -654,7 +663,7 @@ class extends Component {
                     <flux:button type="button" variant="ghost">{{ __('Batal') }}</flux:button>
                 </flux:modal.close>
                 <flux:button type="submit" variant="danger" wire:loading.attr="disabled" data-test="konfirmasi-tolak">
-                    <span wire:loading.remove wire:target="simpanTolak">{{ __('Tolak Catatan') }}</span>
+                    <span wire:loading.remove wire:target="simpanTolak">{{ __('Kembalikan ke Kurir') }}</span>
                     <span wire:loading wire:target="simpanTolak">{{ __('Memproses...') }}</span>
                 </flux:button>
             </div>

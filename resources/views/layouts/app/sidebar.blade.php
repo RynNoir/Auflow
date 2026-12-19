@@ -125,7 +125,7 @@
                     :current="request()->routeIs('kasir.canvassing*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Verifikasi Canvassing') }}
+                    {{ __('Verifikasi Pembayaran') }}
                 </flux:sidebar.item>
             @endif
 

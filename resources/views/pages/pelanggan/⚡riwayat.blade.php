@@ -196,7 +196,7 @@ class extends Component {
     {
         $cleanPhone = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) ?: '6281200000000';
         $cabangNama = $pesanan->cabang?->nama ?? __('Depot Auflow');
-        $message = "Halo Admin Auflow ({$cabangNama}), saya ingin menanyakan Pesanan #{$pesanan->id} ({$pesanan->jumlah_galon} galon - {$pesanan->status->label()}).";
+        $message = "Halo Admin Auflow ({$cabangNama}), saya ingin menanyakan Pesanan #{$pesanan->id} ({$pesanan->ringkasanGalon()} - {$pesanan->status->label()}).";
 
         return 'https://wa.me/'.$cleanPhone.'?text='.rawurlencode($message);
     }

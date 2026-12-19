@@ -42,7 +42,8 @@ class VerifikasiCanvassingTest extends TestCase
         $this->actingAs($kasir)
             ->get(route('kasir.canvassing'))
             ->assertOk()
-            ->assertSee('Verifikasi Catatan Canvassing')
+            ->assertSee('Verifikasi Pembayaran Canvassing')
+            ->assertSee('Yang diperiksa di sini hanya pembayarannya.')
             ->assertSee('Cabang Dadok Tunggul Hitam')
             ->assertSeeHtml('data-test="stat-menunggu"')
             ->assertSeeHtml('data-test="stat-galon"')
@@ -60,7 +61,7 @@ class VerifikasiCanvassingTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee(route('kasir.canvassing'))
-            ->assertSee('Verifikasi Canvassing');
+            ->assertSee('Verifikasi Pembayaran');
 
         $this->actingAs($adminCabang)
             ->get(route('dashboard'))
@@ -566,7 +567,7 @@ class VerifikasiCanvassingTest extends TestCase
 
         Livewire::test('pages::kasir.canvassing')
             ->assertSeeHtml('data-test="empty-state"')
-            ->assertSee('Belum ada catatan canvassing yang menunggu verifikasi dari kurir armada.');
+            ->assertSee('Belum ada pembayaran canvassing yang menunggu verifikasi.');
     }
 
     public function test_alasan_penolakan_dengan_karakter_khusus_terescape_dengan_aman(): void

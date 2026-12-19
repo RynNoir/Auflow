@@ -33,9 +33,9 @@ class StatusPesananBerubahNotification extends PesananNotification
             ]);
         }
 
-        return __('Pesanan #:id (:jumlah galon) kini berstatus :status.', [
+        return __('Pesanan #:id (:isi) kini berstatus :status.', [
             'id' => $this->transaksiId,
-            'jumlah' => $this->jumlahGalon,
+            'isi' => $this->isi,
             'status' => $status->label(),
         ]);
     }

@@ -14,9 +14,9 @@ class KurirDitugaskanNotification extends PesananNotification
 
     protected function pesan(): string
     {
-        return __('Anda ditugaskan mengantar pesanan #:id (:jumlah galon).', [
+        return __('Anda ditugaskan mengantar pesanan #:id (:isi).', [
             'id' => $this->transaksiId,
-            'jumlah' => $this->jumlahGalon,
+            'isi' => $this->isi,
         ]);
     }
 }

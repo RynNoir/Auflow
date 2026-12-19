@@ -12,6 +12,7 @@ Menyediakan aplikasi Android bagi kasir dan kurir CV. Aufa agar transaksi, statu
 
 | Kode US | Judul user story | Acceptance criteria (ringkas) | Prioritas | SP | PIC utama |
 |---|---|---|---|---:|---|
+| US-33 | Kasir/Admin Cabang memakai data pelanggan tersimpan untuk COD manual | **(tambahan Desember 2026)** Kasir/Admin Cabang mencari pelanggan lewat nomor HP lengkap, lalu nama dan alamat terisi otomatis; nomor yang belum ada bisa disimpan sebagai pelanggan baru; pendaftaran (nomor HP atau Google) dengan nomor yang sama melanjutkan data itu tanpa duplikat, sedangkan nomor yang sudah punya akun tetap ditolak; alamat dan riwayat lama baru tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp; walk-in tetap tanpa data pelanggan | Must | 5 | Reyhan |
 | US-23 | Login staf (kasir/kurir) di aplikasi Android | Login dengan akun staf; token tersimpan aman; role selain kasir/kurir dan akun nonaktif ditolak; menu menyesuaikan role | Must | 2 | Velisa |
 | US-24 | Kasir mencatat transaksi walk-in & galon baru di aplikasi | Form item (isi ulang/galon baru), jumlah, metode bayar; tanpa data pelanggan; total dari backend; transaksi tampil di dashboard web cabang | Must | 3 | Shalwa |
 | US-25 | Kasir mencatat pesanan COD manual di aplikasi | Form nama pemesan, no HP, alamat, jumlah galon, metode bayar; status awal "diproses"; pesanan tampil di web | Must | 3 | Nurul |
@@ -21,30 +22,34 @@ Menyediakan aplikasi Android bagi kasir dan kurir CV. Aufa agar transaksi, statu
 | US-32 | Kasir memverifikasi canvassing & menugaskan kurir di aplikasi | Kasir dapat menerima/menolak (dengan alasan) catatan canvassing dan memilih kurir aktif untuk pesanan COD dari aplikasi; hasil sama dengan versi web | Should | 2 | Reyhan |
 | US-29 | Uji integrasi web dan mobile | Data dari aplikasi muncul di dashboard, linimasa & laporan web; skenario prioritas Dokumentasi v1.1 lulus; UAT bersama cabang pilot; bug tercatat dan diperbaiki | Should | 2 | Reyhan |
 
-**Total story point terpilih:** 21 · **Kapasitas/velocity acuan:** 21 SP (sementara, dari rencana Sprint 3; ganti dengan velocity aktual setelah Sprint 3 selesai) · **Selisih:** 0 SP
+**Total story point terpilih:** 26 · **Kapasitas/velocity acuan:** 21 SP (sementara, dari rencana Sprint 3; ganti dengan velocity aktual setelah Sprint 3 selesai) · **Selisih:** -5 SP (US-33 ditambahkan di luar rencana awal)
 
 ## C. Breakdown task
 
 | No | Kode US | Uraian task | Estimasi (jam) | PIC | Status awal |
 |---:|---|---|---:|---|---|
-| 1 | US-23 | Setup project Flutter, struktur folder & koneksi ke API Laravel | 3 | Fikri | To Do |
-| 2 | US-23 | Halaman login + simpan token aman + arahkan menu per role (kasir/kurir) | 3 | Velisa | To Do |
-| 3 | US-24 | Buat UI form walk-in (item isi ulang/galon baru, jumlah, metode bayar) | 2 | Nurul | To Do |
-| 4 | US-24 | Integrasi form walk-in ke endpoint simpan transaksi | 3 | Shalwa | To Do |
-| 5 | US-25 | Buat UI form COD manual (nama pemesan, no HP, alamat, jumlah, metode bayar) | 3 | Nurul | To Do |
-| 6 | US-25 | Integrasi form COD ke endpoint & tampilkan hasil/error | 2 | Reyhan | To Do |
-| 7 | US-26 | Endpoint API daftar tugas pengiriman milik kurir login (Laravel) | 3 | Fikri | To Do |
-| 8 | US-26 | Buat UI daftar tugas dengan label status teks + badge | 3 | Velisa | To Do |
-| 9 | US-27 | API ubah status berurutan, RIWAYAT_STATUS, dan notifikasi | 2 | Shalwa | To Do |
-| 10 | US-27 | Tombol status, konfirmasi bayar, dan halaman pantau kurir | 5 | Shalwa | To Do |
-| 11 | US-28 | Buat UI form canvassing (jumlah, metode bayar, tampilan gambar QR) | 2 | Nurul | To Do |
-| 12 | US-28 | Integrasi canvassing + daftar catatan ditolak & form perbaikan | 3 | Velisa | To Do |
-| 13 | US-32 | Endpoint API verifikasi canvassing & penugasan kurir untuk kasir | 2 | Fikri | To Do |
-| 14 | US-32 | UI daftar verifikasi canvassing & pilihan kurir di aplikasi kasir | 3 | Reyhan | To Do |
-| 15 | US-29 | Susun & jalankan skenario uji end-to-end (aplikasi → dashboard, linimasa, laporan web) | 3 | Reyhan | To Do |
-| 16 | US-29 | UAT bersama cabang pilot & perbaikan bug hasil uji | 3 | Fikri | To Do |
+| 1 | US-33 | Aturan sinkron pelanggan lewat nomor HP (simpan oleh staf, daftar, Google) | 4 | Reyhan | To Do |
+| 2 | US-33 | Cari dan simpan pelanggan di form COD manual | 3 | Reyhan | To Do |
+| 3 | US-33 | Kode WhatsApp pelanggan dan konfirmasi oleh staf | 3 | Reyhan | To Do |
+| 4 | US-33 | Feature test sinkron, privasi, dan akses | 2 | Reyhan | To Do |
+| 5 | US-23 | Setup project Flutter, struktur folder & koneksi ke API Laravel | 3 | Fikri | To Do |
+| 6 | US-23 | Halaman login + simpan token aman + arahkan menu per role (kasir/kurir) | 3 | Velisa | To Do |
+| 7 | US-24 | Buat UI form walk-in (item isi ulang/galon baru, jumlah, metode bayar) | 2 | Nurul | To Do |
+| 8 | US-24 | Integrasi form walk-in ke endpoint simpan transaksi | 3 | Shalwa | To Do |
+| 9 | US-25 | Buat UI form COD manual (nama pemesan, no HP, alamat, jumlah, metode bayar) | 3 | Nurul | To Do |
+| 10 | US-25 | Integrasi form COD ke endpoint & tampilkan hasil/error | 2 | Reyhan | To Do |
+| 11 | US-26 | Endpoint API daftar tugas pengiriman milik kurir login (Laravel) | 3 | Fikri | To Do |
+| 12 | US-26 | Buat UI daftar tugas dengan label status teks + badge | 3 | Velisa | To Do |
+| 13 | US-27 | API ubah status berurutan, RIWAYAT_STATUS, dan notifikasi | 2 | Shalwa | To Do |
+| 14 | US-27 | Tombol status, konfirmasi bayar, dan halaman pantau kurir | 5 | Shalwa | To Do |
+| 15 | US-28 | Buat UI form canvassing (jumlah, metode bayar, tampilan gambar QR) | 2 | Nurul | To Do |
+| 16 | US-28 | Integrasi canvassing + daftar catatan ditolak & form perbaikan | 3 | Velisa | To Do |
+| 17 | US-32 | Endpoint API verifikasi canvassing & penugasan kurir untuk kasir | 2 | Fikri | To Do |
+| 18 | US-32 | UI daftar verifikasi canvassing & pilihan kurir di aplikasi kasir | 3 | Reyhan | To Do |
+| 19 | US-29 | Susun & jalankan skenario uji end-to-end (aplikasi → dashboard, linimasa, laporan web) | 3 | Reyhan | To Do |
+| 20 | US-29 | UAT bersama cabang pilot & perbaikan bug hasil uji | 3 | Fikri | To Do |
 
-**Total estimasi:** 45 jam
+**Total estimasi:** 57 jam
 
 ## D. Kesepakatan tambahan sprint ini
 
@@ -58,6 +63,7 @@ Menyediakan aplikasi Android bagi kasir dan kurir CV. Aufa agar transaksi, statu
 | 6 | Scope data tetap 2 cabang pilot | Seluruh tim |
 
 ## Dependensi dari Sprint 1–3
+- US-33 dikerjakan pertama, karena form COD Android (US-25) memakai data pelanggan yang sama.
 - Seluruh story Android bergantung pada API dan token Sanctum dari US-22.
 - US-27 dan US-28 bergantung pada service transisi status dan RIWAYAT_STATUS (US-12, US-16).
 - US-29 membutuhkan dashboard (US-04/US-05), linimasa (US-13), dan laporan (US-20) yang sudah berjalan.
@@ -69,7 +75,7 @@ Aplikasi Flutter memakai palet dan font yang sama dengan web (PRD v1.2 §11). Po
 Bagian ini bukan isi J-01.
 - **Lokasi kode Flutter belum ditentukan.** Belum diputuskan apakah dipisah di repository sendiri atau ditaruh di folder dalam repository ini.
 - **Versi Android minimum belum ditetapkan** (PRD §16 terbuka no. 6).
-- **Flutter SDK belum terpasang** di komputer pengembang yang dipakai sejauh ini. Siapkan sebelum task no. 1.
+- **Flutter SDK belum terpasang** di komputer pengembang yang dipakai sejauh ini. Siapkan sebelum task no. 5.
 - **Token dicabut saat akun dinonaktifkan.** PRD §7.J mewajibkannya, jadi US-23 dan US-22 perlu tes untuk kasus ini.
 
 ## Catatan untuk PIC story berikutnya

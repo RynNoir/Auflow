@@ -106,7 +106,7 @@ class extends Component {
 
         $this->reset('jumlah', 'metode', 'qrDikonfirmasi');
         $this->resetPage();
-        Flux::toast(variant: 'success', text: __('Catatan #CV-:id tersimpan dan menunggu verifikasi Kasir.', ['id' => $catatan->id]));
+        Flux::toast(variant: 'success', text: __('Catatan #CV-:id tersimpan dan menunggu verifikasi pembayaran oleh Kasir.', ['id' => $catatan->id]));
     }
 
     public function bukaPerbaiki(int $catatanId): void
@@ -186,7 +186,7 @@ class extends Component {
     <div class="flex flex-col gap-1 rounded-2xl bg-white p-5 shadow-card">
         <span class="text-xs font-semibold uppercase tracking-wider text-primary">{{ __('Penjualan Keliling') }}</span>
         <flux:heading size="xl" level="1" class="text-deep!">{{ __('Canvassing') }}</flux:heading>
-        <flux:text class="text-muted!">{{ __('Catat satu kali per penjualan. Catatan dihitung setelah diterima Kasir.') }}</flux:text>
+        <flux:text class="text-muted!">{{ __('Catat satu kali per penjualan. Catatan dihitung setelah Kasir memastikan pembayarannya sesuai.') }}</flux:text>
     </div>
 
     @if (! $this->cabangAktif)
@@ -251,7 +251,7 @@ class extends Component {
 
                     @if ($catatan->status === StatusTransaksi::Ditolak)
                         <div class="break-words rounded-lg bg-danger-soft p-3 text-sm text-danger" data-test="alasan-tolak">
-                            {{ __('Alasan ditolak: :alasan', ['alasan' => $catatan->riwayatStatus->last()?->catatan ?? '-']) }}
+                            {{ __('Pembayaran tidak sesuai: :alasan', ['alasan' => $catatan->riwayatStatus->last()?->catatan ?? '-']) }}
                         </div>
                         <flux:button class="min-h-11" icon="pencil-square" wire:click="bukaPerbaiki({{ $catatan->id }})" wire:loading.attr="disabled" data-test="perbaiki-{{ $catatan->id }}">
                             {{ __('Perbaiki') }}
@@ -274,7 +274,7 @@ class extends Component {
             <form wire:submit="simpanPerbaikan" class="flex flex-col gap-5">
                 <div>
                     <flux:heading size="lg">{{ __('Perbaiki Catatan #CV-:id', ['id' => $perbaikiId]) }}</flux:heading>
-                    <flux:text class="mt-1">{{ __('Catatan akan dikirim lagi ke Kasir untuk diverifikasi.') }}</flux:text>
+                    <flux:text class="mt-1">{{ __('Catatan akan dikirim lagi ke Kasir untuk diverifikasi pembayarannya.') }}</flux:text>
                 </div>
 
                 <flux:error name="status" />
