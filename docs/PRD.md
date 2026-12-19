@@ -114,14 +114,14 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - COD membutuhkan nama pemesan, nomor HP, alamat antar, jumlah galon, cabang, dan metode bayar. COD manual boleh tanpa akun pelanggan (`pelanggan_id` kosong).
 - Metode bayar: tunai atau QR statis, untuk semua kanal. Pembayaran QR tidak dianggap terverifikasi otomatis.
 - COD: pembayaran dicatat saat status `selesai`. Untuk QR, kurir mengonfirmasi setelah melihat bukti bayar di ponsel pelanggan.
-- Canvassing: kurir mencatat jumlah galon dan metode bayar (QR juga dikonfirmasi kurir). Catatan baru sah setelah diterima kasir.
+- Canvassing: kurir mencatat jumlah galon dan metode bayar (QR juga dikonfirmasi kurir). Catatan baru dihitung setelah kasir memastikan **pembayarannya** sesuai. Yang diverifikasi hanya pembayaran, bukan penjualannya.
 - Pengeluaran hanya dicatat Admin Cabang.
 - Laporan hanya menghitung walk-in, COD `selesai`, dan canvassing `tervalidasi`. Pesanan `dibatalkan` dan canvassing `ditolak` tidak dihitung.
 
 ### Status (*Disepakati*)
 - **COD:** `diproses → dijemput → diantar → selesai`. Status hanya boleh maju sesuai urutan.
 - **Pembatalan:** `diproses → dibatalkan`, hanya selama status masih `diproses`, oleh pelanggan, Kasir, atau Admin Cabang, disertai alasan.
-- **Canvassing:** `menunggu_verifikasi → tervalidasi` atau `menunggu_verifikasi → ditolak` (wajib alasan). Catatan `ditolak` diperbaiki kurir lalu kembali ke `menunggu_verifikasi`.
+- **Canvassing:** `menunggu_verifikasi → tervalidasi` atau `menunggu_verifikasi → ditolak` (wajib alasan). Catatan `ditolak` diperbaiki kurir lalu kembali ke `menunggu_verifikasi`. Di layar, ketiganya tampil sebagai "Menunggu verifikasi pembayaran", "Pembayaran sesuai", dan "Pembayaran tidak sesuai".
 - **Walk-in:** langsung `selesai`.
 - Setiap perubahan status COD dan canvassing dicatat di tabel `RIWAYAT_STATUS`. Backend menolak transisi yang tidak tercantum di atas.
 - Penanganan **gagal antar** (misalnya pelanggan tidak di tempat) belum ditetapkan (*Terbuka*).
@@ -268,7 +268,7 @@ Arah visual: **Aqua Professional** — bersih, modern, profesional, dengan warna
 | 1 | 12–25 Okt 2026 | US-01 login staf, US-02 login Google, US-03 landing page + peta, US-04 dashboard Super Admin, US-05 dashboard Admin Cabang, US-06 data cabang + akun Admin Cabang, US-07 akun Kasir & Kurir | 24 |
 | 2 | 26 Okt–8 Nov 2026 (mencakup UTS) | US-08 login nomor HP, US-09 walk-in + galon baru, US-10 COD manual, US-11 pesanan online, US-12 penugasan kurir + pembatalan + riwayat status, US-14 QR statis, US-15 daftar transaksi | 23 |
 | 3 | 9–22 Nov 2026 | US-13 riwayat + linimasa pelanggan, US-16 verifikasi canvassing, US-19 pengeluaran, US-20 laporan, US-21 reset password + wa.me, US-22 API staf, US-30 notifikasi | 21 |
-| 4 | 23 Nov–6 Des 2026 | US-23 login Android, US-24 walk-in Android, US-25 COD Android, US-26 tugas kurir, US-27 status + pembayaran, US-28 canvassing kurir, US-32 verifikasi + penugasan di Android, US-29 uji integrasi & UAT | 21 |
+| 4 | 23 Nov–6 Des 2026 | US-33 data pelanggan untuk COD manual, US-23 login Android, US-24 walk-in Android, US-25 COD Android, US-26 tugas kurir, US-27 status + pembayaran, US-28 canvassing kurir, US-32 verifikasi + penugasan di Android, US-29 uji integrasi & UAT | 26 |
 
 - US-17 dan US-18 (peminjaman galon) dihapus dari backlog.
 - Pengujian dilakukan di setiap sprint; uji integrasi dan UAT di Sprint 4. Fase implementasi setelah 6 Desember 2026, jadwal menyusul.
@@ -328,6 +328,7 @@ User story baru boleh berstatus `DONE` jika:
 | Kasir perlu akses website? | Ya, Kasir memakai website dan Android |
 | Kurir perlu akses website? | Ya, Kurir memakai website dan Android; di website hanya halaman Tugas Saya, Canvassing, dan pengaturan akun |
 | Riwayat status | Tabel `RIWAYAT_STATUS` + linimasa pelanggan |
+| Data pelanggan dari COD manual dan akun pelanggan (US-33, Desember 2026) | Disimpan di satu tabel `PELANGGAN` dengan kunci nomor HP. Pendaftaran memakai nomor yang disimpan staf melanjutkan data itu; alamat dan riwayat lama tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp. Nomor yang sudah punya akun tetap ditolak. Tanpa OTP |
 
 ### Masih terbuka
 1. ~~Berapa harga galon kosong baru?~~ Sudah ditetapkan mitra, lihat §6.
@@ -337,7 +338,7 @@ User story baru boleh berstatus `DONE` jika:
 5. Library grafik untuk dashboard/laporan (Flux versi gratis tidak menyediakan grafik).
 6. Target performa numerik dan versi Android minimum.
 7. Hosting/domain dan jadwal fase implementasi setelah 6 Desember 2026.
-8. Kode US baru (US-08, US-21, US-30, US-32) perlu dicocokkan dengan Product Backlog tim.
+8. Kode US baru (US-08, US-21, US-30, US-32, US-33) perlu dicocokkan dengan Product Backlog tim.
 
 ## 17. Prioritas saat ini
 
