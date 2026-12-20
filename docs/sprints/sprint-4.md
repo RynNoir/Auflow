@@ -86,6 +86,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1.
 - **Harga** dihitung di backend dari `config/sigalon.php`. Aplikasi hanya mengirim jenis item, jumlah, dan metode bayar (AC US-24: total dari backend).
 - **Batas cabang:** setiap endpoint harus memakai `cabang_id` milik akun yang login, bukan nilai yang dikirim aplikasi.
 - **US-27 (ditambahkan 20 Nov 2026):** PO menyisipkan pantauan harian kurir untuk Admin Cabang ke AC US-27 (rekap per periode ada di US-20). Aktivitas terakhir dan lama status Diantar dibaca dari `riwayat_status`; batas peringatan 60 menit sebaiknya disimpan di `config/auflow.php`, bukan ditulis langsung di kode. Jam penugasan kurir belum tercatat di `riwayat_status` (ERD hanya untuk perubahan status), jadi durasi dihitung mulai dari status Dijemput. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning.
+- **US-23 (ditambahkan 20 Des 2026):** Proyek Flutter diletakkan di folder `mobile/` dengan arsitektur `lib/core/{config,network,storage,theme}` dan `lib/features/{auth,home}`. Story Android berikutnya (US-24–US-28, US-32) cukup memakai `ApiClient` (dengan bearer token dari `TokenStorage`), `AppColors`/`AppTheme`, serta mengganti placeholder di `StaffHomeShell` (`mobile/lib/features/home/presentation/staff_home_shell.dart`) sesuai tab peran Kasir/Kurir, dan memanggil `authController.handleSessionExpired()` bila endpoint mengembalikan `401`/`403`.
 
 ## Definition of Done
 Mengikuti PRD v1.2 §14.
@@ -125,3 +126,36 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-33): reuse saved customer data for manual COD and sync accounts by phone`
+
+### [US-23] — Login staf (kasir/kurir) di aplikasi Android
+- **Tanggal:** 20 Desember 2026
+- **Story/Task:** US-23 / Task 5 & Task 6, branch `feature/US-23-login-staf-android`
+- **Dikerjakan oleh:** Velisa (PIC)
+- **Keputusan yang dipakai:**
+  - Kode aplikasi Android Flutter ditempatkan pada subfolder `mobile/` di dalam repository ini.
+  - Menggunakan paket `http` dan `flutter_secure_storage` (Android Keystore) serta menetapkan `minSdk = 24` (Android 7.0) dan `API_BASE_URL` via `--dart-define` (default `http://10.0.2.2:8000`).
+  - Tidak mengubah backend API dari US-22 (mengikuti kontrak `AuthController` dan `StaffAuthApiTest`).
+- **Perubahan:**
+  - Inisialisasi project Flutter `mobile/` (`id.cvaufa.auflow_mobile`, target Android) dengan izin `INTERNET`, label `Auflow`, dan `usesCleartextTraffic="true"` khusus build `debug`.
+  - Menambahkan lapisan inti `mobile/lib/core/`: `AppConfig`, `AppColors` & `AppTheme` (palet Aqua Professional, mode terang saja), `ApiClient` & `ApiException`, serta `TokenStorage` (`SecureTokenStorage`).
+  - Menambahkan fitur autentikasi `mobile/lib/features/auth/`: `StaffRole` (`kasir`/`kurir`), `StaffUser`/`CabangInfo`, `AuthRepository` (`POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`, pembersihan token otomatis saat `401`/`403` atau payload role tidak sah), `AuthController`, dan `LoginPage` (validasi client-side, toggle visibilitas password, banner error, pencegahan double-submit).
+  - Menambahkan shell menu per peran `mobile/lib/features/home/presentation/staff_home_shell.dart`: menampilkan nama cabang, profil staf, badge peran, tombol logout berkonfirmasi, 4 tab menu khusus Kasir (*Walk-in*, *COD Manual*, *Canvassing*, *Pesanan*), dan 2 tab menu khusus Kurir (*Tugas Antar*, *Canvassing*).
+  - Menambahkan 13 unit & widget test di `mobile/test/auth_repository_test.dart` dan `mobile/test/widget_test.dart`, serta panduan menjalankan di `mobile/README.md`.
+- **Acceptance criteria yang lulus (diuji otomatis dengan mock HTTP & storage):**
+  - Proyek Flutter, struktur folder, dan koneksi klien ke endpoint autentikasi API Laravel siap [LULUS].
+  - Kasir dan Kurir aktif dengan cabang dapat masuk dan menyimpan token di `TokenStorage` [LULUS].
+  - Peran selain Kasir/Kurir (`super_admin`, `admin_cabang`), akun nonaktif, akun tanpa cabang, kredensial salah (`422`), rate limit (`429`), dan error jaringan ditolak aman tanpa menyimpan token [LULUS].
+  - Pemulihan sesi otomatis saat start (`auth/me`) membersihkan token bila dicabut/nonaktif (`401`/`403`), dan logout mencabut token di server & storage lokal [LULUS].
+  - Navigasi menu menyesuaikan peran Kasir vs Kurir [LULUS].
+- **Tes dan hasil:**
+  - `flutter analyze` (di `mobile/`): **No issues found**.
+  - `flutter test` (di `mobile/`): **13/13 tests passed** (`auth_repository_test.dart` & `widget_test.dart`).
+  - `vendor\bin\pint --dirty --format agent`: passed.
+  - `composer test` (dengan `$env:SEED_SUPERADMIN_EMAIL='superadmin@auflow.test'`): Pint passed, PHPStan 0 error, PHPUnit **690/690 passed (2.828 assertions)**.
+  - `npm run build`: lulus (`4.11s`).
+- **Yang belum selesai / blocker:**
+  - Belum dijalankan langsung di emulator Android atau perangkat fisik terhubung ke server Laravel lokal.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-23): setup Flutter Android app with secure staff login and role-based menus`
