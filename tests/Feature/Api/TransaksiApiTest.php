@@ -7,6 +7,7 @@ use App\Enums\Kanal;
 use App\Enums\MetodePembayaran;
 use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
+use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
 use App\Models\User;
@@ -246,7 +247,7 @@ class TransaksiApiTest extends TestCase
             ->assertJsonPath('data.status', StatusTransaksi::Diproses->value)
             ->assertJsonPath('data.nama_pemesan', 'Budi Santoso')
             ->assertJsonPath('data.dicatat_oleh', $kasir->id)
-            ->assertJsonPath('data.pelanggan_id', null)
+            ->assertJsonPath('data.pelanggan_id', Pelanggan::where('no_hp', '6281234567890')->sole()->id)
             ->assertJsonPath('data.kurir_id', null);
 
         $pesanan = Transaksi::firstOrFail();
@@ -279,7 +280,7 @@ class TransaksiApiTest extends TestCase
         $pesanan = Transaksi::firstOrFail();
         $this->assertSame($cabangAsli->id, $pesanan->cabang_id);
         $this->assertSame(35000, $pesanan->total_harga);
-        $this->assertNull($pesanan->pelanggan_id);
+        $this->assertSame(Pelanggan::where('no_hp', '6281298765432')->sole()->id, $pesanan->pelanggan_id);
         $this->assertSame(StatusTransaksi::Diproses, $pesanan->status);
     }
 

@@ -158,7 +158,7 @@ class PesananCodManualTest extends TestCase
         // Pastikan pesanan tersimpan di database persis sesuai PRD & ERD
         $this->assertDatabaseHas('transaksi', [
             'cabang_id' => $cabang->id,
-            'pelanggan_id' => null, // COD manual tanpa akun pelanggan
+            'pelanggan_id' => Pelanggan::where('no_hp', '6281234567890')->sole()->id, // tersimpan otomatis (US-33)
             'kurir_id' => null, // Belum ditugaskan
             'jenis_kanal' => Kanal::Cod->value,
             'jenis_item' => JenisItem::IsiUlang->value,
@@ -325,7 +325,7 @@ class PesananCodManualTest extends TestCase
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
             ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
-            ->assertHasErrors(['no_hp_pemesan' => 'regex']);
+            ->assertHasErrors(['no_hp_pemesan']);
 
         // Mengandung huruf
         Livewire::actingAs($kasir)
@@ -335,7 +335,7 @@ class PesananCodManualTest extends TestCase
             ->set('alamat_antar', 'Jl. Sudirman No. 1')
             ->set('keranjang.isi_ulang', 1)
             ->call('simpan')
-            ->assertHasErrors(['no_hp_pemesan' => 'regex']);
+            ->assertHasErrors(['no_hp_pemesan']);
     }
 
     public function test_validasi_alamat_antar_wajib_diisi_dan_minimal_5_karakter(): void

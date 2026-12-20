@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\TransaksiController;
 use App\Http\Middleware\EnsureStaffCanAccessApi;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('katalog', [TransaksiController::class, 'katalog'])->name('katalog');
+
+        // [US-33] Isi otomatis form COD manual
+        Route::get('pelanggan', [PelangganController::class, 'cari'])->name('pelanggan.cari');
 
         Route::post('transaksi/walk-in', [TransaksiController::class, 'storeWalkIn'])->name('transaksi.walk-in');
         Route::post('transaksi/cod', [TransaksiController::class, 'storeCod'])->name('transaksi.cod');

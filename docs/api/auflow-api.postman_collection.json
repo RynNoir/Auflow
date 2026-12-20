@@ -217,6 +217,43 @@
           "response": []
         },
         {
+          "name": "Cari Pelanggan (Khusus Kasir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/pelanggan?no_hp=081234567890",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pelanggan"
+              ],
+              "query": [
+                {
+                  "key": "no_hp",
+                  "value": "081234567890"
+                }
+              ]
+            },
+            "description": "Mengisi form COD manual. `no_hp` harus lengkap. `data` berisi `nama` dan `alamat`, atau `null` bila nomor belum tersimpan."
+          },
+          "response": []
+        },
+        {
           "name": "Simpan Pesanan COD Manual (Khusus Kasir)",
           "request": {
             "method": "POST",
@@ -253,7 +290,7 @@
                 "cod"
               ]
             },
-            "description": "Mencatat pesanan COD manual (dari telepon/WhatsApp) dengan status awal `diproses` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `nama_pemesan`: string, 2–100 karakter.\n- `no_hp_pemesan`: nomor telepon/WhatsApp 9–20 karakter (`0-9`, `+`, `-`, spasi).\n- `alamat_antar`: string, 5–500 karakter.\n- `items`: daftar `{produk, jumlah}` dari `GET /api/v1/katalog`, total jumlah `1..500`. Format lama `jumlah_galon` (isi ulang saja) tetap diterima.\n- `metode_bayar`: `tunai` atau `qr`."
+            "description": "Mencatat pesanan COD manual (dari telepon/WhatsApp) dengan status awal `diproses` dan mencatat baris awal di `riwayat_status`.\n\nHak akses: Hanya peran `kasir` aktif pada cabang aktif (`kurir` ditolak `403`).\n\nField:\n- `nama_pemesan`: string, 2–100 karakter.\n- `no_hp_pemesan`: nomor HP Indonesia, misalnya `081234567890`. Datanya otomatis tersimpan sebagai pelanggan.\n- `alamat_antar`: string, 5–500 karakter.\n- `items`: daftar `{produk, jumlah}` dari `GET /api/v1/katalog`, total jumlah `1..500`. Format lama `jumlah_galon` (isi ulang saja) tetap diterima.\n- `metode_bayar`: `tunai` atau `qr`."
           },
           "response": []
         },

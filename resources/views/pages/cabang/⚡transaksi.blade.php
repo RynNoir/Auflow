@@ -476,15 +476,15 @@ class extends Component {
 
                                 {{-- Pemesan --}}
                                 <td class="py-3.5 px-4 max-w-[200px] truncate">
-                                    @if ($trx->pelanggan)
-                                        <div class="font-medium text-ink truncate">{{ $trx->pelanggan->nama }}</div>
-                                        @if ($trx->pelanggan->no_hp)
-                                            <div class="text-[10px] text-muted">{{ $trx->pelanggan->no_hp }}</div>
-                                        @endif
-                                    @elseif ($trx->nama_pemesan)
+                                    @if ($trx->nama_pemesan)
                                         <div class="font-medium text-ink truncate">{{ $trx->nama_pemesan }}</div>
                                         @if ($trx->no_hp_pemesan)
                                             <div class="text-[10px] text-muted">{{ $trx->no_hp_pemesan }}</div>
+                                        @endif
+                                    @elseif ($trx->pelanggan)
+                                        <div class="font-medium text-ink truncate">{{ $trx->pelanggan->nama }}</div>
+                                        @if ($trx->pelanggan->no_hp)
+                                            <div class="text-[10px] text-muted">{{ $trx->pelanggan->no_hp }}</div>
                                         @endif
                                     @else
                                         <span class="text-muted">{{ __('-') }}</span>

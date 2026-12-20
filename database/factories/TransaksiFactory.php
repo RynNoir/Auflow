@@ -39,7 +39,7 @@ class TransaksiFactory extends Factory
             'nama_pemesan' => null,
             'no_hp_pemesan' => null,
             'alamat_antar' => null,
-            'dicatat_oleh' => fn (array $attributes) => User::factory()->kasir()->state([
+            'dicatat_oleh' => fn (array $attributes) => $attributes['pelanggan_id'] !== null ? null : User::factory()->kasir()->state([
                 'cabang_id' => $attributes['cabang_id'],
             ]),
             'diverifikasi_oleh' => null,
