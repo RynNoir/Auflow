@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../auth/domain/staff_role.dart';
+import '../../auth/domain/staff_user.dart';
+import '../../auth/presentation/auth_controller.dart';
+import 'kasir_feature_placeholder.dart';
+
+class StaffHomeShell extends StatefulWidget {
+  const StaffHomeShell({
+    super.key,
+    required this.user,
+    required this.authController,
+  });
+
+  final StaffUser user;
+  final AuthController authController;
+
+  @override
+  State<StaffHomeShell> createState() => _StaffHomeShellState();
+}
+
+class _StaffHomeShellState extends State<StaffHomeShell> {
+  int _selectedIndex = 0;
+
+  @override
+  void didUpdateWidget(covariant StaffHomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.role != widget.user.role) {
+      _selectedIndex = 0;
+    }
+  }
+
+  List<_RoleDestination> _destinationsFor(StaffRole role) {
+    return switch (role) {
+      StaffRole.kasir => const [
+          _RoleDestination(
+            label: 'Walk-in',
+            icon: Icons.point_of_sale_outlined,
+            selectedIcon: Icons.point_of_sale,
+            page: KasirFeaturePlaceholder(
+              key: Key('kasir-tab-walkin'),
+              eyebrow: 'Kasir • Kanal Walk-in',
+              title: 'Transaksi Walk-in & Galon Baru',
+              description:
+                  'Catat pembelian langsung di depot (air isi ulang atau galon kosong baru) dengan total otomatis dari server.',
+              icon: Icons.point_of_sale_outlined,
+              storyRef: 'US-24',
+            ),
+          ),
+          _RoleDestination(
+            label: 'COD Manual',
+            icon: Icons.local_shipping_outlined,
+            selectedIcon: Icons.local_shipping,
+            page: KasirFeaturePlaceholder(
+              key: Key('kasir-tab-cod'),
+              eyebrow: 'Kasir • Pesanan Antar',
+              title: 'Input Pesanan COD Manual',
+              description:
+                  'Catat pesanan antar-jemput yang masuk lewat telepon atau WhatsApp menggunakan data pelanggan tersimpan.',
+              icon: Icons.local_shipping_outlined,
+              storyRef: 'US-25',
+            ),
+          ),
+          _RoleDestination(
+            label: 'Canvassing',
+            icon: Icons.verified_outlined,
+            selectedIcon: Icons.verified,
+            page: KasirFeaturePlaceholder(
+              key: Key('kasir-tab-canvassing'),
+              eyebrow: 'Kasir • Verifikasi Pembayaran',
+              title: 'Verifikasi Setoran Canvassing',
+              description:
+                  'Periksa catatan penjualan canvassing kurir, lalu terima sebagai pembayaran sesuai atau tolak beserta alasannya.',
+              icon: Icons.verified_outlined,
+              storyRef: 'US-32',
+            ),
+          ),
+          _RoleDestination(
+            label: 'Pesanan',
+            icon: Icons.assignment_outlined,
+            selectedIcon: Icons.assignment,
+            page: KasirFeaturePlaceholder(
+              key: Key('kasir-tab-pesanan'),
+              eyebrow: 'Kasir • Penugasan',
+              title: 'Daftar Pesanan & Penugasan Kurir',
+              description:
+                  'Pantau pesanan COD cabang Anda dan tugaskan kurir aktif untuk pengantaran.',
+              icon: Icons.assignment_outlined,
+              storyRef: 'US-32',
+            ),
+          ),
+        ],
+      StaffRole.kurir => const [
+          _RoleDestination(
+            label: 'Tugas Antar',
+            icon: Icons.delivery_dining_outlined,
+            selectedIcon: Icons.delivery_dining,
+            page: KasirFeaturePlaceholder(
+              key: Key('kurir-tab-tugas'),
+              eyebrow: 'Kurir • Pengantaran COD',
+              title: 'Daftar Tugas Pengiriman',
+              description:
+                  'Lihat daftar pengantaran yang ditugaskan kepada Anda, perbarui status berurutan, dan konfirmasi pembayaran tunai atau bukti QR.',
+              icon: Icons.delivery_dining_outlined,
+              storyRef: 'US-26 & US-27',
+            ),
+          ),
+          _RoleDestination(
+            label: 'Canvassing',
+            icon: Icons.inventory_2_outlined,
+            selectedIcon: Icons.inventory_2,
+            page: KasirFeaturePlaceholder(
+              key: Key('kurir-tab-canvassing'),
+              eyebrow: 'Kurir • Penjualan Keliling',
+              title: 'Catat & Perbaiki Canvassing',
+              description:
+                  'Catat jumlah galon terjual saat berkeliling, tampilkan QR pembayaran, dan perbaiki catatan yang ditolak kasir.',
+              icon: Icons.inventory_2_outlined,
+              storyRef: 'US-28',
+            ),
+          ),
+        ],
+    };
+  }
+
+  Future<void> _confirmLogout() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.white,
+          title: const Text(
+            'Keluar dari Aplikasi?',
+            style: TextStyle(color: AppColors.deep, fontWeight: FontWeight.w700),
+          ),
+          content: const Text(
+            'Sesi token di perangkat ini akan dicabut dan Anda harus masuk kembali untuk bekerja.',
+            style: TextStyle(color: AppColors.muted),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              key: const Key('confirm-logout-button'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(96, 40),
+                backgroundColor: AppColors.danger,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout == true) {
+      await widget.authController.logout();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = _destinationsFor(widget.user.role);
+    final safeIndex = _selectedIndex.clamp(0, destinations.length - 1);
+
+    return ListenableBuilder(
+      listenable: widget.authController,
+      builder: (context, _) {
+        final isLoggingOut = widget.authController.isLoggingOut;
+
+        return Scaffold(
+          backgroundColor: AppColors.surface,
+          appBar: AppBar(
+            titleSpacing: 16,
+            title: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.water_drop_rounded,
+                    color: AppColors.white,
+                    size: 18,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Auflow',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.deep,
+                        ),
+                      ),
+                      Text(
+                        widget.user.namaCabang,
+                        key: const Key('home-branch-name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              IconButton(
+                key: const Key('logout-button'),
+                tooltip: 'Keluar',
+                onPressed: isLoggingOut ? null : _confirmLogout,
+                icon: isLoggingOut
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.danger,
+                      ),
+              ),
+              const SizedBox(width: 4),
+            ],
+            bottom: const PreferredSize(
+              preferredSize: Size.fromHeight(1),
+              child: Divider(height: 1, color: AppColors.line),
+            ),
+          ),
+          body: Column(
+            children: [
+              _StaffIdentityBar(user: widget.user),
+              Expanded(child: destinations[safeIndex].page),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            key: Key('nav-${widget.user.role.apiValue}'),
+            selectedIndex: safeIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                _selectedIndex = index;
+              });
+            },
+            destinations: [
+              for (final item in destinations)
+                NavigationDestination(
+                  icon: Icon(item.icon),
+                  selectedIcon: Icon(item.selectedIcon),
+                  label: item.label,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StaffIdentityBar extends StatelessWidget {
+  const _StaffIdentityBar({required this.user});
+
+  final StaffUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final isKasir = user.role == StaffRole.kasir;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.primarySoft,
+            child: Text(
+              user.initials,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primaryStrong,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user.name,
+                  key: const Key('home-staff-name'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  user.email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            key: const Key('home-role-badge'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: isKasir ? AppColors.primarySoft : AppColors.infoSoft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              user.roleLabel,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isKasir ? AppColors.primaryStrong : AppColors.info,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleDestination {
+  const _RoleDestination({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.page,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final Widget page;
+}
