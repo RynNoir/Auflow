@@ -25,13 +25,16 @@ use Illuminate\Support\Str;
  * @property string|null $password
  * @property bool $wajib_ganti_password
  * @property string|null $alamat
+ * @property int|null $disimpan_oleh
+ * @property CarbonImmutable|null $nomor_dikonfirmasi_pada
+ * @property string|null $kode_konfirmasi
  * @property string|null $remember_token
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
 #[Table('pelanggan')]
 #[Fillable(['nama', 'no_hp', 'email', 'alamat'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'kode_konfirmasi'])]
 class Pelanggan extends Authenticatable
 {
     /** @use HasFactory<PelangganFactory> */
@@ -46,6 +49,7 @@ class Pelanggan extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'nomor_dikonfirmasi_pada' => 'datetime',
             'wajib_ganti_password' => 'boolean',
         ];
     }
@@ -56,6 +60,22 @@ class Pelanggan extends Authenticatable
     public function hasPassword(): bool
     {
         return $this->password !== null && $this->password !== '';
+    }
+
+    /**
+     * Sudah menjadi akun yang bisa login. Data yang baru disimpan staf belum punya password maupun Google.
+     */
+    public function punyaAkun(): bool
+    {
+        return $this->hasPassword() || filled($this->google_id);
+    }
+
+    /**
+     * Staf sudah memastikan bahwa akun ini milik pemilik nomor HP-nya (US-33).
+     */
+    public function nomorDikonfirmasi(): bool
+    {
+        return $this->nomor_dikonfirmasi_pada !== null;
     }
 
     /**

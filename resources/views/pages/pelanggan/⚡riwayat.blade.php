@@ -5,6 +5,7 @@ use App\Enums\StatusTransaksi;
 use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
+use App\Services\DataPelangganService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonInterface;
 use Flux\Flux;
@@ -89,7 +90,7 @@ class extends Component {
 
         return Transaksi::query()
             ->with(['cabang', 'kurir', 'riwayatStatus', 'detail'])
-            ->where('pelanggan_id', $pelanggan->id)
+            ->terlihatOleh($pelanggan)
             ->whereIn('status', [
                 StatusTransaksi::Diproses,
                 StatusTransaksi::Dijemput,
@@ -111,7 +112,7 @@ class extends Component {
 
         return Transaksi::query()
             ->with(['cabang', 'kurir', 'riwayatStatus', 'detail'])
-            ->where('pelanggan_id', $pelanggan->id)
+            ->terlihatOleh($pelanggan)
             ->whereIn('status', [
                 StatusTransaksi::Selesai,
                 StatusTransaksi::Dibatalkan,
@@ -177,8 +178,32 @@ class extends Component {
     private function pesananPelanggan(int $pesananId): Transaksi
     {
         return Transaksi::query()
-            ->where('pelanggan_id', $this->authorizePelanggan()->id)
+            ->terlihatOleh($this->authorizePelanggan())
             ->findOrFail($pesananId);
+    }
+
+    /**
+     * Kode dan tautan WhatsApp untuk membuka pesanan yang dicatat depot; null bila tidak ada yang tersembunyi (US-33).
+     *
+     * @return array{kode: string, url: string}|null
+     */
+    #[Computed]
+    public function konfirmasiNomor(): ?array
+    {
+        $pelanggan = $this->authorizePelanggan();
+        $dataPelanggan = app(DataPelangganService::class);
+
+        if (! $dataPelanggan->adaDataTersembunyi($pelanggan)) {
+            return null;
+        }
+
+        $kode = $dataPelanggan->kodeKonfirmasi($pelanggan);
+        $nomorDepot = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number'));
+
+        return [
+            'kode' => $kode,
+            'url' => 'https://wa.me/'.$nomorDepot.'?text='.rawurlencode("Halo Auflow, saya ingin mengonfirmasi nomor HP akun saya. Kode: {$kode}"),
+        ];
     }
 
     /**
@@ -284,6 +309,20 @@ class extends Component {
                 </a>
             </div>
         </div>
+
+        @if ($this->konfirmasiNomor)
+            <div class="mb-8 flex flex-col gap-4 rounded-2xl border border-info/20 bg-info-soft p-5 sm:flex-row sm:items-center sm:justify-between" data-test="konfirmasi-nomor">
+                <div class="flex flex-col gap-1 text-sm text-ink">
+                    <span class="font-bold">{{ __('Ada pesanan lama yang dicatat depot dengan nomor HP ini') }}</span>
+                    <span>{{ __('Untuk menampilkannya, kirim kode berikut dari WhatsApp nomor ini. Kasir akan memeriksanya.') }}</span>
+                    <span class="text-lg font-bold tracking-wider text-primary" data-test="kode-konfirmasi">{{ $this->konfirmasiNomor['kode'] }}</span>
+                </div>
+                <a href="{{ $this->konfirmasiNomor['url'] }}" target="_blank" rel="noopener noreferrer" data-test="tautan-konfirmasi"
+                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-strong">
+                    {{ __('Kirim Kode lewat WhatsApp') }}
+                </a>
+            </div>
+        @endif
 
         {{-- Navigasi Tab: Pesanan Aktif vs Riwayat Selesai/Batal --}}
         <div class="flex items-center gap-2 border-b border-line mb-8">

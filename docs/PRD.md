@@ -111,7 +111,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 ### Transaksi
 - Satu transaksi boleh berisi beberapa produk. Rinciannya disimpan di `DETAIL_TRANSAKSI`; `jenis_item` di transaksi menjadi ringkasan (`isi_ulang`, `galon_baru`, atau `campuran`).
 - Walk-in dan canvassing tidak menyimpan data pelanggan.
-- COD membutuhkan nama pemesan, nomor HP, alamat antar, jumlah galon, cabang, dan metode bayar. COD manual boleh tanpa akun pelanggan (`pelanggan_id` kosong).
+- COD membutuhkan nama pemesan, nomor HP, alamat antar, jumlah galon, cabang, dan metode bayar. COD manual menyimpan atau memakai data pelanggan berdasarkan nomor HP, walaupun pelanggan belum punya akun (US-33).
 - Metode bayar: tunai atau QR statis, untuk semua kanal. Pembayaran QR tidak dianggap terverifikasi otomatis.
 - COD: pembayaran dicatat saat status `selesai`. Untuk QR, kurir mengonfirmasi setelah melihat bukti bayar di ponsel pelanggan.
 - Canvassing: kurir mencatat jumlah galon dan metode bayar (QR juga dikonfirmasi kurir). Catatan baru dihitung setelah kasir memastikan **pembayarannya** sesuai. Yang diverifikasi hanya pembayaran, bukan penjualannya.
@@ -198,7 +198,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 |---|---|
 | CABANG | id, nama_cabang, alamat, latitude, longitude |
 | USER_STAFF | id, cabang_id (kosong untuk Super Admin), nama, email, password, role (super_admin, admin_cabang, kasir, kurir), aktif |
-| PELANGGAN | id, nama, no_hp, email, google_id, password, alamat (no_hp dan email unik bila terisi) |
+| PELANGGAN | id, nama, no_hp, email, google_id, password, alamat, disimpan_oleh, nomor_dikonfirmasi_pada, kode_konfirmasi (no_hp dan email unik bila terisi) |
 | TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru, campuran), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, dicatat_oleh, diverifikasi_oleh |
 | DETAIL_TRANSAKSI | id, transaksi_id, produk, nama, jumlah, harga_satuan, subtotal |
 | RIWAYAT_STATUS | id, transaksi_id, status_lama, status_baru, diubah_oleh_staff, diubah_oleh_pelanggan, catatan, created_at |

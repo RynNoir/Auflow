@@ -331,7 +331,11 @@ class extends Component {
                             <flux:heading size="lg" class="mt-0.5">{{ $pelanggan->nama }}</flux:heading>
                         </div>
 
-                        @if (! $pelanggan->hasPassword())
+                        @if (! $pelanggan->punyaAkun())
+                            <span class="rounded-full bg-surface-low px-3 py-1 text-xs font-semibold text-muted">
+                                {{ __('Belum punya akun') }}
+                            </span>
+                        @elseif (! $pelanggan->hasPassword())
                             <span class="rounded-full bg-surface-low px-3 py-1 text-xs font-semibold text-muted">
                                 {{ __('Akun Google') }}
                             </span>
@@ -371,7 +375,12 @@ class extends Component {
 
                 {{-- Form Pembuatan Password Sementara --}}
                 <div class="rounded-2xl bg-white p-6 shadow-card">
-                    @if (! $pelanggan->hasPassword())
+                    @if (! $pelanggan->punyaAkun())
+                        <div class="flex flex-col gap-1 rounded-xl border border-info/20 bg-info-soft/40 p-4" data-test="peringatan-belum-punya-akun">
+                            <p class="text-sm font-bold text-ink">{{ __('Pelanggan ini belum mendaftar') }}</p>
+                            <p class="text-xs text-muted">{{ __('Datanya baru disimpan depot dari pesanan COD. Arahkan pelanggan untuk mendaftar di website memakai nomor HP ini.') }}</p>
+                        </div>
+                    @elseif (! $pelanggan->hasPassword())
                         <div class="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-soft/50 p-4" data-test="peringatan-akun-google">
                             <flux:icon.exclamation-triangle variant="mini" class="mt-0.5 size-5 shrink-0 text-warning" />
                             <div class="space-y-1">

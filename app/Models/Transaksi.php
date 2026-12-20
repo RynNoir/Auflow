@@ -77,6 +77,18 @@ class Transaksi extends Model
     }
 
     /**
+     * Pesanan yang boleh dilihat akun pelanggan. Pesanan yang dicatat staf menunggu konfirmasi nomor HP (US-33).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function terlihatOleh(Builder $query, Pelanggan $pelanggan): void
+    {
+        $query->where('pelanggan_id', $pelanggan->id)
+            ->when(! $pelanggan->nomorDikonfirmasi(), fn (Builder $query) => $query->whereNull('dicatat_oleh'));
+    }
+
+    /**
      * @param  Builder<self>  $query
      */
     #[Scope]
@@ -195,6 +207,14 @@ class Transaksi extends Model
             $isiUlang === 0 => __(':jumlah galon baru', ['jumlah' => $galonBaru]),
             default => __(':isiUlang isi ulang + :galonBaru galon baru', ['isiUlang' => $isiUlang, 'galonBaru' => $galonBaru]),
         };
+    }
+
+    /**
+     * Dipesan sendiri oleh pelanggan di website, bukan dicatat staf.
+     */
+    public function dipesanOnline(): bool
+    {
+        return $this->pelanggan_id !== null && $this->dicatat_oleh === null;
     }
 
     /**

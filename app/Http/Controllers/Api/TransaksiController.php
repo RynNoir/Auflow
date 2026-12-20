@@ -15,6 +15,7 @@ use App\Http\Resources\Api\TransaksiResource;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
@@ -28,6 +29,7 @@ class TransaksiController extends Controller
     public function __construct(
         private readonly StatusPesananService $statusPesananService,
         private readonly KeranjangService $keranjangService,
+        private readonly DataPelangganService $dataPelanggan,
     ) {}
 
     /**
@@ -96,7 +98,12 @@ class TransaksiController extends Controller
         $pesanan = DB::transaction(function () use ($kasir, $request, $metodeEnum): Transaksi {
             $transaksi = new Transaksi;
             $transaksi->cabang_id = (int) $kasir->cabang_id;
-            $transaksi->pelanggan_id = null;
+            $transaksi->pelanggan_id = $this->dataPelanggan->simpanDariStaf(
+                $kasir,
+                trim($request->string('nama_pemesan')->toString()),
+                $request->string('no_hp_pemesan')->toString(),
+                trim($request->string('alamat_antar')->toString()),
+            )->id;
             $transaksi->kurir_id = null;
             $transaksi->jenis_kanal = Kanal::Cod;
             $transaksi->metode_bayar = $metodeEnum;

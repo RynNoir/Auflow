@@ -8,6 +8,8 @@ use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
 use App\Models\Transaksi;
 use App\Models\User;
+use App\Services\CustomerPhoneService;
+use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
@@ -21,6 +23,11 @@ use Livewire\Component;
 new #[Title('Input Pesanan COD Manual')]
 class extends Component {
     use MengelolaKeranjang;
+
+    /**
+     * Hasil pencarian nomor HP: 'ditemukan', 'baru', atau null bila belum dicari.
+     */
+    public ?string $statusPelanggan = null;
 
     /**
      * Nama pemesan (pelanggan).
@@ -107,6 +114,34 @@ class extends Component {
         return KeranjangService::MAKSIMAL_STAF;
     }
 
+    /**
+     * Isi nama dan alamat bila nomor HP lengkapnya sudah tersimpan (US-33).
+     */
+    public function updatedNoHpPemesan(): void
+    {
+        $this->statusPelanggan = null;
+        $this->resetValidation('no_hp_pemesan');
+
+        if (validator(['no_hp' => $this->no_hp_pemesan], ['no_hp' => app(CustomerPhoneService::class)->rules()])->fails()) {
+            return;
+        }
+
+        $dataPelanggan = app(DataPelangganService::class);
+        $pelanggan = $dataPelanggan->cari($this->no_hp_pemesan);
+
+        if ($pelanggan === null) {
+            $this->statusPelanggan = 'baru';
+
+            return;
+        }
+
+        $isian = $dataPelanggan->isianPesanan($pelanggan);
+        $this->nama_pemesan = $isian['nama'];
+        $this->alamat_antar = $isian['alamat'];
+        $this->statusPelanggan = 'ditemukan';
+        $this->resetValidation(['nama_pemesan', 'alamat_antar']);
+    }
+
     public function pilihMetode(string $metode): void
     {
         if (in_array($metode, [MetodePembayaran::Tunai->value, MetodePembayaran::Qr->value], true)) {
@@ -131,7 +166,7 @@ class extends Component {
     {
         return [
             'nama_pemesan' => ['required', 'string', 'min:2', 'max:100'],
-            'no_hp_pemesan' => ['required', 'string', 'regex:/^[0-9+\-\s]{9,20}$/'],
+            'no_hp_pemesan' => app(CustomerPhoneService::class)->rules(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
             'keranjang' => $this->aturanKeranjang(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
@@ -148,7 +183,7 @@ class extends Component {
             'nama_pemesan.min' => __('Nama pemesan minimal 2 karakter.'),
             'nama_pemesan.max' => __('Nama pemesan maksimal 100 karakter.'),
             'no_hp_pemesan.required' => __('Nomor telepon / WhatsApp pemesan wajib diisi.'),
-            'no_hp_pemesan.regex' => __('Format nomor telepon tidak sah (gunakan 9-20 digit angka).'),
+            'no_hp_pemesan.regex' => __(CustomerPhoneService::INVALID_FORMAT_MESSAGE),
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
@@ -176,7 +211,12 @@ class extends Component {
         $pesanan = DB::transaction(function () use ($petugas, $validated): Transaksi {
             $transaksi = new Transaksi();
             $transaksi->cabang_id = (int) $petugas->cabang_id;
-            $transaksi->pelanggan_id = null; // COD manual tanpa akun pelanggan (PRD §7.D, ERD v1.1)
+            $transaksi->pelanggan_id = app(DataPelangganService::class)->simpanDariStaf(
+                $petugas,
+                trim($validated['nama_pemesan']),
+                $validated['no_hp_pemesan'],
+                trim($validated['alamat_antar']),
+            )->id;
             $transaksi->kurir_id = null; // Kurir akan ditugaskan di US-12
             $transaksi->jenis_kanal = Kanal::Cod;
             $transaksi->metode_bayar = MetodePembayaran::from($validated['metode_bayar']);
@@ -212,6 +252,7 @@ class extends Component {
         $this->nama_pemesan = '';
         $this->no_hp_pemesan = '';
         $this->alamat_antar = '';
+        $this->statusPelanggan = null;
         $this->kosongkanKeranjang();
         $this->metode_bayar = 'tunai';
     }
@@ -329,6 +370,30 @@ class extends Component {
                 </div>
 
                 <div class="grid gap-4">
+                    {{-- Nomor HP / WhatsApp --}}
+                    <div>
+                        <flux:label for="no_hp_pemesan" class="text-xs font-semibold text-ink">
+                            {{ __('Nomor Telepon / WhatsApp') }} <span class="text-danger">*</span>
+                        </flux:label>
+                        <flux:input
+                            id="no_hp_pemesan"
+                            wire:model.live.blur="no_hp_pemesan"
+                            type="tel"
+                            placeholder="{{ __('Contoh: 081234567890') }}"
+                            class="mt-1"
+                            data-test="input-no-hp-pemesan"
+                        />
+                        @error('no_hp_pemesan')
+                            <span class="text-danger text-xs mt-1 block" data-test="error-no-hp-pemesan">{{ $message }}</span>
+                        @enderror
+                        <span class="mt-1 block text-xs text-muted" wire:loading wire:target="no_hp_pemesan">{{ __('Mencari data pelanggan…') }}</span>
+                        @if ($statusPelanggan === 'ditemukan')
+                            <span class="mt-1 block text-xs font-semibold text-success" role="status" data-test="pelanggan-ditemukan">{{ __('Pelanggan ditemukan. Nama dan alamat sudah diisi, pastikan masih sesuai.') }}</span>
+                        @elseif ($statusPelanggan === 'baru')
+                            <span class="mt-1 block text-xs text-muted" role="status" data-test="pelanggan-baru">{{ __('Nomor baru. Datanya otomatis tersimpan bersama pesanan ini.') }}</span>
+                        @endif
+                    </div>
+
                     {{-- Nama Pemesan --}}
                     <div>
                         <flux:label for="nama_pemesan" class="text-xs font-semibold text-ink">
@@ -344,24 +409,6 @@ class extends Component {
                         />
                         @error('nama_pemesan')
                             <span class="text-danger text-xs mt-1 block" data-test="error-nama-pemesan">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    {{-- Nomor HP / WhatsApp --}}
-                    <div>
-                        <flux:label for="no_hp_pemesan" class="text-xs font-semibold text-ink">
-                            {{ __('Nomor Telepon / WhatsApp') }} <span class="text-danger">*</span>
-                        </flux:label>
-                        <flux:input
-                            id="no_hp_pemesan"
-                            wire:model="no_hp_pemesan"
-                            type="tel"
-                            placeholder="{{ __('Contoh: 081234567890') }}"
-                            class="mt-1"
-                            data-test="input-no-hp-pemesan"
-                        />
-                        @error('no_hp_pemesan')
-                            <span class="text-danger text-xs mt-1 block" data-test="error-no-hp-pemesan">{{ $message }}</span>
                         @enderror
                     </div>
 

@@ -54,6 +54,18 @@ class PelangganFactory extends Factory
     }
 
     /**
+     * Data yang disimpan staf dari COD manual; belum bisa login (US-33).
+     */
+    public function dariStaf(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'password' => null,
+            'remember_token' => null,
+            'alamat' => fake()->address(),
+        ]);
+    }
+
+    /**
      * Akun dengan password sementara yang wajib diganti saat login (US-21).
      */
     public function wajibGantiPassword(): static

@@ -15,7 +15,7 @@ class PesananBaruNotification extends PesananNotification
     {
         parent::__construct($pesanan);
 
-        $this->dariPelanggan = $pesanan->pelanggan_id !== null;
+        $this->dariPelanggan = $pesanan->dipesanOnline();
     }
 
     protected function judul(): string

@@ -103,3 +103,25 @@ Tambahkan catatan dengan format:
 - **Reviewer:**
 - **Status yang diusulkan:**
 - **Saran pesan commit (tidak dijalankan):**
+
+### US-33 — Kasir/Admin Cabang memakai data pelanggan tersimpan untuk COD manual
+- **Tanggal:** 20 Desember 2026
+- **Story/Task:** US-33 task 1–4, branch `feature/US-33-data-pelanggan`
+- **Dikerjakan oleh:** Reyhan (PIC) dengan bantuan AI (Claude Code)
+- **Keputusan yang dipakai (disetujui Reyhan, 20 Des 2026):**
+  - Nomor baru di COD manual otomatis tersimpan. Data milik akun pelanggan tidak diubah oleh staf.
+  - Pencarian berlaku untuk semua cabang, tetapi harus memakai nomor HP lengkap.
+  - COD manual sebelum US-33 tidak dihubungkan ke data pelanggan.
+  - Kode konfirmasi dikirim ke satu nomor WhatsApp admin; Kasir atau Admin Cabang mana pun bisa mengonfirmasi.
+- **Perubahan:**
+  - `DataPelangganService` memuat semua aturan: cari, simpan dari staf, daftar, pasang nomor (gabung data), dan konfirmasi nomor.
+  - Kolom baru `pelanggan`: `disimpan_oleh`, `nomor_dikonfirmasi_pada`, `kode_konfirmasi`.
+  - Halaman `cabang.konfirmasi-nomor`, isi otomatis di form COD manual, dan kode konfirmasi di Pesanan Saya.
+  - `Transaksi::terlihatOleh()` menentukan pesanan yang boleh dilihat akun; `dipesanOnline()` menggantikan pemeriksaan `pelanggan_id` untuk label Online/Manual.
+- **Untuk US-25 (Android):** `GET /api/v1/pelanggan?no_hp=…` mengisi nama dan alamat. `POST /api/v1/transaksi/cod` otomatis menyimpan pelanggan.
+- **Acceptance criteria yang lulus (diuji otomatis):** semua AC US-33.
+- **Tes dan hasil:** PHPUnit 690/690 (SQLite) dan 62 tes utama di MariaDB 10.4, PHPStan 0 error, Pint lulus, `npm run build` berhasil.
+- **Yang belum selesai / blocker:** reviewer belum ditunjuk.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-33): reuse saved customer data for manual COD and sync accounts by phone`

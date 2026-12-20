@@ -52,6 +52,9 @@ erDiagram
         varchar google_id UK "boleh kosong"
         varchar password "hash, kosong untuk akun Google"
         text alamat
+        bigint disimpan_oleh FK "staf penyimpan data COD manual, boleh kosong"
+        timestamp nomor_dikonfirmasi_pada "boleh kosong"
+        varchar kode_konfirmasi "boleh kosong"
         timestamp created_at
         timestamp updated_at
     }
@@ -122,7 +125,7 @@ Semua relasi satu-ke-banyak.
 | CABANG | USER_STAFF | `cabang_id` | Tidak | Kosong hanya untuk Super Admin |
 | CABANG | TRANSAKSI | `cabang_id` | Ya | Dasar pembatasan data per cabang |
 | CABANG | PENGELUARAN | `cabang_id` | Ya | |
-| PELANGGAN | TRANSAKSI | `pelanggan_id` | Tidak | Terisi hanya untuk COD online |
+| PELANGGAN | TRANSAKSI | `pelanggan_id` | Tidak | Terisi untuk COD online dan COD manual sejak US-33 |
 | USER_STAFF | TRANSAKSI | `kurir_id` | Tidak | Kurir yang ditugaskan (COD) atau pencatat (canvassing) |
 | USER_STAFF | TRANSAKSI | `dicatat_oleh` | Tidak | Kasir/staf yang mencatat; kosong untuk pesanan online |
 | USER_STAFF | TRANSAKSI | `diverifikasi_oleh` | Tidak | Kasir yang menerima/menolak canvassing |
@@ -148,7 +151,7 @@ Pada setiap baris RIWAYAT_STATUS, tepat satu dari `diubah_oleh_staff` atau `diub
 
 | Kolom | Walk-in | COD online | COD manual | Canvassing |
 |---|---|---|---|---|
-| `pelanggan_id` | – | ✔ | – | – |
+| `pelanggan_id` | – | ✔ | ✔ (sejak US-33) | – |
 | `kurir_id` | – | ✔ (setelah ditugaskan) | ✔ (setelah ditugaskan) | ✔ |
 | `jenis_item` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` / `galon_baru` / `campuran` | `isi_ulang` |
 | `nama_pemesan`, `no_hp_pemesan`, `alamat_antar` | – | ✔ | ✔ | – |
@@ -162,5 +165,6 @@ Pada setiap baris RIWAYAT_STATUS, tepat satu dari `diubah_oleh_staff` atau `diub
 |---|---|---|---|---|
 | Nomor HP | ✔ | ✔ | – | – |
 | Google | diisi saat pesanan pertama | – | ✔ | ✔ |
+| Disimpan staf, belum punya akun | ✔ | – | – | – |
 
-`no_hp`, `email`, dan `google_id` unik bila terisi. Kedua jenis akun tidak digabung otomatis.
+`no_hp`, `email`, dan `google_id` unik bila terisi. Akun Google dan akun nomor HP tidak digabung otomatis; data yang disimpan staf dilanjutkan oleh akun yang memakai nomor HP yang sama (US-33).

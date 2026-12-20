@@ -215,11 +215,13 @@ class StatusPesananService
     }
 
     /**
-     * Pelanggan pemilik pesanan online. COD manual dari Kasir tidak punya akun pelanggan, jadi dilewati.
+     * Pelanggan yang punya akun dan boleh melihat pesanan ini (lihat Transaksi::terlihatOleh).
      */
     private function beritahuPelanggan(Transaksi $pesanan, PesananNotification $notifikasi): void
     {
-        $pesanan->pelanggan?->notify($notifikasi);
+        if ($pesanan->pelanggan?->punyaAkun() && $this->terlihatOleh($pesanan, $pesanan->pelanggan)) {
+            $pesanan->pelanggan->notify($notifikasi);
+        }
     }
 
     private function catatRiwayat(Transaksi $pesanan, ?StatusTransaksi $statusLama, User|Pelanggan $pengubah, ?string $catatan = null): RiwayatStatus
@@ -275,9 +277,15 @@ class StatusPesananService
             return;
         }
 
-        if ($pesanan->pelanggan_id !== $pengubah->id) {
+        if (! $this->terlihatOleh($pesanan, $pengubah)) {
             throw $this->aksesDitolak();
         }
+    }
+
+    private function terlihatOleh(Transaksi $pesanan, Pelanggan $pelanggan): bool
+    {
+        return $pesanan->pelanggan_id === $pelanggan->id
+            && ($pesanan->dipesanOnline() || $pelanggan->nomorDikonfirmasi());
     }
 
     /**

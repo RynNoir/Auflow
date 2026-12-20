@@ -9,6 +9,7 @@ use App\Models\Cabang;
 use App\Models\Pelanggan;
 use App\Models\Transaksi;
 use App\Services\CustomerPhoneService;
+use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
 use App\Services\QrCodeService;
 use App\Services\StatusPesananService;
@@ -238,8 +239,7 @@ class extends Component {
             $pesanan = DB::transaction(function () use ($pelanggan, $validated, $metodeEnum, $normalizedPhone, $cabang): Transaksi {
                 // Simpan no_hp ke profil pelanggan jika baru dilengkapi (akun Google)
                 if ($this->needsPhone) {
-                    $pelanggan->no_hp = $normalizedPhone;
-                    $pelanggan->save();
+                    app(DataPelangganService::class)->pasangNomor($pelanggan, (string) $normalizedPhone);
                 }
 
                 // Simpan/perbarui alamat ke profil pelanggan jika berubah atau masih kosong

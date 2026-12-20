@@ -362,7 +362,7 @@ class extends Component {
                                     <div class="font-bold text-primary">#COD-{{ $pesanan->id }}</div>
                                     <div class="text-xs text-muted">{{ $pesanan->tanggal->translatedFormat('d M Y') }}, {{ $pesanan->created_at?->format('H:i') }}</div>
                                     <span class="mt-1 inline-flex rounded-full bg-surface-low px-2 py-0.5 text-xs font-medium text-ink">
-                                        {{ $pesanan->pelanggan_id !== null ? __('Online') : __('Manual') }}
+                                        {{ $pesanan->dipesanOnline() ? __('Online') : __('Manual') }}
                                     </span>
                                 </td>
                                 <td class="block pb-2 align-top lg:table-cell lg:max-w-64 lg:px-4 lg:py-3.5">

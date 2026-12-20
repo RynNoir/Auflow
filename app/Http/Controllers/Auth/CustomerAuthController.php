@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Services\CustomerPhoneService;
+use App\Services\DataPelangganService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,8 @@ use Illuminate\View\View;
 class CustomerAuthController extends Controller
 {
     public function __construct(
-        protected CustomerPhoneService $phoneService
+        protected CustomerPhoneService $phoneService,
+        protected DataPelangganService $dataPelanggan,
     ) {}
 
     /**
@@ -102,15 +104,11 @@ class CustomerAuthController extends Controller
             'password.confirmed' => __('Konfirmasi kata sandi tidak cocok.'),
         ]);
 
-        $normalizedPhone = $this->phoneService->normalize($request->string('phone')->toString());
-
-        $this->phoneService->ensurePhoneIsUnique($normalizedPhone);
-
-        $pelanggan = new Pelanggan;
-        $pelanggan->nama = $request->string('name')->toString();
-        $pelanggan->no_hp = $normalizedPhone;
-        $pelanggan->password = $request->string('password')->toString();
-        $pelanggan->save();
+        $pelanggan = $this->dataPelanggan->daftarkan(
+            $request->string('name')->toString(),
+            $request->string('phone')->toString(),
+            $request->string('password')->toString(),
+        );
 
         Auth::guard('pelanggan')->login($pelanggan);
         $request->session()->regenerate();
@@ -147,12 +145,7 @@ class CustomerAuthController extends Controller
             'phone.regex' => __(CustomerPhoneService::INVALID_FORMAT_MESSAGE),
         ]);
 
-        $normalizedPhone = $this->phoneService->normalize($request->string('phone')->toString());
-
-        $this->phoneService->ensurePhoneIsUnique($normalizedPhone, $pelanggan->id);
-
-        $pelanggan->no_hp = $normalizedPhone;
-        $pelanggan->save();
+        $this->dataPelanggan->pasangNomor($pelanggan, $request->string('phone')->toString());
 
         return redirect()->route('home')->with('status', __('Nomor WhatsApp berhasil disimpan!'));
     }

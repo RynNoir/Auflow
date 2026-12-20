@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Enums\MetodePembayaran;
+use App\Services\CustomerPhoneService;
 use App\Services\KeranjangService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,7 @@ class StoreCodRequest extends FormRequest
     {
         return [
             'nama_pemesan' => ['required', 'string', 'min:2', 'max:100'],
-            'no_hp_pemesan' => ['required', 'string', 'regex:/^[0-9+\-\s]{9,20}$/'],
+            'no_hp_pemesan' => app(CustomerPhoneService::class)->rules(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
             'jumlah_galon' => ['required_without:items', 'integer', 'min:1', 'max:'.KeranjangService::MAKSIMAL_STAF],
             ...$this->aturanItems(),
@@ -41,7 +42,7 @@ class StoreCodRequest extends FormRequest
             'nama_pemesan.min' => __('Nama pemesan minimal 2 karakter.'),
             'nama_pemesan.max' => __('Nama pemesan maksimal 100 karakter.'),
             'no_hp_pemesan.required' => __('Nomor telepon / WhatsApp pemesan wajib diisi.'),
-            'no_hp_pemesan.regex' => __('Format nomor telepon tidak sah (gunakan 9-20 digit angka).'),
+            'no_hp_pemesan.regex' => __(CustomerPhoneService::INVALID_FORMAT_MESSAGE),
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),

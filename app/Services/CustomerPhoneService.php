@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Pelanggan;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 class CustomerPhoneService
@@ -65,11 +66,13 @@ class CustomerPhoneService
     }
 
     /**
-     * Periksa apakah nomor HP sudah terdaftar pada pelanggan lain.
+     * Periksa apakah nomor HP sudah dipakai akun pelanggan lain. Data yang baru disimpan staf belum dihitung (US-33).
      */
     public function isPhoneRegistered(string $normalizedPhone, ?int $excludePelangganId = null): bool
     {
-        $query = Pelanggan::query()->where('no_hp', $normalizedPhone);
+        $query = Pelanggan::query()
+            ->where('no_hp', $normalizedPhone)
+            ->where(fn (Builder $query) => $query->whereNotNull('password')->orWhereNotNull('google_id'));
 
         if ($excludePelangganId !== null) {
             $query->where('id', '!=', $excludePelangganId);
