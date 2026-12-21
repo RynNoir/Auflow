@@ -4,6 +4,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../auth/domain/staff_role.dart';
 import '../../auth/domain/staff_user.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../walkin/data/walkin_repository.dart';
+import '../../walkin/presentation/walkin_controller.dart';
+import '../../walkin/presentation/walkin_page.dart';
 import 'kasir_feature_placeholder.dart';
 
 class StaffHomeShell extends StatefulWidget {
@@ -11,10 +14,12 @@ class StaffHomeShell extends StatefulWidget {
     super.key,
     required this.user,
     required this.authController,
+    this.walkInController,
   });
 
   final StaffUser user;
   final AuthController authController;
+  final WalkInController? walkInController;
 
   @override
   State<StaffHomeShell> createState() => _StaffHomeShellState();
@@ -22,6 +27,16 @@ class StaffHomeShell extends StatefulWidget {
 
 class _StaffHomeShellState extends State<StaffHomeShell> {
   int _selectedIndex = 0;
+  WalkInController? _ownedWalkInController;
+
+  WalkInController? get _walkInController =>
+      widget.walkInController ?? _ownedWalkInController;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncWalkInController();
+  }
 
   @override
   void didUpdateWidget(covariant StaffHomeShell oldWidget) {
@@ -29,26 +44,48 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
     if (oldWidget.user.role != widget.user.role) {
       _selectedIndex = 0;
     }
+    if (oldWidget.walkInController != widget.walkInController ||
+        oldWidget.user.role != widget.user.role ||
+        oldWidget.user.id != widget.user.id) {
+      _syncWalkInController();
+    }
+  }
+
+  void _syncWalkInController() {
+    if (widget.user.role == StaffRole.kasir && widget.walkInController == null) {
+      _ownedWalkInController ??= WalkInController(
+        repository: WalkInRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kasir ||
+        widget.walkInController != null) {
+      _ownedWalkInController?.dispose();
+      _ownedWalkInController = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ownedWalkInController?.dispose();
+    super.dispose();
   }
 
   List<_RoleDestination> _destinationsFor(StaffRole role) {
     return switch (role) {
-      StaffRole.kasir => const [
+      StaffRole.kasir => [
           _RoleDestination(
             label: 'Walk-in',
             icon: Icons.point_of_sale_outlined,
             selectedIcon: Icons.point_of_sale,
-            page: KasirFeaturePlaceholder(
-              key: Key('kasir-tab-walkin'),
-              eyebrow: 'Kasir • Kanal Walk-in',
-              title: 'Transaksi Walk-in & Galon Baru',
-              description:
-                  'Catat pembelian langsung di depot (air isi ulang atau galon kosong baru) dengan total otomatis dari server.',
-              icon: Icons.point_of_sale_outlined,
-              storyRef: 'US-24',
+            page: WalkInPage(
+              key: const Key('kasir-tab-walkin'),
+              controller: _walkInController!,
             ),
           ),
-          _RoleDestination(
+          const _RoleDestination(
             label: 'COD Manual',
             icon: Icons.local_shipping_outlined,
             selectedIcon: Icons.local_shipping,
@@ -62,7 +99,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
               storyRef: 'US-25',
             ),
           ),
-          _RoleDestination(
+          const _RoleDestination(
             label: 'Canvassing',
             icon: Icons.verified_outlined,
             selectedIcon: Icons.verified,
@@ -76,7 +113,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
               storyRef: 'US-32',
             ),
           ),
-          _RoleDestination(
+          const _RoleDestination(
             label: 'Pesanan',
             icon: Icons.assignment_outlined,
             selectedIcon: Icons.assignment,

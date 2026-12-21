@@ -17,6 +17,8 @@ class AuthController extends ChangeNotifier {
 
   final AuthRepository _repository;
 
+  AuthRepository get repository => _repository;
+
   AuthStatus _status = AuthStatus.initializing;
   StaffUser? _user;
   String? _errorMessage;

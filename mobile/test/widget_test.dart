@@ -92,6 +92,22 @@ void main() {
           200,
         );
       }
+      if (request.url.path == '/api/v1/katalog') {
+        return http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'produk': 'isi_ulang',
+                'nama': 'Air isi ulang',
+                'jenis_item': 'isi_ulang',
+                'harga_walk_in': 6000,
+                'harga_cod': 7000,
+              },
+            ],
+          }),
+          200,
+        );
+      }
       return http.Response('{}', 404);
     });
 

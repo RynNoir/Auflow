@@ -437,4 +437,45 @@ class TransaksiApiTest extends TestCase
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['jumlah_galon', 'metode_bayar']);
     }
+
+    public function test_walkin_dari_api_tampil_di_dashboard_dan_daftar_transaksi_cabang(): void
+    {
+        $cabangA = Cabang::factory()->create(['nama' => 'Cabang Pilot A', 'is_active' => true]);
+        $cabangB = Cabang::factory()->create(['nama' => 'Cabang Pilot B', 'is_active' => true]);
+        $kasirA = User::factory()->kasir()->for($cabangA)->create(['name' => 'Kasir Android A']);
+        $adminA = User::factory()->adminCabang()->for($cabangA)->create();
+        $adminB = User::factory()->adminCabang()->for($cabangB)->create();
+
+        $token = $kasirA->createToken('flutter-kasir')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/transaksi/walk-in', [
+            'items' => [
+                ['produk' => 'isi_ulang', 'jumlah' => 2],
+                ['produk' => 'galon_tanpa_keran', 'jumlah' => 1],
+            ],
+            'metode_bayar' => MetodePembayaran::Tunai->value,
+        ])->assertCreated()
+            ->assertJsonPath('data.total_harga', 157000);
+
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
+
+        $this->actingAs($adminA, 'web')
+            ->get(route('dashboard.cabang', $cabangA))
+            ->assertOk()
+            ->assertSee('Rp157.000');
+
+        $this->actingAs($kasirA, 'web')
+            ->get(route('cabang.transaksi'))
+            ->assertOk()
+            ->assertSee('Rp157.000')
+            ->assertSee('Kasir Android A');
+
+        // Isolasi cabang: Admin Cabang B tidak melihat pendapatan Cabang A
+        $this->actingAs($adminB, 'web')
+            ->get(route('dashboard.cabang', $cabangB))
+            ->assertOk()
+            ->assertDontSee('Rp157.000');
+    }
 }
