@@ -87,6 +87,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1.
 - **Batas cabang:** setiap endpoint harus memakai `cabang_id` milik akun yang login, bukan nilai yang dikirim aplikasi.
 - **US-27 (ditambahkan 20 Nov 2026):** PO menyisipkan pantauan harian kurir untuk Admin Cabang ke AC US-27 (rekap per periode ada di US-20). Aktivitas terakhir dan lama status Diantar dibaca dari `riwayat_status`; batas peringatan 60 menit sebaiknya disimpan di `config/auflow.php`, bukan ditulis langsung di kode. Jam penugasan kurir belum tercatat di `riwayat_status` (ERD hanya untuk perubahan status), jadi durasi dihitung mulai dari status Dijemput. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning.
 - **US-23 (ditambahkan 20 Des 2026):** Proyek Flutter diletakkan di folder `mobile/` dengan arsitektur `lib/core/{config,network,storage,theme}` dan `lib/features/{auth,home}`. Story Android berikutnya (US-24–US-28, US-32) cukup memakai `ApiClient` (dengan bearer token dari `TokenStorage`), `AppColors`/`AppTheme`, serta mengganti placeholder di `StaffHomeShell` (`mobile/lib/features/home/presentation/staff_home_shell.dart`) sesuai tab peran Kasir/Kurir, dan memanggil `authController.handleSessionExpired()` bila endpoint mengembalikan `401`/`403`.
+- **US-24 (ditambahkan 21 Des 2026):** `AuthRepository` kini mengekspos getter `apiClient`/`tokenStorage`, dan `AuthController` mengekspos getter `repository` agar fitur lain di `StaffHomeShell` bisa langsung membangun repository masing-masing tanpa duplikasi klien HTTP. Format Rupiah (`formatRupiah`) dan batas `500` galon mengikuti `KeranjangService::MAKSIMAL_STAF`. Saat submit transaksi gagal karena timeout/jaringan putus (`ApiException.statusCode == null`), **jangan retry otomatis** — pertahankan state form dan minta kasir/kurir memeriksa data di web dulu.
 
 ## Definition of Done
 Mengikuti PRD v1.2 §14.
@@ -159,3 +160,36 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-23): setup Flutter Android app with secure staff login and role-based menus`
+
+### [US-24] — Kasir mencatat transaksi walk-in & galon baru di aplikasi
+- **Tanggal:** 21 Desember 2026
+- **Story/Task:** US-24 / Task 7 & Task 8, branch `feature/US-24-kasir-mencatat-transaksi-walk-in-dan-galon-baru`
+- **Dikerjakan oleh:** Shalwa (PIC)
+- **Keputusan yang dipakai:**
+  - Menggunakan katalog dinamis `GET /api/v1/katalog` dan payload multi-item `items: [{produk, jumlah}]` ke `POST /api/v1/transaksi/walk-in` (sesuai backend `origin/main`).
+  - Batas maksimal total galon per transaksi ditetapkan `500`, sama dengan `KeranjangService::MAKSIMAL_STAF`.
+  - Jika submit gagal karena timeout atau gangguan jaringan (`statusCode == null`), aplikasi tidak melakukan kirim ulang otomatis, mempertahankan isi keranjang, dan menampilkan peringatan agar kasir mengecek daftar transaksi di web terlebih dahulu.
+- **Perubahan:**
+  - Menambahkan modul `mobile/lib/features/walkin/`: `KatalogProduk`, `MetodePembayaranWalkIn`, `formatRupiah`, `WalkInItemResult`, `WalkInTransaksiResult`, `WalkInRepository`, `WalkInController`, dan `WalkInPage` (tema Aqua Professional, mode terang saja, tanpa data pelanggan, stepper `−`/`+` + pintasan `+1`/`+5`, ringkasan total estimasi, pilihan Tunai/QR statis, kartu konfirmasi total resmi server, state loading/empty/error/success, dan anti double-submit).
+  - Mengintegrasikan `WalkInPage` ke tab **Walk-in** khusus Kasir di `mobile/lib/features/home/presentation/staff_home_shell.dart` dan menambahkan getter `apiClient`/`tokenStorage`/`repository` pada `AuthRepository`/`AuthController`.
+  - Menambahkan unit & widget test Flutter di `mobile/test/walkin_repository_test.dart` dan `mobile/test/walkin_page_test.dart`, serta memperbarui mock katalog di `mobile/test/widget_test.dart`.
+  - Menambahkan tes integrasi backend `test_walkin_dari_api_tampil_di_dashboard_dan_daftar_transaksi_cabang` di `tests/Feature/Api/TransaksiApiTest.php`.
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Form memilih item (isi ulang & galon baru dari `/api/v1/katalog`), jumlah (batas 1–500), dan metode bayar (Tunai/QR statis) [LULUS].
+  - Tanpa data pelanggan [LULUS].
+  - Total resmi dari backend ditampilkan pada kartu konfirmasi [LULUS].
+  - Transaksi walk-in dari API tampil di dashboard web cabang & daftar transaksi cabang dengan isolasi cabang [LULUS].
+  - Timeout/jaringan putus tidak retry otomatis, mempertahankan keranjang, dan menampilkan peringatan cek daftar transaksi [LULUS].
+  - Respons `401`/`403` otomatis memanggil `handleSessionExpired()` dan tombol simpan terkunci saat submit [LULUS].
+- **Tes dan hasil:**
+  - `flutter analyze` (di `mobile/`): **No issues found! (4.7s)**.
+  - `flutter test` (di `mobile/`): **24/24 passed**.
+  - `vendor/bin/pint --dirty`: **passed**.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **691/691 passed (2.837 assertions)**.
+  - `npm run build`: lulus (`6.17s`).
+- **Yang belum selesai / blocker:**
+  - Belum diuji langsung di emulator Android atau perangkat fisik terhadap server Laravel lokal.
+  - Reviewer belum ditunjuk (DoD no. 8). Dependensi US-22 dan US-23 masih berstatus REVIEW (sudah di-merge ke `origin/main`).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-24): add Flutter walk-in and new gallon transaction form`

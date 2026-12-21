@@ -13,6 +13,9 @@ class AuthRepository {
   final ApiClient _apiClient;
   final TokenStorage _tokenStorage;
 
+  ApiClient get apiClient => _apiClient;
+  TokenStorage get tokenStorage => _tokenStorage;
+
   /// Autentikasi staf via `POST /api/v1/auth/login` dan simpan token Sanctum secara aman.
   Future<StaffUser> login({
     required String email,
