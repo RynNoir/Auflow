@@ -336,6 +336,51 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "03. Tugas Kurir",
+      "description": "Endpoint daftar tugas pengantaran COD untuk kurir Android (US-26).",
+      "item": [
+        {
+          "name": "Daftar Tugas Pengiriman (Khusus Kurir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kurir/tugas?tab=aktif",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kurir",
+                "tugas"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "aktif",
+                  "description": "aktif (diproses/dijemput/diantar) atau riwayat (selesai/dibatalkan)"
+                }
+              ]
+            },
+            "description": "Mengambil daftar tugas pengantaran COD milik kurir yang sedang login pada cabangnya sendiri.\n\nHak akses: Hanya peran `kurir` aktif pada cabang aktif (`kasir` dan peran lain ditolak `403`)."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

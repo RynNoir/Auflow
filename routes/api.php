@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KurirTugasController;
 use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\TransaksiController;
 use App\Http\Middleware\EnsureStaffCanAccessApi;
@@ -22,5 +23,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('transaksi/walk-in', [TransaksiController::class, 'storeWalkIn'])->name('transaksi.walk-in');
         Route::post('transaksi/cod', [TransaksiController::class, 'storeCod'])->name('transaksi.cod');
         Route::post('transaksi/canvassing', [TransaksiController::class, 'storeCanvassing'])->name('transaksi.canvassing');
+
+        // [US-26] Kurir: daftar tugas pengiriman
+        Route::get('kurir/tugas', [KurirTugasController::class, 'index'])->name('kurir.tugas');
     });
 });

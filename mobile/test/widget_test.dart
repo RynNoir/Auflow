@@ -165,6 +165,15 @@ void main() {
           200,
         );
       }
+      if (request.url.path == '/api/v1/kurir/tugas') {
+        return http.Response(
+          jsonEncode({
+            'data': [],
+            'meta': {'tab': 'aktif', 'jumlah_aktif': 0},
+          }),
+          200,
+        );
+      }
       return http.Response('{}', 404);
     });
 
