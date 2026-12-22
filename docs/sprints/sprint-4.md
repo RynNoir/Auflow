@@ -88,6 +88,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1.
 - **US-27 (ditambahkan 20 Nov 2026):** PO menyisipkan pantauan harian kurir untuk Admin Cabang ke AC US-27 (rekap per periode ada di US-20). Aktivitas terakhir dan lama status Diantar dibaca dari `riwayat_status`; batas peringatan 60 menit sebaiknya disimpan di `config/auflow.php`, bukan ditulis langsung di kode. Jam penugasan kurir belum tercatat di `riwayat_status` (ERD hanya untuk perubahan status), jadi durasi dihitung mulai dari status Dijemput. Story point belum diubah; tinjau ulang SP dan tambahkan task-nya di Sprint Planning.
 - **US-23 (ditambahkan 20 Des 2026):** Proyek Flutter diletakkan di folder `mobile/` dengan arsitektur `lib/core/{config,network,storage,theme}` dan `lib/features/{auth,home}`. Story Android berikutnya (US-24–US-28, US-32) cukup memakai `ApiClient` (dengan bearer token dari `TokenStorage`), `AppColors`/`AppTheme`, serta mengganti placeholder di `StaffHomeShell` (`mobile/lib/features/home/presentation/staff_home_shell.dart`) sesuai tab peran Kasir/Kurir, dan memanggil `authController.handleSessionExpired()` bila endpoint mengembalikan `401`/`403`.
 - **US-24 (ditambahkan 21 Des 2026):** `AuthRepository` kini mengekspos getter `apiClient`/`tokenStorage`, dan `AuthController` mengekspos getter `repository` agar fitur lain di `StaffHomeShell` bisa langsung membangun repository masing-masing tanpa duplikasi klien HTTP. Format Rupiah (`formatRupiah`) dan batas `500` galon mengikuti `KeranjangService::MAKSIMAL_STAF`. Saat submit transaksi gagal karena timeout/jaringan putus (`ApiException.statusCode == null`), **jangan retry otomatis** — pertahankan state form dan minta kasir/kurir memeriksa data di web dulu.
+- **US-26 (ditambahkan 22 Des 2026, untuk US-27):** Endpoint `GET /api/v1/kurir/tugas?tab=aktif|riwayat` sudah tersedia di `KurirTugasController` (mengembalikan `TransaksiResource` lengkap dengan `items` serta `meta.jumlah_aktif`). Di Flutter, `KurirTugasPage` dan `KurirTugasController` siap diperluas dengan tombol aksi status berurutan serta dialog konfirmasi pembayaran tunai/QR pada US-27.
 
 ## Definition of Done
 Mengikuti PRD v1.2 §14.
@@ -193,3 +194,29 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-24): add Flutter walk-in and new gallon transaction form`
+
+### [US-26] — Kurir melihat daftar tugas pengiriman
+- **Tanggal:** 22 Desember 2026
+- **Story/Task:** US-26 / Task 11 & Task 12, branch `feature/US-26-daftar-tugas-kurir`
+- **Dikerjakan oleh:** Fikri (PIC)
+- **Perubahan:**
+  - Membuat `App\Http\Controllers\Api\KurirTugasController` (`GET /api/v1/kurir/tugas`) di `routes/api.php` (middleware `auth:sanctum`, `EnsureStaffCanAccessApi`) yang membatasi akses hanya untuk Kurir aktif pada cabang aktif, mengisolasi query ke `jenis_kanal = cod`, `cabang_id = kurir.cabang_id`, dan `kurir_id = kurir.id`, mendukung `tab=aktif|riwayat`, memuat relasi `cabang` dan `detail` (`items`), serta mengembalikan `meta.jumlah_aktif`.
+  - Menambahkan modul Flutter `mobile/lib/features/kurir_tugas/` (`kurir_tugas.dart`, `kurir_tugas_repository.dart`, `kurir_tugas_controller.dart`, `kurir_tugas_page.dart`) dengan desain kartu tugas satu kolom sesuai `docs/DESIGN_SYSTEM.md` (mode terang Aqua Professional), tab `Tugas Aktif` + badge jumlah & `Riwayat`, salin alamat/nomor HP, rincian produk, jumlah galon, metode bayar, total tagihan, badge status berwarna + teks, state loading/empty/error, pull-to-refresh, dan delegasi `401`/`403` ke `handleSessionExpired()`.
+  - Menghubungkan `KurirTugasPage` ke tab **Tugas Antar** milik Kurir di `mobile/lib/features/home/presentation/staff_home_shell.dart`.
+  - Memperbarui `docs/api/auflow-api.postman_collection.json` dengan endpoint `GET /api/v1/kurir/tugas?tab=aktif`.
+  - Menambahkan 4 feature test Laravel (`tests/Feature/Api/KurirTugasApiTest.php`) serta unit & widget test Flutter (`mobile/test/kurir_tugas_repository_test.dart`, `mobile/test/kurir_tugas_page_test.dart`, dan penyesuaian mock di `mobile/test/widget_test.dart`).
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Kurir hanya melihat tugas pengiriman COD yang ditugaskan kepadanya pada cabangnya sendiri (tugas rekan, cabang lain, belum ditugaskan, walk-in, dan canvassing tidak tampil; peran selain Kurir/nonaktif ditolak `403`) [LULUS].
+  - Kartu tugas menampilkan alamat, rincian item & jumlah galon, metode bayar, total tagihan, dan status (teks + badge) serta pemisahan tab Tugas Aktif & Riwayat [LULUS].
+- **Tes dan hasil:**
+  - `flutter analyze` (di `mobile/`): **No issues found! (1.3s)**.
+  - `flutter test` (di `mobile/`): **30/30 passed**.
+  - `php vendor\bin\pint --dirty`: **passed**.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **695/695 passed (2.873 assertions)**.
+  - `npm run build`: lulus (`953ms`).
+- **Yang belum selesai / blocker:**
+  - Belum diuji langsung di emulator Android atau perangkat fisik terhadap server Laravel lokal.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-26): add courier delivery task list API and Flutter screen`

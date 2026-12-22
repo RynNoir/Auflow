@@ -4,6 +4,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../auth/domain/staff_role.dart';
 import '../../auth/domain/staff_user.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../kurir_tugas/data/kurir_tugas_repository.dart';
+import '../../kurir_tugas/presentation/kurir_tugas_controller.dart';
+import '../../kurir_tugas/presentation/kurir_tugas_page.dart';
 import '../../walkin/data/walkin_repository.dart';
 import '../../walkin/presentation/walkin_controller.dart';
 import '../../walkin/presentation/walkin_page.dart';
@@ -15,11 +18,13 @@ class StaffHomeShell extends StatefulWidget {
     required this.user,
     required this.authController,
     this.walkInController,
+    this.kurirTugasController,
   });
 
   final StaffUser user;
   final AuthController authController;
   final WalkInController? walkInController;
+  final KurirTugasController? kurirTugasController;
 
   @override
   State<StaffHomeShell> createState() => _StaffHomeShellState();
@@ -28,14 +33,18 @@ class StaffHomeShell extends StatefulWidget {
 class _StaffHomeShellState extends State<StaffHomeShell> {
   int _selectedIndex = 0;
   WalkInController? _ownedWalkInController;
+  KurirTugasController? _ownedKurirTugasController;
 
   WalkInController? get _walkInController =>
       widget.walkInController ?? _ownedWalkInController;
 
+  KurirTugasController? get _kurirTugasController =>
+      widget.kurirTugasController ?? _ownedKurirTugasController;
+
   @override
   void initState() {
     super.initState();
-    _syncWalkInController();
+    _syncRoleControllers();
   }
 
   @override
@@ -45,13 +54,14 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _selectedIndex = 0;
     }
     if (oldWidget.walkInController != widget.walkInController ||
+        oldWidget.kurirTugasController != widget.kurirTugasController ||
         oldWidget.user.role != widget.user.role ||
         oldWidget.user.id != widget.user.id) {
-      _syncWalkInController();
+      _syncRoleControllers();
     }
   }
 
-  void _syncWalkInController() {
+  void _syncRoleControllers() {
     if (widget.user.role == StaffRole.kasir && widget.walkInController == null) {
       _ownedWalkInController ??= WalkInController(
         repository: WalkInRepository(
@@ -65,11 +75,27 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _ownedWalkInController?.dispose();
       _ownedWalkInController = null;
     }
+
+    if (widget.user.role == StaffRole.kurir &&
+        widget.kurirTugasController == null) {
+      _ownedKurirTugasController ??= KurirTugasController(
+        repository: KurirTugasRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kurir ||
+        widget.kurirTugasController != null) {
+      _ownedKurirTugasController?.dispose();
+      _ownedKurirTugasController = null;
+    }
   }
 
   @override
   void dispose() {
     _ownedWalkInController?.dispose();
+    _ownedKurirTugasController?.dispose();
     super.dispose();
   }
 
@@ -128,22 +154,17 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             ),
           ),
         ],
-      StaffRole.kurir => const [
+      StaffRole.kurir => [
           _RoleDestination(
             label: 'Tugas Antar',
             icon: Icons.delivery_dining_outlined,
             selectedIcon: Icons.delivery_dining,
-            page: KasirFeaturePlaceholder(
-              key: Key('kurir-tab-tugas'),
-              eyebrow: 'Kurir • Pengantaran COD',
-              title: 'Daftar Tugas Pengiriman',
-              description:
-                  'Lihat daftar pengantaran yang ditugaskan kepada Anda, perbarui status berurutan, dan konfirmasi pembayaran tunai atau bukti QR.',
-              icon: Icons.delivery_dining_outlined,
-              storyRef: 'US-26 & US-27',
+            page: KurirTugasPage(
+              key: const Key('kurir-tab-tugas'),
+              controller: _kurirTugasController!,
             ),
           ),
-          _RoleDestination(
+          const _RoleDestination(
             label: 'Canvassing',
             icon: Icons.inventory_2_outlined,
             selectedIcon: Icons.inventory_2,
