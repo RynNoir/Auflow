@@ -179,6 +179,15 @@ void main() {
           200,
         );
       }
+      if (request.url.path == '/api/v1/kurir/canvassing') {
+        return http.Response(
+          jsonEncode({
+            'data': [],
+            'meta': {'jumlah_ditolak': 0, 'harga_satuan': 7000, 'qr_url': null},
+          }),
+          200,
+        );
+      }
       return http.Response('{}', 404);
     });
 
