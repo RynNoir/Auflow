@@ -59,6 +59,7 @@ void main() {
           'meta': {
             'tab': 'aktif',
             'jumlah_aktif': 1,
+            'qr_url': 'http://127.0.0.1:8000/storage/qr-codes/cabang-1.png',
           },
         }),
         200,
@@ -76,6 +77,7 @@ void main() {
     expect(sentPath, '/api/v1/kurir/tugas?tab=aktif');
     expect(result.tab, TabTugasKurir.aktif);
     expect(result.jumlahAktif, 1);
+    expect(result.qrUrl, 'http://127.0.0.1:8000/storage/qr-codes/cabang-1.png');
     expect(result.tugasList, hasLength(1));
     expect(result.tugasList.first.id, 42);
     expect(result.tugasList.first.alamatAntar, 'Jl. Merpati No. 12');
@@ -84,6 +86,148 @@ void main() {
     expect(result.tugasList.first.displayMetodeLabel, 'QR statis');
     expect(result.tugasList.first.status, StatusTugasCod.diantar);
     expect(result.tugasList.first.items, hasLength(2));
+  });
+
+  test('fetchTugas menerima meta.qr_url bernilai null bila cabang belum unggah QR', () async {
+    final storage = MemoryTokenStorage()..token = 'token-kurir-123';
+    final client = MockClient(
+      (request) async => http.Response(
+        jsonEncode({
+          'data': [],
+          'meta': {
+            'tab': 'aktif',
+            'jumlah_aktif': 0,
+            'qr_url': null,
+          },
+        }),
+        200,
+      ),
+    );
+
+    final repo = KurirTugasRepository(
+      apiClient: ApiClient(httpClient: client),
+      tokenStorage: storage,
+    );
+
+    final result = await repo.fetchTugas();
+
+    expect(result.qrUrl, isNull);
+  });
+
+  test('updateStatus mengirim payload yang benar dan mem-parse tugas terbaru', () async {
+    String? sentMethod;
+    String? sentPath;
+    Map<String, dynamic>? sentBody;
+    final storage = MemoryTokenStorage()..token = 'token-kurir-123';
+
+    final client = MockClient((request) async {
+      sentMethod = request.method;
+      sentPath = request.url.path;
+      sentBody = jsonDecode(request.body) as Map<String, dynamic>;
+      return http.Response(
+        jsonEncode({
+          'message': 'Pesanan #COD-42 selesai.',
+          'data': {
+            'id': 42,
+            'cabang_id': 1,
+            'nama_pemesan': 'Bu Siti',
+            'no_hp_pemesan': '081234567890',
+            'alamat_antar': 'Jl. Merpati No. 12',
+            'jenis_item': 'isi_ulang',
+            'jenis_item_label': 'Air isi ulang',
+            'jumlah_galon': 2,
+            'total_harga': 14000,
+            'metode_bayar': 'tunai',
+            'metode_bayar_label': 'Tunai',
+            'status': 'selesai',
+            'status_label': 'Selesai',
+            'tanggal': '2026-12-22',
+            'items': [],
+          },
+        }),
+        200,
+      );
+    });
+
+    final repo = KurirTugasRepository(
+      apiClient: ApiClient(httpClient: client),
+      tokenStorage: storage,
+    );
+
+    final result = await repo.updateStatus(
+      transaksiId: 42,
+      statusBaru: StatusTugasCod.selesai,
+      pembayaranDikonfirmasi: true,
+    );
+
+    expect(sentMethod, 'POST');
+    expect(sentPath, '/api/v1/kurir/tugas/42/status');
+    expect(sentBody, {'status': 'selesai', 'pembayaran_dikonfirmasi': true});
+    expect(result.status, StatusTugasCod.selesai);
+  });
+
+  test('updateStatus tanpa pembayaranDikonfirmasi tidak mengirim field tersebut', () async {
+    Map<String, dynamic>? sentBody;
+    final storage = MemoryTokenStorage()..token = 'token-kurir-123';
+
+    final client = MockClient((request) async {
+      sentBody = jsonDecode(request.body) as Map<String, dynamic>;
+      return http.Response(
+        jsonEncode({
+          'message': 'Pesanan #COD-42 kini berstatus Dijemput.',
+          'data': {
+            'id': 42,
+            'cabang_id': 1,
+            'nama_pemesan': 'Bu Siti',
+            'no_hp_pemesan': '081234567890',
+            'alamat_antar': 'Jl. Merpati No. 12',
+            'jenis_item': 'isi_ulang',
+            'jenis_item_label': 'Air isi ulang',
+            'jumlah_galon': 2,
+            'total_harga': 14000,
+            'metode_bayar': 'tunai',
+            'metode_bayar_label': 'Tunai',
+            'status': 'dijemput',
+            'status_label': 'Dijemput',
+            'tanggal': '2026-12-22',
+            'items': [],
+          },
+        }),
+        200,
+      );
+    });
+
+    final repo = KurirTugasRepository(
+      apiClient: ApiClient(httpClient: client),
+      tokenStorage: storage,
+    );
+
+    await repo.updateStatus(
+      transaksiId: 42,
+      statusBaru: StatusTugasCod.dijemput,
+    );
+
+    expect(sentBody, {'status': 'dijemput'});
+  });
+
+  test('updateStatus melempar ApiException dengan statusCode null saat jaringan putus', () async {
+    final storage = MemoryTokenStorage()..token = 'token-kurir-123';
+    final client = MockClient((request) async => throw http.ClientException('offline'));
+
+    final repo = KurirTugasRepository(
+      apiClient: ApiClient(httpClient: client),
+      tokenStorage: storage,
+    );
+
+    await expectLater(
+      () => repo.updateStatus(
+        transaksiId: 42,
+        statusBaru: StatusTugasCod.dijemput,
+      ),
+      throwsA(
+        isA<ApiException>().having((e) => e.statusCode, 'statusCode', isNull),
+      ),
+    );
   });
 
   test('fetchTugas tanpa token langsung melempar ApiException 401', () async {

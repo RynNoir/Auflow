@@ -52,6 +52,58 @@ class _KurirTugasPageState extends State<KurirTugasPage> {
       );
   }
 
+  void _tampilkanPesan(String pesan, {bool isError = false}) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(pesan),
+          backgroundColor: isError ? AppColors.danger : AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
+  Future<void> _majukanStatus(KurirTugas tugas, StatusTugasCod statusBaru) async {
+    final hasil = await widget.controller.perbaruiStatus(
+      tugas: tugas,
+      statusBaru: statusBaru,
+    );
+
+    if (hasil.success && hasil.message != null) {
+      _tampilkanPesan(hasil.message!);
+    }
+  }
+
+  Future<void> _bukaDialogSelesai(KurirTugas tugas) async {
+    final dikonfirmasi = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => _KonfirmasiSelesaiDialog(
+        tugas: tugas,
+        qrUrl: widget.controller.qrUrl,
+      ),
+    );
+
+    if (dikonfirmasi != true || !mounted) {
+      return;
+    }
+
+    final hasil = await widget.controller.perbaruiStatus(
+      tugas: tugas,
+      statusBaru: StatusTugasCod.selesai,
+      pembayaranDikonfirmasi: true,
+    );
+
+    if (hasil.success && hasil.message != null) {
+      _tampilkanPesan(hasil.message!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -95,10 +147,19 @@ class _KurirTugasPageState extends State<KurirTugasPage> {
                 for (final tugas in controller.tugasList) ...[
                   _TugasCard(
                     tugas: tugas,
+                    isUpdating: controller.isUpdating(tugas.id),
+                    isAnyUpdating: controller.updatingTugasId != null,
                     onCopyAlamat: () => _salinTeks('Alamat', tugas.alamatAntar),
                     onCopyTelepon: tugas.noHpPemesan.trim().isNotEmpty
                         ? () => _salinTeks('Nomor HP', tugas.noHpPemesan.trim())
                         : null,
+                    onMajukanStatus: (statusBaru) {
+                      if (statusBaru == StatusTugasCod.selesai) {
+                        _bukaDialogSelesai(tugas);
+                      } else {
+                        _majukanStatus(tugas, statusBaru);
+                      }
+                    },
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -301,12 +362,18 @@ class _TabButton extends StatelessWidget {
 class _TugasCard extends StatelessWidget {
   const _TugasCard({
     required this.tugas,
+    required this.isUpdating,
+    required this.isAnyUpdating,
     required this.onCopyAlamat,
+    required this.onMajukanStatus,
     this.onCopyTelepon,
   });
 
   final KurirTugas tugas;
+  final bool isUpdating;
+  final bool isAnyUpdating;
   final VoidCallback onCopyAlamat;
+  final ValueChanged<StatusTugasCod> onMajukanStatus;
   final VoidCallback? onCopyTelepon;
 
   @override
@@ -314,6 +381,7 @@ class _TugasCard extends StatelessWidget {
     final jam = tugas.jamSingkat;
     final waktuText =
         jam != null && tugas.tanggal.isNotEmpty ? '${tugas.tanggal} · $jam' : tugas.tanggal;
+    final statusBerikutnya = tugas.status.statusBerikutnya;
 
     return Container(
       key: Key('tugas-card-${tugas.id}'),
@@ -534,6 +602,46 @@ class _TugasCard extends StatelessWidget {
               ],
             ),
           ),
+          if (statusBerikutnya != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: Key(
+                  statusBerikutnya == StatusTugasCod.selesai
+                      ? 'selesai-tugas-${tugas.id}'
+                      : 'maju-tugas-${tugas.id}',
+                ),
+                onPressed: isAnyUpdating
+                    ? null
+                    : () => onMajukanStatus(statusBerikutnya),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                child: isUpdating
+                    ? const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.2,
+                              color: AppColors.white,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Text('Memproses…'),
+                        ],
+                      )
+                    : Text(
+                        statusBerikutnya == StatusTugasCod.selesai
+                            ? 'Tandai Selesai'
+                            : 'Tandai ${statusBerikutnya.label}',
+                      ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -736,6 +844,190 @@ class _InlineErrorBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _KonfirmasiSelesaiDialog extends StatefulWidget {
+  const _KonfirmasiSelesaiDialog({
+    required this.tugas,
+    this.qrUrl,
+  });
+
+  final KurirTugas tugas;
+  final String? qrUrl;
+
+  @override
+  State<_KonfirmasiSelesaiDialog> createState() =>
+      _KonfirmasiSelesaiDialogState();
+}
+
+class _KonfirmasiSelesaiDialogState extends State<_KonfirmasiSelesaiDialog> {
+  bool _sudahKonfirmasi = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isQr = widget.tugas.metodeBayar == 'qr';
+    final qrUrl = widget.qrUrl;
+
+    return AlertDialog(
+      key: const Key('dialog-konfirmasi-selesai'),
+      backgroundColor: AppColors.white,
+      title: Text(
+        'Selesaikan #COD-${widget.tugas.id}',
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppColors.deep,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Status selesai tidak bisa diubah kembali.',
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLow,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'Total tagihan · ${widget.tugas.displayMetodeLabel}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    formatRupiah(widget.tugas.totalHarga),
+                    key: const Key('dialog-total-tagihan'),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (isQr) ...[
+              const SizedBox(height: 12),
+              if (qrUrl != null && qrUrl.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'QR Statis Cabang',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deep,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Image.network(
+                        qrUrl,
+                        key: const Key('dialog-qr-image'),
+                        height: 180,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const Text(
+                          'Gambar QR cabang belum dapat dimuat.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: AppColors.muted),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  key: const Key('dialog-qr-belum-ada'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.qr_code_2_rounded,
+                        color: AppColors.muted,
+                        size: 20,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Gambar QR cabang belum diunggah oleh Super Admin. '
+                          'Anda tetap dapat menyelesaikan pesanan setelah memastikan bukti pembayaran QR pelanggan.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.muted,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            CheckboxListTile(
+              key: const Key('checkbox-konfirmasi-bayar'),
+              value: _sudahKonfirmasi,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: AppColors.primary,
+              onChanged: (nilai) {
+                setState(() {
+                  _sudahKonfirmasi = nilai ?? false;
+                });
+              },
+              title: Text(
+                isQr
+                    ? 'Saya sudah melihat bukti pembayaran QR di ponsel pelanggan'
+                    : 'Saya sudah menerima pembayaran tunai',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('batal-selesaikan-button'),
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('konfirmasi-selesaikan-button'),
+          style: FilledButton.styleFrom(minimumSize: const Size(120, 44)),
+          onPressed: _sudahKonfirmasi
+              ? () => Navigator.of(context).pop(true)
+              : null,
+          child: const Text('Selesaikan'),
+        ),
+      ],
     );
   }
 }

@@ -108,6 +108,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // [US-33] Kasir & Admin Cabang: konfirmasi pemilik nomor HP pelanggan
     Route::livewire('cabang/konfirmasi-nomor', 'pages::cabang.konfirmasi-nomor')->name('cabang.konfirmasi-nomor');
+
+    // [US-27] Admin Cabang: pantau kurir cabangnya
+    Route::livewire('cabang/pantau-kurir', 'pages::cabang.pantau-kurir')->name('cabang.pantau-kurir');
 });
 
 require __DIR__.'/settings.php';

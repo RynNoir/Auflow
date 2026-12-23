@@ -376,7 +376,50 @@
                 }
               ]
             },
-            "description": "Mengambil daftar tugas pengantaran COD milik kurir yang sedang login pada cabangnya sendiri.\n\nHak akses: Hanya peran `kurir` aktif pada cabang aktif (`kasir` dan peran lain ditolak `403`)."
+            "description": "Mengambil daftar tugas pengantaran COD milik kurir yang sedang login pada cabangnya sendiri beserta `meta.jumlah_aktif` dan `meta.qr_url` (URL gambar QR cabang untuk konfirmasi pembayaran QR pada US-27).\n\nHak akses: Hanya peran `kurir` aktif pada cabang aktif (`kasir` dan peran lain ditolak `403`)."
+          },
+          "response": []
+        },
+        {
+          "name": "Perbarui Status Tugas Pengiriman (Khusus Kurir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"dijemput\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/kurir/tugas/1/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kurir",
+                "tugas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Memajukan status pesanan COD secara berurutan (`diproses` -> `dijemput` -> `diantar` -> `selesai`).\n\nSaat `status` bernilai `selesai`, wajib mengirim `\"pembayaran_dikonfirmasi\": true`.\n\nHak akses: Hanya kurir aktif pemilik tugas pada cabang aktif."
           },
           "response": []
         }

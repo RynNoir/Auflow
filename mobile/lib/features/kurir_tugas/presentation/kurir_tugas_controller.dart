@@ -4,7 +4,20 @@ import '../../../core/network/api_exception.dart';
 import '../data/kurir_tugas_repository.dart';
 import '../domain/kurir_tugas.dart';
 
-/// Controller daftar tugas pengiriman milik Kurir Android (US-26).
+/// Hasil satu permintaan pembaruan status tugas oleh kurir.
+class UpdateStatusResult {
+  const UpdateStatusResult({
+    required this.success,
+    this.message,
+    this.updatedTugas,
+  });
+
+  final bool success;
+  final String? message;
+  final KurirTugas? updatedTugas;
+}
+
+/// Controller daftar tugas pengiriman milik Kurir Android (US-26, US-27).
 class KurirTugasController extends ChangeNotifier {
   KurirTugasController({
     required KurirTugasRepository repository,
@@ -18,18 +31,23 @@ class KurirTugasController extends ChangeNotifier {
   TabTugasKurir _tab = TabTugasKurir.aktif;
   List<KurirTugas> _tugasList = const [];
   int _jumlahAktif = 0;
+  String? _qrUrl;
 
   bool _isLoading = false;
   bool _hasLoaded = false;
   String? _errorMessage;
+  int? _updatingTugasId;
   int _requestSequence = 0;
 
   TabTugasKurir get tab => _tab;
   List<KurirTugas> get tugasList => _tugasList;
   int get jumlahAktif => _jumlahAktif;
+  String? get qrUrl => _qrUrl;
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
+  int? get updatingTugasId => _updatingTugasId;
+  bool isUpdating(int tugasId) => _updatingTugasId == tugasId;
 
   Future<void> loadTugas() => _fetchForTab(_tab);
 
@@ -44,6 +62,70 @@ class KurirTugasController extends ChangeNotifier {
     notifyListeners();
 
     await _fetchForTab(tabBaru, allowSwitchOverride: true);
+  }
+
+  /// Perbarui status tugas COD secara berurutan (US-27).
+  ///
+  /// - Mencegah klik ganda lewat `_updatingTugasId`.
+  /// - Tidak pernah melakukan kirim ulang otomatis saat timeout/jaringan putus (`statusCode == null`).
+  Future<UpdateStatusResult> perbaruiStatus({
+    required KurirTugas tugas,
+    required StatusTugasCod statusBaru,
+    bool pembayaranDikonfirmasi = false,
+  }) async {
+    if (_updatingTugasId != null) {
+      return const UpdateStatusResult(success: false);
+    }
+
+    _updatingTugasId = tugas.id;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final diperbarui = await _repository.updateStatus(
+        transaksiId: tugas.id,
+        statusBaru: statusBaru,
+        pembayaranDikonfirmasi: pembayaranDikonfirmasi,
+      );
+
+      final pesan = diperbarui.status == StatusTugasCod.selesai
+          ? 'Pesanan #COD-${diperbarui.id} selesai.'
+          : 'Pesanan #COD-${diperbarui.id} kini berstatus ${diperbarui.displayStatusLabel}.';
+
+      // Perbarui daftar lokal segera agar badge/tombol langsung konsisten,
+      // lalu muat ulang jumlah aktif bila pesanan selesai.
+      if (diperbarui.status == StatusTugasCod.selesai && _tab == TabTugasKurir.aktif) {
+        _tugasList = _tugasList.where((item) => item.id != diperbarui.id).toList();
+        _jumlahAktif = _jumlahAktif > 0 ? _jumlahAktif - 1 : 0;
+      } else {
+        _tugasList = [
+          for (final item in _tugasList)
+            if (item.id == diperbarui.id) diperbarui else item,
+        ];
+      }
+
+      return UpdateStatusResult(
+        success: true,
+        message: pesan,
+        updatedTugas: diperbarui,
+      );
+    } on ApiException catch (e) {
+      if (e.isSessionInvalid) {
+        await _onSessionExpired(e.message);
+        return UpdateStatusResult(success: false, message: e.message);
+      }
+
+      final pesan = e.statusCode == null
+          ? 'Koneksi terputus atau habis waktu. Perubahan tidak dikirim ulang otomatis. '
+              'Segarkan daftar tugas terlebih dahulu untuk mengecek status terbaru.'
+          : e.message;
+
+      _errorMessage = pesan;
+      return UpdateStatusResult(success: false, message: pesan);
+    } finally {
+      _updatingTugasId = null;
+      notifyListeners();
+    }
   }
 
   Future<void> _fetchForTab(
@@ -67,6 +149,7 @@ class KurirTugasController extends ChangeNotifier {
 
       _tugasList = result.tugasList;
       _jumlahAktif = result.jumlahAktif;
+      _qrUrl = result.qrUrl;
       _hasLoaded = true;
     } on ApiException catch (e) {
       if (seq != _requestSequence) {

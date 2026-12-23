@@ -101,6 +101,13 @@
                     wire:navigate>
                     {{ __('Pengeluaran') }}
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="map-pin" :href="route('cabang.pantau-kurir')"
+                    :current="request()->routeIs('cabang.pantau-kurir*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Pantau Kurir') }}
+                </flux:sidebar.item>
             @endif
 
             @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)

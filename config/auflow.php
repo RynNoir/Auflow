@@ -76,4 +76,17 @@ return [
         'jumlah_maksimal' => 100000000,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pantau Kurir (US-27)
+    |--------------------------------------------------------------------------
+    |
+    | Batas durasi (menit) pesanan berstatus `diantar` sebelum ditandai sebagai
+    | peringatan pada halaman pantau kurir Admin Cabang.
+    |
+    */
+    'pantau_kurir' => [
+        'batas_diantar_menit' => 60,
+    ],
+
 ];
