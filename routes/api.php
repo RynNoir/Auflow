@@ -26,5 +26,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // [US-26] Kurir: daftar tugas pengiriman
         Route::get('kurir/tugas', [KurirTugasController::class, 'index'])->name('kurir.tugas');
+
+        // [US-27] Kurir: perbarui status pengantaran & konfirmasi pembayaran
+        Route::post('kurir/tugas/{transaksi}/status', [KurirTugasController::class, 'updateStatus'])->name('kurir.tugas.status');
     });
 });

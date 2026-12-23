@@ -42,6 +42,14 @@ enum StatusTugasCod {
     };
   }
 
+  /// Langkah status COD berikutnya yang sah, sejajar dengan `StatusTransaksi::statusBerikutnyaCod()`.
+  StatusTugasCod? get statusBerikutnya => switch (this) {
+        StatusTugasCod.diproses => StatusTugasCod.dijemput,
+        StatusTugasCod.dijemput => StatusTugasCod.diantar,
+        StatusTugasCod.diantar => StatusTugasCod.selesai,
+        _ => null,
+      };
+
   Color get badgeBackground => switch (this) {
         StatusTugasCod.diproses || StatusTugasCod.dijemput => AppColors.infoSoft,
         StatusTugasCod.diantar => AppColors.primarySoft,
@@ -183,15 +191,17 @@ class KurirTugas {
   }
 }
 
-/// Respons daftar tugas kurir beserta metadata jumlah tugas aktif.
+/// Respons daftar tugas kurir beserta metadata jumlah tugas aktif dan URL QR cabang.
 class KurirTugasDaftarResult {
   const KurirTugasDaftarResult({
     required this.tab,
     required this.jumlahAktif,
     required this.tugasList,
+    this.qrUrl,
   });
 
   final TabTugasKurir tab;
   final int jumlahAktif;
   final List<KurirTugas> tugasList;
+  final String? qrUrl;
 }

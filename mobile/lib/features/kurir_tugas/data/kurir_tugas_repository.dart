@@ -53,11 +53,47 @@ class KurirTugasRepository {
     final metaMap = rawMeta is Map<String, dynamic> ? rawMeta : const <String, dynamic>{};
     final jumlahAktif = (metaMap['jumlah_aktif'] as num?)?.toInt() ??
         (tab == TabTugasKurir.aktif ? tugasList.length : 0);
+    final rawQrUrl = metaMap['qr_url'];
+    final qrUrl = rawQrUrl is String && rawQrUrl.trim().isNotEmpty
+        ? rawQrUrl.trim()
+        : null;
 
     return KurirTugasDaftarResult(
       tab: TabTugasKurir.fromApi(metaMap['tab'] as String? ?? tab.apiValue),
       jumlahAktif: jumlahAktif,
       tugasList: tugasList,
+      qrUrl: qrUrl,
     );
+  }
+
+  /// Perbarui status tugas COD lewat `POST /api/v1/kurir/tugas/{id}/status` (US-27).
+  Future<KurirTugas> updateStatus({
+    required int transaksiId,
+    required StatusTugasCod statusBaru,
+    bool pembayaranDikonfirmasi = false,
+  }) async {
+    final token = await _requireToken();
+    final body = <String, dynamic>{
+      'status': statusBaru.apiValue,
+    };
+
+    if (statusBaru == StatusTugasCod.selesai) {
+      body['pembayaran_dikonfirmasi'] = pembayaranDikonfirmasi;
+    }
+
+    final payload = await _apiClient.post(
+      '/api/v1/kurir/tugas/$transaksiId/status',
+      body: body,
+      bearerToken: token,
+    );
+
+    final rawData = payload['data'];
+    if (rawData is! Map<String, dynamic>) {
+      throw const ApiException(
+        message: 'Respons pembaruan status dari server tidak valid.',
+      );
+    }
+
+    return KurirTugas.fromJson(rawData);
   }
 }

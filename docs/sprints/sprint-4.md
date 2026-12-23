@@ -259,3 +259,38 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-25): add Flutter manual COD order form with customer lookup`
+
+### [US-27] — Kurir memperbarui status & mengonfirmasi pembayaran
+- **Tanggal:** 23 Desember 2026
+- **Story/Task:** US-27, branch `feature/US-27-kurir-memperbarui-status-dan-mengonfirmasi-pembayaran`
+- **Dikerjakan oleh:** Shalwa (PIC)
+- **Keputusan yang dipakai (disetujui pengguna):**
+  - Endpoint `POST /api/v1/kurir/tugas/{transaksi}/status` menerima `{status: "dijemput"|"diantar"|"selesai", pembayaran_dikonfirmasi?: bool}` (`selesai` wajib `pembayaran_dikonfirmasi = true`, catatan `riwayat_status` sesuai web `kurir/tugas`), dan `GET /api/v1/kurir/tugas` menyertakan `meta.qr_url` dari `QrCodeService::getQrCodeUrl()`.
+  - Ambang peringatan durasi `Diantar` disimpan di `config/auflow.php` (`pantau_kurir.batas_diantar_menit => 60`).
+  - Durasi `Diantar` dihitung dari `riwayat_status.created_at` dengan `status_baru = diantar` (cadangan: `updated_at` / `created_at`).
+  - Halaman web `/cabang/pantau-kurir` (`cabang.pantau-kurir`) hanya untuk **Admin Cabang** aktif (cabang sendiri saja; peran lain ditolak).
+  - Bila QR cabang belum diunggah (`qr_url == null`), kurir tetap dapat menyelesaikan pesanan dan melihat pesan netral.
+  - Klik ganda / kirim ulang tidak boleh melompati status atau membuat riwayat ganda (ditolak `422` di backend, tombol terkunci di Flutter).
+- **Perubahan:**
+  - Backend: `app/Http/Requests/Api/UpdateStatusTugasRequest.php` (baru), `app/Http/Controllers/Api/KurirTugasController.php`, `config/auflow.php`, `routes/api.php`, `routes/web.php`, `resources/views/layouts/app/sidebar.blade.php`, `resources/views/pages/cabang/⚡pantau-kurir.blade.php` (baru), dan `docs/api/auflow-api.postman_collection.json`.
+  - Flutter (`mobile/`): `kurir_tugas.dart`, `kurir_tugas_repository.dart`, `kurir_tugas_controller.dart`, dan `kurir_tugas_page.dart` (tombol `Tandai Dijemput`/`Tandai Diantar`/`Tandai Selesai`, dialog konfirmasi selesai dengan checkbox wajib + gambar QR atau pesan netral bila QR belum diunggah, anti double-click, tanpa auto-retry saat jaringan putus).
+  - Tes: `tests/Feature/Api/KurirTugasApiTest.php`, `tests/Feature/Cabang/PantauKurirTest.php` (baru), `mobile/test/kurir_tugas_repository_test.dart`, dan `mobile/test/kurir_tugas_page_test.dart`.
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Transisi berurutan `diproses → dijemput → diantar → selesai` oleh kurir pemilik tugas di cabang aktif [LULUS].
+  - Konfirmasi pembayaran wajib sebelum `selesai`; catatan `riwayat_status` sesuai metode Tunai/QR [LULUS].
+  - QR cabang tampil di dialog selesai bila ada; pesan netral & tetap bisa selesai bila QR belum diunggah [LULUS].
+  - Klik ganda/kirim ulang ditolak `422` tanpa lompat status/riwayat ganda; jaringan putus tidak auto-retry [LULUS].
+  - Notifikasi dalam aplikasi terkirim ke pelanggan & status `Selesai` tampil di `pelanggan.riwayat` (`?tab=riwayat`) [LULUS].
+  - Halaman `/cabang/pantau-kurir` menampilkan status kurir, aktivitas terakhir, tugas aktif, peringatan ketat `> 60` menit dari config, isolasi cabang, XSS escaping, dan akses khusus Admin Cabang [LULUS].
+- **Tes dan hasil:**
+  - `vendor/bin/pint --dirty`: **passed**.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **707/707 passed (2.996 assertions)**.
+  - `npm run build`: lulus (`10.56s`).
+  - `flutter analyze --no-pub` (di `mobile/`): **No issues found!**.
+  - `flutter test --no-pub` (di `mobile/`): **50/50 passed**.
+- **Yang belum selesai / blocker:**
+  - Belum diuji langsung di emulator Android atau perangkat fisik terhadap server Laravel lokal, dan belum dicek visual di browser untuk `/cabang/pantau-kurir`.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-27): add courier status update API, Flutter completion flow, and branch courier monitoring page`
