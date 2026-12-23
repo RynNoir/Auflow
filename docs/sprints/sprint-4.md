@@ -89,6 +89,7 @@ Diperbarui 25 Oktober 2026 dari hasil Sprint 1.
 - **US-23 (ditambahkan 20 Des 2026):** Proyek Flutter diletakkan di folder `mobile/` dengan arsitektur `lib/core/{config,network,storage,theme}` dan `lib/features/{auth,home}`. Story Android berikutnya (US-24–US-28, US-32) cukup memakai `ApiClient` (dengan bearer token dari `TokenStorage`), `AppColors`/`AppTheme`, serta mengganti placeholder di `StaffHomeShell` (`mobile/lib/features/home/presentation/staff_home_shell.dart`) sesuai tab peran Kasir/Kurir, dan memanggil `authController.handleSessionExpired()` bila endpoint mengembalikan `401`/`403`.
 - **US-24 (ditambahkan 21 Des 2026):** `AuthRepository` kini mengekspos getter `apiClient`/`tokenStorage`, dan `AuthController` mengekspos getter `repository` agar fitur lain di `StaffHomeShell` bisa langsung membangun repository masing-masing tanpa duplikasi klien HTTP. Format Rupiah (`formatRupiah`) dan batas `500` galon mengikuti `KeranjangService::MAKSIMAL_STAF`. Saat submit transaksi gagal karena timeout/jaringan putus (`ApiException.statusCode == null`), **jangan retry otomatis** — pertahankan state form dan minta kasir/kurir memeriksa data di web dulu.
 - **US-26 (ditambahkan 22 Des 2026, untuk US-27):** Endpoint `GET /api/v1/kurir/tugas?tab=aktif|riwayat` sudah tersedia di `KurirTugasController` (mengembalikan `TransaksiResource` lengkap dengan `items` serta `meta.jumlah_aktif`). Di Flutter, `KurirTugasPage` dan `KurirTugasController` siap diperluas dengan tombol aksi status berurutan serta dialog konfirmasi pembayaran tunai/QR pada US-27.
+- **US-28 (ditambahkan 23 Des 2026):** Endpoint `GET /api/v1/kurir/canvassing` (menyertakan `alasan_tolak`, `meta.jumlah_ditolak`, `meta.harga_satuan`, `meta.qr_url`) dan `POST /api/v1/kurir/canvassing/{transaksi}/perbaiki` tersedia di `KurirCanvassingController` menggunakan `CanvassingService`. Modul Flutter `mobile/lib/features/kurir_canvassing/` terhubung ke tab **Canvassing** milik Kurir di `StaffHomeShell`.
 
 ## Definition of Done
 Mengikuti PRD v1.2 §14.
@@ -294,3 +295,35 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-27): add courier status update API, Flutter completion flow, and branch courier monitoring page`
+
+### [US-28] — Kurir mencatat & memperbaiki penjualan canvassing
+- **Tanggal:** 23 Desember 2026
+- **Story/Task:** US-28 / Task 15 & Task 16, branch `feature/US-28-canvassing-kurir`
+- **Dikerjakan oleh:** Velisa (PIC)
+- **Keputusan yang dipakai:**
+  - Metode pembayaran QR mewajibkan centang konfirmasi bukti pembayaran QR (termasuk bila gambar QR cabang belum diunggah, menampilkan pesan netral dan tetap bisa disimpan).
+  - Batas jumlah galon `1..500` mengikuti `CanvassingService::JUMLAH_MAKSIMAL` dan `StoreCanvassingRequest`.
+  - Catatan `ditolak` (*Pembayaran tidak sesuai*) selalu diurutkan paling atas beserta `alasan_tolak` dari `riwayat_status` terakhir dan tombol **Perbaiki**.
+- **Perubahan:**
+  - Backend: `app/Http/Controllers/Api/KurirCanvassingController.php` (`GET /api/v1/kurir/canvassing` & `POST /api/v1/kurir/canvassing/{transaksi}/perbaiki`), `routes/api.php` (blok `// [US-28]`), dan dokumentasi di `docs/api/auflow-api.postman_collection.json`.
+  - Flutter (`mobile/`): modul `mobile/lib/features/kurir_canvassing/` (`kurir_canvassing.dart`, `kurir_canvassing_repository.dart`, `kurir_canvassing_controller.dart`, `kurir_canvassing_page.dart`) terhubung ke tab **Canvassing** milik Kurir di `mobile/lib/features/home/presentation/staff_home_shell.dart`.
+  - Tes: `tests/Feature/Api/KurirCanvassingApiTest.php` (4 tes), `mobile/test/kurir_canvassing_repository_test.dart` (4 tes), `mobile/test/kurir_canvassing_page_test.dart` (5 tes), dan penyesuaian mock di `mobile/test/widget_test.dart`.
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Form jumlah galon (1–500) & metode bayar Tunai/QR statis (menampilkan gambar QR cabang bila ada atau pesan netral + wajib konfirmasi bukti QR) [LULUS].
+  - Tanpa data pelanggan [LULUS].
+  - Tersimpan berstatus `menunggu_verifikasi` lewat `POST /api/v1/transaksi/canvassing` [LULUS].
+  - Daftar catatan kurir menampilkan `ditolak` paling atas beserta alasan penolakan ter-escape; catatan yang ditolak dapat diperbaiki dan kembali ke `menunggu_verifikasi` dengan audit trail `riwayat_status` [LULUS].
+  - Otorisasi hanya Kurir aktif cabang aktif, isolasi `cabang_id` & `kurir_id`, anti double-submit, tanpa auto-retry saat jaringan putus, serta delegasi `401`/`403` ke `handleSessionExpired()` [LULUS].
+- **Tes dan hasil:**
+  - `flutter analyze --no-pub` (di `mobile/`): **No issues found**.
+  - `flutter test --no-pub` (di `mobile/`): **59/59 passed**.
+  - `vendor\bin\pint --dirty --format agent`: **passed**.
+  - `php artisan test tests/Feature/Api/KurirCanvassingApiTest.php`: **4/4 passed (34 assertions)**.
+  - `composer test` (dengan `$env:SEED_SUPERADMIN_EMAIL='superadmin@auflow.test'`): Pint passed, PHPStan 0 error, 710/711 lulus (1 error mass-assignment di `KurirCanvassingApiTest` sudah diperbaiki lalu lulus ulang 4/4).
+  - `npm run build`: **passed** (`8.74s`).
+- **Yang belum selesai / blocker:**
+  - Belum diuji langsung di emulator/perangkat Android fisik terhadap server Laravel lokal.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-28): add courier canvassing API and Flutter record/fix screens`

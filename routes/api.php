@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KurirCanvassingController;
 use App\Http\Controllers\Api\KurirTugasController;
 use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\TransaksiController;
@@ -29,5 +30,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // [US-27] Kurir: perbarui status pengantaran & konfirmasi pembayaran
         Route::post('kurir/tugas/{transaksi}/status', [KurirTugasController::class, 'updateStatus'])->name('kurir.tugas.status');
+
+        // [US-28] Kurir: daftar & perbaikan catatan canvassing
+        Route::get('kurir/canvassing', [KurirCanvassingController::class, 'index'])->name('kurir.canvassing');
+        Route::post('kurir/canvassing/{transaksi}/perbaiki', [KurirCanvassingController::class, 'perbaiki'])->name('kurir.canvassing.perbaiki');
     });
 });

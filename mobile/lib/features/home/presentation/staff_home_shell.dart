@@ -7,6 +7,9 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../cod_manual/data/cod_manual_repository.dart';
 import '../../cod_manual/presentation/cod_manual_controller.dart';
 import '../../cod_manual/presentation/cod_manual_page.dart';
+import '../../kurir_canvassing/data/kurir_canvassing_repository.dart';
+import '../../kurir_canvassing/presentation/kurir_canvassing_controller.dart';
+import '../../kurir_canvassing/presentation/kurir_canvassing_page.dart';
 import '../../kurir_tugas/data/kurir_tugas_repository.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_controller.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_page.dart';
@@ -23,6 +26,7 @@ class StaffHomeShell extends StatefulWidget {
     this.walkInController,
     this.codManualController,
     this.kurirTugasController,
+    this.kurirCanvassingController,
   });
 
   final StaffUser user;
@@ -30,6 +34,7 @@ class StaffHomeShell extends StatefulWidget {
   final WalkInController? walkInController;
   final CodManualController? codManualController;
   final KurirTugasController? kurirTugasController;
+  final KurirCanvassingController? kurirCanvassingController;
 
   @override
   State<StaffHomeShell> createState() => _StaffHomeShellState();
@@ -40,6 +45,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
   WalkInController? _ownedWalkInController;
   CodManualController? _ownedCodManualController;
   KurirTugasController? _ownedKurirTugasController;
+  KurirCanvassingController? _ownedKurirCanvassingController;
 
   WalkInController? get _walkInController =>
       widget.walkInController ?? _ownedWalkInController;
@@ -49,6 +55,9 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
 
   KurirTugasController? get _kurirTugasController =>
       widget.kurirTugasController ?? _ownedKurirTugasController;
+
+  KurirCanvassingController? get _kurirCanvassingController =>
+      widget.kurirCanvassingController ?? _ownedKurirCanvassingController;
 
   @override
   void initState() {
@@ -65,6 +74,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
     if (oldWidget.walkInController != widget.walkInController ||
         oldWidget.codManualController != widget.codManualController ||
         oldWidget.kurirTugasController != widget.kurirTugasController ||
+        oldWidget.kurirCanvassingController != widget.kurirCanvassingController ||
         oldWidget.user.role != widget.user.role ||
         oldWidget.user.id != widget.user.id) {
       _syncRoleControllers();
@@ -115,6 +125,21 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _ownedKurirTugasController?.dispose();
       _ownedKurirTugasController = null;
     }
+
+    if (widget.user.role == StaffRole.kurir &&
+        widget.kurirCanvassingController == null) {
+      _ownedKurirCanvassingController ??= KurirCanvassingController(
+        repository: KurirCanvassingRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kurir ||
+        widget.kurirCanvassingController != null) {
+      _ownedKurirCanvassingController?.dispose();
+      _ownedKurirCanvassingController = null;
+    }
   }
 
   @override
@@ -122,6 +147,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
     _ownedWalkInController?.dispose();
     _ownedCodManualController?.dispose();
     _ownedKurirTugasController?.dispose();
+    _ownedKurirCanvassingController?.dispose();
     super.dispose();
   }
 
@@ -185,18 +211,13 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
               controller: _kurirTugasController!,
             ),
           ),
-          const _RoleDestination(
+          _RoleDestination(
             label: 'Canvassing',
             icon: Icons.inventory_2_outlined,
             selectedIcon: Icons.inventory_2,
-            page: KasirFeaturePlaceholder(
-              key: Key('kurir-tab-canvassing'),
-              eyebrow: 'Kurir • Penjualan Keliling',
-              title: 'Catat & Perbaiki Canvassing',
-              description:
-                  'Catat jumlah galon terjual saat berkeliling, tampilkan QR pembayaran, dan perbaiki catatan yang ditolak kasir.',
-              icon: Icons.inventory_2_outlined,
-              storyRef: 'US-28',
+            page: KurirCanvassingPage(
+              key: const Key('kurir-tab-canvassing'),
+              controller: _kurirCanvassingController!,
             ),
           ),
         ],

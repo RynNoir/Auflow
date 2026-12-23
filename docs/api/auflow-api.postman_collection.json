@@ -422,6 +422,81 @@
             "description": "Memajukan status pesanan COD secara berurutan (`diproses` -> `dijemput` -> `diantar` -> `selesai`).\n\nSaat `status` bernilai `selesai`, wajib mengirim `\"pembayaran_dikonfirmasi\": true`.\n\nHak akses: Hanya kurir aktif pemilik tugas pada cabang aktif."
           },
           "response": []
+        },
+        {
+          "name": "Daftar Catatan Canvassing Saya (Khusus Kurir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kurir/canvassing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kurir",
+                "canvassing"
+              ]
+            },
+            "description": "Mengambil daftar catatan canvassing milik kurir login pada cabangnya sendiri (status `ditolak` diurutkan paling atas lengkap dengan `alasan_tolak`), serta `meta.jumlah_ditolak`, `meta.harga_satuan`, dan `meta.qr_url` cabang (US-28)."
+          },
+          "response": []
+        },
+        {
+          "name": "Perbaiki Catatan Canvassing Ditolak (Khusus Kurir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jumlah_galon\": 4,\n  \"metode_bayar\": \"tunai\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/kurir/canvassing/1/perbaiki",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kurir",
+                "canvassing",
+                "1",
+                "perbaiki"
+              ]
+            },
+            "description": "Memperbaiki catatan canvassing berstatus `ditolak` (Pembayaran tidak sesuai) dan mengembalikannya ke `menunggu_verifikasi` dengan audit trail `riwayat_status` (US-28). Hak akses: Hanya kurir aktif pemilik catatan pada cabang aktif."
+          },
+          "response": []
         }
       ]
     }
