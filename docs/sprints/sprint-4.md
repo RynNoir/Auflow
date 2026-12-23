@@ -220,3 +220,42 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-26): add courier delivery task list API and Flutter screen`
+
+### US-25 — Kasir mencatat pesanan COD manual di aplikasi
+- **Tanggal:** 23 Desember 2026
+- **Story/Task:** US-25 / Task 9 & Task 10, branch `feature/US-25-pesanan-cod-manual`
+- **Dikerjakan oleh:** Nurul (PIC)
+- **Keputusan yang dipakai (disetujui pengguna, 23 Des 2026):**
+  - Form COD manual di Android mendukung multi-produk dari `GET /api/v1/katalog` dengan `harga_cod`, mengikuti PRD v1.2 §6, form COD web, dan pola `WalkInPage` (US-24).
+  - Pencarian pelanggan (`GET /api/v1/pelanggan?no_hp=...`) dipicu lewat tombol **Cari** dan otomatis saat fokus keluar (blur) dari kolom nomor HP. Jika tidak ditemukan, nama dan alamat yang sudah diketik tetap dipertahankan. Jika ditemukan dan ada isian berbeda, tidak menimpa tanpa konfirmasi (banner **Pertahankan Isian** / **Terapkan Data**).
+  - Metode pembayaran hanya pilihan **Tunai** atau **QR statis**, tanpa menampilkan gambar QR.
+  - Tidak mengambil elemen referensi di luar PRD (kas awal laci, sesi shift, cetak struk/F10, diskon, tutup/segel, galon baru Rp45.000, uang diterima/kembalian).
+- **Perubahan:**
+  - Menambahkan modul `mobile/lib/features/cod_manual/`:
+    - `domain/cod_pesanan.dart`: `MetodePembayaranCod`, `StatusLookupPelanggan`, `KatalogProdukCod` (`harga_cod`), `PelangganLookup`, `CodItemResult`, `CodPesananResult`, dan `PhoneFormatValidator` (selaras dengan `CustomerPhoneService`).
+    - `data/cod_manual_repository.dart`: `fetchKatalog()`, `cariPelanggan(noHp)`, dan `simpanCod(...)` tanpa mengirim `cabang_id`, `total_harga`, atau `status` dari klien.
+    - `presentation/cod_manual_controller.dart`: state katalog, keranjang (batas `500` galon sesuai `KeranjangService::MAKSIMAL_STAF`), lookup pelanggan non-destruktif + konfirmasi penimpaan, validasi client-side, pemetaan error `422`, anti double-submit, tanpa retry otomatis saat `statusCode == null`, dan delegasi `401`/`403` ke `onSessionExpired`.
+    - `presentation/cod_manual_page.dart`: UI Aqua Professional mode terang, tombol **Cari** + blur listener, banner konfirmasi timpa, kartu produk multi-item dengan stepper & pintasan `+1`/`+5`, ringkasan estimasi `harga_cod`, pilihan Tunai/QR statis, kartu konfirmasi pesanan `#COD-<id>` dengan status `Diproses` dan total resmi server, serta state loading/empty/error/success.
+  - Mengintegrasikan `CodManualPage` ke tab **COD Manual** khusus Kasir di `mobile/lib/features/home/presentation/staff_home_shell.dart`.
+  - Memperbarui `mobile/test/widget_test.dart` untuk memeriksa tab `COD Manual` menampilkan `CodManualPage`.
+  - Menambahkan unit & widget test Flutter: `mobile/test/cod_manual_repository_test.dart` dan `mobile/test/cod_manual_page_test.dart`.
+  - Menambahkan tes integrasi backend `test_cod_manual_dari_api_tampil_di_daftar_pesanan_web_dan_terisolasi_per_cabang` di `tests/Feature/Api/TransaksiApiTest.php`.
+- **Acceptance criteria yang lulus (diuji otomatis):**
+  - Form input nama pemesan, no HP, alamat, produk & jumlah galon (`harga_cod`, 1–500), dan metode bayar Tunai/QR statis (tanpa gambar QR) [LULUS].
+  - Pencarian pelanggan lewat tombol **Cari** dan blur; tidak menghapus isian bila nomor baru dan meminta konfirmasi sebelum menimpa isian bila pelanggan ditemukan [LULUS].
+  - Validasi client-side & pemetaan error `422` server, anti double-submit, serta peringatan tanpa retry otomatis saat timeout/jaringan putus [LULUS].
+  - Tidak mengirim `cabang_id`, `total_harga`, atau `status` palsu; status awal `diproses` dan total resmi dari server tampil di kartu konfirmasi [LULUS].
+  - Pesanan COD manual dari API tampil di halaman web daftar pesanan cabang (`cabang.pesanan`) dan terisolasi per `cabang_id` [LULUS].
+  - Respons `401`/`403` memanggil `handleSessionExpired()` [LULUS].
+- **Tes dan hasil:**
+  - `flutter analyze --no-pub` (di `mobile/`): 0 error/warning (15 info `deprecated_member_use` `package:flutter/material.dart` bawaan Flutter 3.50.1 pada seluruh file lama maupun baru).
+  - `flutter test --no-pub` (di `mobile/`): **41/41 passed**.
+  - `php vendor/bin/pint --dirty`: **passed**.
+  - `composer test`: Pint passed, PHPStan 0 error, PHPUnit **696/696 passed (2.884 assertions)**.
+  - `npm run build`: lulus (`3.46s`).
+- **Yang belum selesai / blocker:**
+  - Belum diuji langsung di emulator Android atau perangkat fisik terhadap server Laravel lokal.
+  - Reviewer belum ditunjuk (DoD no. 8).
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW
+- **Saran pesan commit (tidak dijalankan):** `feat(US-25): add Flutter manual COD order form with customer lookup`

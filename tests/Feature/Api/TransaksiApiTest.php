@@ -478,4 +478,46 @@ class TransaksiApiTest extends TestCase
             ->assertOk()
             ->assertDontSee('Rp157.000');
     }
+
+    public function test_cod_manual_dari_api_tampil_di_daftar_pesanan_web_dan_terisolasi_per_cabang(): void
+    {
+        $cabangA = Cabang::factory()->create(['nama' => 'Cabang Pilot A', 'is_active' => true]);
+        $cabangB = Cabang::factory()->create(['nama' => 'Cabang Pilot B', 'is_active' => true]);
+        $kasirA = User::factory()->kasir()->for($cabangA)->create();
+        $adminB = User::factory()->adminCabang()->for($cabangB)->create();
+
+        $token = $kasirA->createToken('flutter-kasir')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/transaksi/cod', [
+            'nama_pemesan' => 'Ibu Rahma',
+            'no_hp_pemesan' => '081234567890',
+            'alamat_antar' => 'Jl. Adinegoro No. 25',
+            'items' => [
+                ['produk' => 'isi_ulang', 'jumlah' => 2],
+                ['produk' => 'galon_tanpa_keran', 'jumlah' => 1],
+            ],
+            'metode_bayar' => MetodePembayaran::Qr->value,
+        ])->assertCreated()
+            ->assertJsonPath('data.status', StatusTransaksi::Diproses->value)
+            ->assertJsonPath('data.total_harga', 159000);
+
+        $this->flushHeaders();
+        $this->app['auth']->forgetGuards();
+        $this->app['auth']->shouldUse('web');
+
+        $this->actingAs($kasirA, 'web')
+            ->get(route('cabang.pesanan'))
+            ->assertOk()
+            ->assertSee('Ibu Rahma')
+            ->assertSee('Jl. Adinegoro No. 25')
+            ->assertSee('Rp159.000')
+            ->assertSee('Diproses');
+
+        // Isolasi cabang: Admin Cabang B tidak melihat pesanan COD Cabang A
+        $this->actingAs($adminB, 'web')
+            ->get(route('cabang.pesanan'))
+            ->assertOk()
+            ->assertDontSee('Ibu Rahma')
+            ->assertDontSee('Jl. Adinegoro No. 25');
+    }
 }

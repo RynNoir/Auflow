@@ -4,6 +4,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../auth/domain/staff_role.dart';
 import '../../auth/domain/staff_user.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../cod_manual/data/cod_manual_repository.dart';
+import '../../cod_manual/presentation/cod_manual_controller.dart';
+import '../../cod_manual/presentation/cod_manual_page.dart';
 import '../../kurir_tugas/data/kurir_tugas_repository.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_controller.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_page.dart';
@@ -18,12 +21,14 @@ class StaffHomeShell extends StatefulWidget {
     required this.user,
     required this.authController,
     this.walkInController,
+    this.codManualController,
     this.kurirTugasController,
   });
 
   final StaffUser user;
   final AuthController authController;
   final WalkInController? walkInController;
+  final CodManualController? codManualController;
   final KurirTugasController? kurirTugasController;
 
   @override
@@ -33,10 +38,14 @@ class StaffHomeShell extends StatefulWidget {
 class _StaffHomeShellState extends State<StaffHomeShell> {
   int _selectedIndex = 0;
   WalkInController? _ownedWalkInController;
+  CodManualController? _ownedCodManualController;
   KurirTugasController? _ownedKurirTugasController;
 
   WalkInController? get _walkInController =>
       widget.walkInController ?? _ownedWalkInController;
+
+  CodManualController? get _codManualController =>
+      widget.codManualController ?? _ownedCodManualController;
 
   KurirTugasController? get _kurirTugasController =>
       widget.kurirTugasController ?? _ownedKurirTugasController;
@@ -54,6 +63,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _selectedIndex = 0;
     }
     if (oldWidget.walkInController != widget.walkInController ||
+        oldWidget.codManualController != widget.codManualController ||
         oldWidget.kurirTugasController != widget.kurirTugasController ||
         oldWidget.user.role != widget.user.role ||
         oldWidget.user.id != widget.user.id) {
@@ -76,6 +86,21 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _ownedWalkInController = null;
     }
 
+    if (widget.user.role == StaffRole.kasir &&
+        widget.codManualController == null) {
+      _ownedCodManualController ??= CodManualController(
+        repository: CodManualRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kasir ||
+        widget.codManualController != null) {
+      _ownedCodManualController?.dispose();
+      _ownedCodManualController = null;
+    }
+
     if (widget.user.role == StaffRole.kurir &&
         widget.kurirTugasController == null) {
       _ownedKurirTugasController ??= KurirTugasController(
@@ -95,6 +120,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
   @override
   void dispose() {
     _ownedWalkInController?.dispose();
+    _ownedCodManualController?.dispose();
     _ownedKurirTugasController?.dispose();
     super.dispose();
   }
@@ -111,18 +137,13 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
               controller: _walkInController!,
             ),
           ),
-          const _RoleDestination(
+          _RoleDestination(
             label: 'COD Manual',
             icon: Icons.local_shipping_outlined,
             selectedIcon: Icons.local_shipping,
-            page: KasirFeaturePlaceholder(
-              key: Key('kasir-tab-cod'),
-              eyebrow: 'Kasir • Pesanan Antar',
-              title: 'Input Pesanan COD Manual',
-              description:
-                  'Catat pesanan antar-jemput yang masuk lewat telepon atau WhatsApp menggunakan data pelanggan tersimpan.',
-              icon: Icons.local_shipping_outlined,
-              storyRef: 'US-25',
+            page: CodManualPage(
+              key: const Key('kasir-tab-cod'),
+              controller: _codManualController!,
             ),
           ),
           const _RoleDestination(

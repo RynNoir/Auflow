@@ -135,6 +135,11 @@ void main() {
     expect(find.text('Canvassing'), findsOneWidget);
     expect(find.text('Pesanan'), findsOneWidget);
     expect(find.text('Tugas Antar'), findsNothing);
+
+    await tester.tap(find.text('COD Manual'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kasir-tab-cod')), findsOneWidget);
+    expect(find.text('Input Pesanan COD Manual'), findsOneWidget);
   });
 
   testWidgets('kurir login berhasil menampilkan menu khusus kurir tanpa menu kasir', (
