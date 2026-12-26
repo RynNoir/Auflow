@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KasirCanvassingController;
+use App\Http\Controllers\Api\KasirPesananController;
 use App\Http\Controllers\Api\KurirCanvassingController;
 use App\Http\Controllers\Api\KurirTugasController;
 use App\Http\Controllers\Api\PelangganController;
@@ -34,5 +36,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         // [US-28] Kurir: daftar & perbaikan catatan canvassing
         Route::get('kurir/canvassing', [KurirCanvassingController::class, 'index'])->name('kurir.canvassing');
         Route::post('kurir/canvassing/{transaksi}/perbaiki', [KurirCanvassingController::class, 'perbaiki'])->name('kurir.canvassing.perbaiki');
+
+        // [US-32] Kasir: verifikasi canvassing & penugasan kurir
+        Route::get('kasir/canvassing', [KasirCanvassingController::class, 'index'])->name('kasir.canvassing');
+        Route::post('kasir/canvassing/{transaksi}/terima', [KasirCanvassingController::class, 'terima'])->name('kasir.canvassing.terima');
+        Route::post('kasir/canvassing/{transaksi}/tolak', [KasirCanvassingController::class, 'tolak'])->name('kasir.canvassing.tolak');
+        Route::get('kasir/pesanan', [KasirPesananController::class, 'index'])->name('kasir.pesanan');
+        Route::get('kasir/kurir', [KasirPesananController::class, 'kurir'])->name('kasir.kurir');
+        Route::post('kasir/pesanan/{transaksi}/kurir', [KasirPesananController::class, 'tugaskanKurir'])->name('kasir.pesanan.kurir');
     });
 });
