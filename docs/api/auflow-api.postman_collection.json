@@ -499,6 +499,248 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "04. Kasir: Verifikasi & Penugasan",
+      "item": [
+        {
+          "name": "Daftar Verifikasi Canvassing (Khusus Kasir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/canvassing?tab=menunggu",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "canvassing"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "menunggu"
+                }
+              ]
+            },
+            "description": "Catatan canvassing cabang Kasir per tab (`menunggu`, `tervalidasi`, `ditolak`, `semua`; selain `menunggu` dibatasi 50 terbaru), lengkap dengan `kurir`, `verifikator`, dan `catatan_verifikasi`. `meta` berisi `jumlah_per_tab`, `menunggu_galon`, dan `menunggu_setoran` (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Terima Pembayaran Canvassing (Khusus Kasir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/canvassing/1/terima",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "canvassing",
+                "1",
+                "terima"
+              ]
+            },
+            "description": "Menandai pembayaran sesuai (`tervalidasi`) lewat `VerifikasiCanvassingService`, sama dengan web, dan mencatat `riwayat_status`. `catatan` opsional, maksimal 500 karakter. Catatan yang sudah diverifikasi menghasilkan 422 (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"Uang tunai pas\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tolak Pembayaran Canvassing (Khusus Kasir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/canvassing/1/tolak",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "canvassing",
+                "1",
+                "tolak"
+              ]
+            },
+            "description": "Menandai pembayaran tidak sesuai (`ditolak`) dengan `alasan` wajib 5–500 karakter; catatan kembali ke kurir untuk diperbaiki (US-28). Dicatat di `riwayat_status` (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alasan\": \"Nominal QR kurang Rp7.000\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Pesanan COD Cabang (Khusus Kasir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/pesanan?tab=aktif",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "pesanan"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "aktif"
+                }
+              ]
+            },
+            "description": "Pesanan COD cabang Kasir: tab `aktif` (diproses, dijemput, diantar) atau `riwayat` (selesai, dibatalkan; 50 terbaru). Tiap pesanan memuat `kurir`, `dipesan_online`, dan `bisa_tugaskan_kurir`. `meta` berisi `jumlah_aktif` dan `jumlah_belum_ada_kurir` (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Kurir Aktif Cabang (Khusus Kasir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/kurir",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "kurir"
+              ]
+            },
+            "description": "Kurir aktif di cabang Kasir beserta `jumlah_tugas_aktif` (pesanan COD diproses, dijemput, atau diantar) untuk pilihan penugasan (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Tugaskan atau Ganti Kurir (Khusus Kasir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/kasir/pesanan/1/kurir",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "kasir",
+                "pesanan",
+                "1",
+                "kurir"
+              ]
+            },
+            "description": "Menugaskan atau mengganti kurir lewat `StatusPesananService::tugaskanKurir()`, sama dengan web: hanya selama pesanan Diproses, kurir harus aktif dan dari cabang yang sama (422 jika tidak). Kurir baru menerima notifikasi; tidak menambah `riwayat_status` (US-32). Hak akses: hanya Kasir aktif pada cabang aktif; data cabang lain menghasilkan 404, Kurir menghasilkan 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kurir_id\": 1\n}"
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }

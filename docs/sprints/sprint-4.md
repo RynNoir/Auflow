@@ -327,3 +327,23 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-28): add courier canvassing API and Flutter record/fix screens`
+
+### US-32 — Kasir memverifikasi canvassing & menugaskan kurir di aplikasi
+- **Tanggal:** 27 Desember 2026
+- **Story/Task:** US-32 task 17–18, branch `feature/US-32-verifikasi-dan-penugasan-android`
+- **Dikerjakan oleh:** Reyhan (PIC task 18, juga mengerjakan task 17 atas persetujuan 27 Des 2026) dengan bantuan AI (Claude Code)
+- **Keputusan yang dipakai (disetujui Reyhan, 27 Des 2026):**
+  - Task 17 (API) dan task 18 (Flutter) dikerjakan dalam satu branch.
+  - Tab Pesanan menampilkan pesanan aktif dan riwayat; tombol tugaskan/ganti kurir hanya untuk pesanan Diproses, sama dengan web.
+  - Ubah status dan pembatalan pesanan tidak ditambahkan ke aplikasi Kasir karena di luar AC; tetap tersedia di web.
+- **Perubahan:**
+  - API Kasir: `GET /api/v1/kasir/canvassing`, `POST /api/v1/kasir/canvassing/{id}/terima`, `POST /api/v1/kasir/canvassing/{id}/tolak`, `GET /api/v1/kasir/pesanan`, `GET /api/v1/kasir/kurir`, `POST /api/v1/kasir/pesanan/{id}/kurir`.
+  - Aturan bisnis memakai service yang sama dengan web (`VerifikasiCanvassingService`, `StatusPesananService::tugaskanKurir()`), jadi riwayat status, notifikasi kurir, dan pesan error identik.
+  - Flutter: tab Kasir **Canvassing** (`KasirCanvassingPage`) dan **Pesanan** (`KasirPesananPage`) menggantikan placeholder `KasirFeaturePlaceholder` (dihapus).
+  - Postman: folder baru "04. Kasir: Verifikasi & Penugasan".
+- **Acceptance criteria yang lulus (diuji otomatis di backend):** Kasir menerima/menolak catatan canvassing dengan alasan wajib; Kasir memilih kurir aktif cabangnya untuk pesanan COD; hasilnya sama dengan web (riwayat status, notifikasi, aturan status Diproses).
+- **Tes dan hasil:** PHPUnit 722/722 (termasuk 11 tes baru di `tests/Feature/Api/KasirCanvassingApiTest.php` dan `KasirPesananApiTest.php`), PHPStan 0 error, Pint lulus, `npm run build` berhasil. Tes Flutter baru (`mobile/test/kasir_canvassing_test.dart`, `mobile/test/kasir_pesanan_test.dart`) sudah ditulis tetapi **belum dijalankan**.
+- **Yang belum selesai / blocker:** `flutter analyze` dan `flutter test` belum dijalankan karena Flutter SDK tidak terpasang di laptop pengembang; penguji akan ditentukan Reyhan. Belum dicoba di emulator atau perangkat Android. Reviewer belum ditunjuk.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** REVIEW setelah `flutter analyze` dan `flutter test` lulus; sampai saat itu IN_PROGRESS
+- **Saran pesan commit (tidak dijalankan):** `feat(US-32): add cashier canvassing verification and courier assignment to Android app`

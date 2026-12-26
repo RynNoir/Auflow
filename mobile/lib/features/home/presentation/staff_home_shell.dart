@@ -7,6 +7,12 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../cod_manual/data/cod_manual_repository.dart';
 import '../../cod_manual/presentation/cod_manual_controller.dart';
 import '../../cod_manual/presentation/cod_manual_page.dart';
+import '../../kasir_canvassing/data/kasir_canvassing_repository.dart';
+import '../../kasir_canvassing/presentation/kasir_canvassing_controller.dart';
+import '../../kasir_canvassing/presentation/kasir_canvassing_page.dart';
+import '../../kasir_pesanan/data/kasir_pesanan_repository.dart';
+import '../../kasir_pesanan/presentation/kasir_pesanan_controller.dart';
+import '../../kasir_pesanan/presentation/kasir_pesanan_page.dart';
 import '../../kurir_canvassing/data/kurir_canvassing_repository.dart';
 import '../../kurir_canvassing/presentation/kurir_canvassing_controller.dart';
 import '../../kurir_canvassing/presentation/kurir_canvassing_page.dart';
@@ -16,7 +22,6 @@ import '../../kurir_tugas/presentation/kurir_tugas_page.dart';
 import '../../walkin/data/walkin_repository.dart';
 import '../../walkin/presentation/walkin_controller.dart';
 import '../../walkin/presentation/walkin_page.dart';
-import 'kasir_feature_placeholder.dart';
 
 class StaffHomeShell extends StatefulWidget {
   const StaffHomeShell({
@@ -25,6 +30,8 @@ class StaffHomeShell extends StatefulWidget {
     required this.authController,
     this.walkInController,
     this.codManualController,
+    this.kasirCanvassingController,
+    this.kasirPesananController,
     this.kurirTugasController,
     this.kurirCanvassingController,
   });
@@ -33,6 +40,8 @@ class StaffHomeShell extends StatefulWidget {
   final AuthController authController;
   final WalkInController? walkInController;
   final CodManualController? codManualController;
+  final KasirCanvassingController? kasirCanvassingController;
+  final KasirPesananController? kasirPesananController;
   final KurirTugasController? kurirTugasController;
   final KurirCanvassingController? kurirCanvassingController;
 
@@ -44,6 +53,8 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
   int _selectedIndex = 0;
   WalkInController? _ownedWalkInController;
   CodManualController? _ownedCodManualController;
+  KasirCanvassingController? _ownedKasirCanvassingController;
+  KasirPesananController? _ownedKasirPesananController;
   KurirTugasController? _ownedKurirTugasController;
   KurirCanvassingController? _ownedKurirCanvassingController;
 
@@ -52,6 +63,12 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
 
   CodManualController? get _codManualController =>
       widget.codManualController ?? _ownedCodManualController;
+
+  KasirCanvassingController? get _kasirCanvassingController =>
+      widget.kasirCanvassingController ?? _ownedKasirCanvassingController;
+
+  KasirPesananController? get _kasirPesananController =>
+      widget.kasirPesananController ?? _ownedKasirPesananController;
 
   KurirTugasController? get _kurirTugasController =>
       widget.kurirTugasController ?? _ownedKurirTugasController;
@@ -73,6 +90,9 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
     }
     if (oldWidget.walkInController != widget.walkInController ||
         oldWidget.codManualController != widget.codManualController ||
+        oldWidget.kasirCanvassingController !=
+            widget.kasirCanvassingController ||
+        oldWidget.kasirPesananController != widget.kasirPesananController ||
         oldWidget.kurirTugasController != widget.kurirTugasController ||
         oldWidget.kurirCanvassingController != widget.kurirCanvassingController ||
         oldWidget.user.role != widget.user.role ||
@@ -111,6 +131,36 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
       _ownedCodManualController = null;
     }
 
+    if (widget.user.role == StaffRole.kasir &&
+        widget.kasirCanvassingController == null) {
+      _ownedKasirCanvassingController ??= KasirCanvassingController(
+        repository: KasirCanvassingRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kasir ||
+        widget.kasirCanvassingController != null) {
+      _ownedKasirCanvassingController?.dispose();
+      _ownedKasirCanvassingController = null;
+    }
+
+    if (widget.user.role == StaffRole.kasir &&
+        widget.kasirPesananController == null) {
+      _ownedKasirPesananController ??= KasirPesananController(
+        repository: KasirPesananRepository(
+          apiClient: widget.authController.repository.apiClient,
+          tokenStorage: widget.authController.repository.tokenStorage,
+        ),
+        onSessionExpired: widget.authController.handleSessionExpired,
+      );
+    } else if (widget.user.role != StaffRole.kasir ||
+        widget.kasirPesananController != null) {
+      _ownedKasirPesananController?.dispose();
+      _ownedKasirPesananController = null;
+    }
+
     if (widget.user.role == StaffRole.kurir &&
         widget.kurirTugasController == null) {
       _ownedKurirTugasController ??= KurirTugasController(
@@ -146,6 +196,8 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
   void dispose() {
     _ownedWalkInController?.dispose();
     _ownedCodManualController?.dispose();
+    _ownedKasirCanvassingController?.dispose();
+    _ownedKasirPesananController?.dispose();
     _ownedKurirTugasController?.dispose();
     _ownedKurirCanvassingController?.dispose();
     super.dispose();
@@ -172,32 +224,22 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
               controller: _codManualController!,
             ),
           ),
-          const _RoleDestination(
+          _RoleDestination(
             label: 'Canvassing',
             icon: Icons.verified_outlined,
             selectedIcon: Icons.verified,
-            page: KasirFeaturePlaceholder(
-              key: Key('kasir-tab-canvassing'),
-              eyebrow: 'Kasir • Verifikasi Pembayaran',
-              title: 'Verifikasi Setoran Canvassing',
-              description:
-                  'Periksa catatan penjualan canvassing kurir, lalu terima sebagai pembayaran sesuai atau tolak beserta alasannya.',
-              icon: Icons.verified_outlined,
-              storyRef: 'US-32',
+            page: KasirCanvassingPage(
+              key: const Key('kasir-tab-canvassing'),
+              controller: _kasirCanvassingController!,
             ),
           ),
-          const _RoleDestination(
+          _RoleDestination(
             label: 'Pesanan',
             icon: Icons.assignment_outlined,
             selectedIcon: Icons.assignment,
-            page: KasirFeaturePlaceholder(
-              key: Key('kasir-tab-pesanan'),
-              eyebrow: 'Kasir • Penugasan',
-              title: 'Daftar Pesanan & Penugasan Kurir',
-              description:
-                  'Pantau pesanan COD cabang Anda dan tugaskan kurir aktif untuk pengantaran.',
-              icon: Icons.assignment_outlined,
-              storyRef: 'US-32',
+            page: KasirPesananPage(
+              key: const Key('kasir-tab-pesanan'),
+              controller: _kasirPesananController!,
             ),
           ),
         ],
