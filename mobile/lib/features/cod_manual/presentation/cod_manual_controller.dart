@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/cod_manual_repository.dart';
 import '../domain/cod_pesanan.dart';
+import 'daftar_pelanggan_controller.dart';
 
 /// Hasil aksi pencarian pelanggan agar tampilan bisa memutuskan pengisian field.
 class LookupApplyDecision {
@@ -25,6 +26,10 @@ class CodManualController extends ChangeNotifier {
   /// Batas maksimal total galon per pesanan staf, sama dengan `KeranjangService::MAKSIMAL_STAF`.
   static const int maxTotalGalon = 500;
 
+  /// Pesan saat mode daftar dipakai tetapi belum ada pelanggan yang dipilih (sama dengan web).
+  static const String pesanPilihPelanggan =
+      'Pilih pelanggan dari daftar, atau pilih Pelanggan Baru.';
+
   final CodManualRepository _repository;
   final Future<void> Function([String? notice]) _onSessionExpired;
 
@@ -43,6 +48,8 @@ class CodManualController extends ChangeNotifier {
   bool _isAmbiguousNetworkError = false;
   Map<String, String> _fieldErrors = const {};
 
+  ModeInputPelanggan _modePelanggan = ModeInputPelanggan.daftar;
+  PelangganDaftarItem? _pelangganTerpilih;
   StatusLookupPelanggan _statusPelanggan = StatusLookupPelanggan.idle;
   PelangganLookup? _pendingConfirmationPelanggan;
   String? _lastLookedUpRawPhone;
@@ -61,6 +68,8 @@ class CodManualController extends ChangeNotifier {
   bool get isAmbiguousNetworkError => _isAmbiguousNetworkError;
   Map<String, String> get fieldErrors => _fieldErrors;
 
+  ModeInputPelanggan get modePelanggan => _modePelanggan;
+  PelangganDaftarItem? get pelangganTerpilih => _pelangganTerpilih;
   StatusLookupPelanggan get statusPelanggan => _statusPelanggan;
   PelangganLookup? get pendingConfirmationPelanggan =>
       _pendingConfirmationPelanggan;
@@ -167,6 +176,45 @@ class CodManualController extends ChangeNotifier {
     _metodeBayar = metode;
     _clearFieldError('metode_bayar');
     notifyListeners();
+  }
+
+  /// Panel daftar pelanggan memakai repository dan penanganan sesi yang sama dengan form ini.
+  DaftarPelangganController buatDaftarPelangganController() {
+    return DaftarPelangganController(
+      repository: _repository,
+      onSessionExpired: _onSessionExpired,
+    );
+  }
+
+  /// Ganti cara mengisi pelanggan. Mengembalikan `true` bila mode berubah, supaya halaman
+  /// mengosongkan kolom nomor, nama, dan alamat.
+  bool pilihModePelanggan(ModeInputPelanggan mode) {
+    if (_modePelanggan == mode) {
+      return false;
+    }
+    _modePelanggan = mode;
+    _kosongkanPelanggan();
+    notifyListeners();
+    return true;
+  }
+
+  /// Tandai pelanggan yang dipilih dari daftar; halaman mengisi kolom dari [item].
+  void pilihPelanggan(PelangganDaftarItem item) {
+    _modePelanggan = ModeInputPelanggan.daftar;
+    _kosongkanPelanggan();
+    _pelangganTerpilih = item;
+    notifyListeners();
+  }
+
+  void _kosongkanPelanggan() {
+    _pelangganTerpilih = null;
+    _statusPelanggan = StatusLookupPelanggan.idle;
+    _pendingConfirmationPelanggan = null;
+    _lastLookedUpRawPhone = null;
+    _lookupError = null;
+    _clearFieldError('no_hp_pemesan');
+    _clearFieldError('nama_pemesan');
+    _clearFieldError('alamat_antar');
   }
 
   void onNoHpChanged(String currentText) {
@@ -335,27 +383,34 @@ class CodManualController extends ChangeNotifier {
     final trimmedAlamat = alamatAntar.trim();
 
     final errors = <String, String>{};
-    if (trimmedPhone.isEmpty) {
+    final belumPilihPelanggan = _modePelanggan == ModeInputPelanggan.daftar &&
+        _pelangganTerpilih == null;
+    if (belumPilihPelanggan) {
+      errors['no_hp_pemesan'] = pesanPilihPelanggan;
+    } else if (trimmedPhone.isEmpty) {
       errors['no_hp_pemesan'] =
           'Nomor telepon / WhatsApp pemesan wajib diisi.';
     } else if (!PhoneFormatValidator.isValid(trimmedPhone)) {
       errors['no_hp_pemesan'] = PhoneFormatValidator.invalidFormatMessage;
     }
 
-    if (trimmedNama.isEmpty) {
-      errors['nama_pemesan'] = 'Nama pemesan wajib diisi.';
-    } else if (trimmedNama.length < 2) {
-      errors['nama_pemesan'] = 'Nama pemesan minimal 2 karakter.';
-    } else if (trimmedNama.length > 100) {
-      errors['nama_pemesan'] = 'Nama pemesan maksimal 100 karakter.';
-    }
+    // Kolom nama dan alamat baru tampil setelah pelanggan dipilih dari daftar.
+    if (!belumPilihPelanggan) {
+      if (trimmedNama.isEmpty) {
+        errors['nama_pemesan'] = 'Nama pemesan wajib diisi.';
+      } else if (trimmedNama.length < 2) {
+        errors['nama_pemesan'] = 'Nama pemesan minimal 2 karakter.';
+      } else if (trimmedNama.length > 100) {
+        errors['nama_pemesan'] = 'Nama pemesan maksimal 100 karakter.';
+      }
 
-    if (trimmedAlamat.isEmpty) {
-      errors['alamat_antar'] = 'Alamat pengantaran wajib diisi.';
-    } else if (trimmedAlamat.length < 5) {
-      errors['alamat_antar'] = 'Alamat pengantaran minimal 5 karakter.';
-    } else if (trimmedAlamat.length > 500) {
-      errors['alamat_antar'] = 'Alamat pengantaran maksimal 500 karakter.';
+      if (trimmedAlamat.isEmpty) {
+        errors['alamat_antar'] = 'Alamat pengantaran wajib diisi.';
+      } else if (trimmedAlamat.length < 5) {
+        errors['alamat_antar'] = 'Alamat pengantaran minimal 5 karakter.';
+      } else if (trimmedAlamat.length > 500) {
+        errors['alamat_antar'] = 'Alamat pengantaran maksimal 500 karakter.';
+      }
     }
 
     final total = totalGalon;
@@ -403,6 +458,8 @@ class CodManualController extends ChangeNotifier {
 
       _pesananTerakhir = hasil;
       _metodeBayar = MetodePembayaranCod.tunai;
+      _modePelanggan = ModeInputPelanggan.daftar;
+      _pelangganTerpilih = null;
       _statusPelanggan = StatusLookupPelanggan.idle;
       _pendingConfirmationPelanggan = null;
       _lastLookedUpRawPhone = null;

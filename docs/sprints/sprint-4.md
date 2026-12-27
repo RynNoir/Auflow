@@ -130,6 +130,27 @@ Tambahkan catatan dengan format:
 - **Status yang diusulkan:** REVIEW
 - **Saran pesan commit (tidak dijalankan):** `feat(US-33): reuse saved customer data for manual COD and sync accounts by phone`
 
+### US-33 (lanjutan) — Daftar pelanggan di form COD manual
+- **Tanggal:** 27 Desember 2026
+- **Story/Task:** lanjutan US-33 task 2, branch `feature/US-33-daftar-pelanggan-cod` (dibuat di atas `fix/kasir-login-redirect`)
+- **Dikerjakan oleh:** Reyhan (PIC) dengan bantuan AI (Claude Code)
+- **Keputusan yang dipakai (Reyhan, disetujui PO Fikri, 27 Des 2026):**
+  - Form COD manual punya dua opsi: **Pilih Pelanggan** dari daftar dan **Pelanggan Baru**.
+  - Daftar berisi semua pelanggan bernomor HP dari semua cabang, dengan nama, nomor, dan alamat lengkap; dicari lewat nama atau potongan nomor. Ini mengganti aturan lama "hanya lewat nomor HP lengkap".
+  - Alamat akun yang nomornya belum dikonfirmasi tetap tidak ditampilkan; daftar memakai nama dan alamat dari pesanan staf terakhir, sama dengan isi otomatis.
+  - Langsung untuk web dan Android.
+- **Perubahan:**
+  - `DataPelangganService::daftar()` (10 per halaman, alamat dihitung untuk satu halaman dalam dua query) dan `nomorLokal()`.
+  - Web `kasir.pesanan-cod`: tombol dua opsi, panel modal daftar dengan pencarian dan halaman, kartu pelanggan terpilih dengan tombol Ganti.
+  - API `GET /api/v1/pelanggan/daftar?cari=&halaman=` khusus Kasir; Postman diperbarui.
+  - Flutter `cod_manual`: tombol dua opsi, bottom sheet daftar (cari dengan jeda, muat lebih banyak), `DaftarPelangganController`.
+- **Acceptance criteria yang lulus (diuji otomatis di backend):** daftar lintas cabang, pencarian nama/potongan nomor, halaman, alamat akun belum dikonfirmasi tersembunyi, mode daftar wajib memilih pelanggan, pelanggan terpilih tersimpan tanpa duplikat, API khusus Kasir.
+- **Tes dan hasil:** PHPUnit 730/730 (3.178 assertions), PHPStan 0 error, Pint lulus, `npm run build` berhasil. Tes Flutter baru dan tes lama yang disesuaikan (`mobile/test/cod_manual_page_test.dart`, `mobile/test/cod_manual_repository_test.dart`) **belum dijalankan**.
+- **Yang belum selesai / blocker:** `flutter analyze` dan `flutter test` belum dijalankan karena Flutter SDK tidak terpasang di laptop pengembang. Belum dicek visual di browser dan perangkat Android. Reviewer belum ditunjuk.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** tetap REVIEW setelah tes Flutter lulus
+- **Saran pesan commit (tidak dijalankan):** `feat(US-33): add searchable customer list to manual COD on web and Android`
+
 ### [US-23] — Login staf (kasir/kurir) di aplikasi Android
 - **Tanggal:** 20 Desember 2026
 - **Story/Task:** US-23 / Task 5 & Task 6, branch `feature/US-23-login-staf-android`

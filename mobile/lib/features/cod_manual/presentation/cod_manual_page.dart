@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../walkin/domain/katalog_produk.dart' show formatRupiah;
 import '../domain/cod_pesanan.dart';
 import 'cod_manual_controller.dart';
+import 'daftar_pelanggan_controller.dart';
 
 /// Halaman input pesanan COD manual untuk Kasir Android (US-25).
 ///
@@ -97,6 +98,43 @@ class _CodManualPageState extends State<CodManualPage> {
     _alamatController.text = data.alamat;
   }
 
+  void _pilihModePelanggan(ModeInputPelanggan mode) {
+    if (widget.controller.pilihModePelanggan(mode)) {
+      _noHpController.clear();
+      _namaController.clear();
+      _alamatController.clear();
+    }
+  }
+
+  Future<void> _bukaDaftarPelanggan() async {
+    FocusScope.of(context).unfocus();
+    final hasil = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _DaftarPelangganSheet(
+        controller: widget.controller.buatDaftarPelangganController(),
+      ),
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (hasil is PelangganDaftarItem) {
+      _noHpController.text = hasil.noHp;
+      _namaController.text = hasil.nama;
+      _alamatController.text = hasil.alamat;
+      widget.controller.pilihPelanggan(hasil);
+    } else if (hasil == _DaftarPelangganSheet.tambahBaru) {
+      _pilihModePelanggan(ModeInputPelanggan.baru);
+    }
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final berhasil = await widget.controller.simpan(
@@ -148,6 +186,8 @@ class _CodManualPageState extends State<CodManualPage> {
                   onCariPressed: () => _cariPelanggan(hanyaJikaBerubah: false),
                   onTerapkanData: _terapkanKonfirmasiPelanggan,
                   onPertahankanIsian: controller.tolakKonfirmasiPelanggan,
+                  onPilihMode: _pilihModePelanggan,
+                  onBukaDaftar: _bukaDaftarPelanggan,
                 ),
                 const SizedBox(height: 16),
                 if (controller.isLoadingKatalog && controller.katalog.isEmpty)
@@ -324,6 +364,8 @@ class _DataPemesanCard extends StatelessWidget {
     required this.onCariPressed,
     required this.onTerapkanData,
     required this.onPertahankanIsian,
+    required this.onPilihMode,
+    required this.onBukaDaftar,
   });
 
   final TextEditingController noHpController;
@@ -335,11 +377,15 @@ class _DataPemesanCard extends StatelessWidget {
   final VoidCallback onCariPressed;
   final VoidCallback onTerapkanData;
   final VoidCallback onPertahankanIsian;
+  final ValueChanged<ModeInputPelanggan> onPilihMode;
+  final VoidCallback onBukaDaftar;
 
   @override
   Widget build(BuildContext context) {
     final enabled = !controller.isSubmitting;
     final pending = controller.pendingConfirmationPelanggan;
+    final modeBaru = controller.modePelanggan == ModeInputPelanggan.baru;
+    final terpilih = controller.pelangganTerpilih;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -353,219 +399,660 @@ class _DataPemesanCard extends StatelessWidget {
         children: [
           const _SectionLabel(text: 'DATA PEMESAN & ALAMAT ANTAR'),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('cod-no-hp-field'),
-                  controller: noHpController,
-                  focusNode: noHpFocusNode,
-                  enabled: enabled,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  onChanged: controller.onNoHpChanged,
-                  onSubmitted: (_) => onCariPressed(),
-                  decoration: InputDecoration(
-                    labelText: 'Nomor Telepon / WhatsApp *',
-                    hintText: 'Contoh: 081234567890',
-                    prefixIcon: const Icon(Icons.phone_outlined),
-                    errorText: fieldErrors['no_hp_pemesan'],
+          _ModePelangganToggle(
+            mode: controller.modePelanggan,
+            enabled: enabled,
+            onPilih: onPilihMode,
+          ),
+          const SizedBox(height: 12),
+          if (modeBaru) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('cod-no-hp-field'),
+                    controller: noHpController,
+                    focusNode: noHpFocusNode,
+                    enabled: enabled,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    onChanged: controller.onNoHpChanged,
+                    onSubmitted: (_) => onCariPressed(),
+                    decoration: InputDecoration(
+                      labelText: 'Nomor Telepon / WhatsApp *',
+                      hintText: 'Contoh: 081234567890',
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                      errorText: fieldErrors['no_hp_pemesan'],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                height: 52,
-                child: OutlinedButton(
-                  key: const Key('cod-cari-pelanggan-button'),
-                  onPressed:
-                      enabled && !controller.isLookingUpPelanggan
-                          ? onCariPressed
-                          : null,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    backgroundColor: AppColors.primarySoft,
-                    side: const BorderSide(color: AppColors.primary),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    key: const Key('cod-cari-pelanggan-button'),
+                    onPressed:
+                        enabled && !controller.isLookingUpPelanggan
+                            ? onCariPressed
+                            : null,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      backgroundColor: AppColors.primarySoft,
+                      side: const BorderSide(color: AppColors.primary),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                  ),
-                  child: controller.isLookingUpPelanggan
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.primary,
+                    child: controller.isLookingUpPelanggan
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primary,
+                            ),
+                          )
+                        : const Text(
+                            'Cari',
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
-                        )
-                      : const Text(
-                          'Cari',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            if (controller.isLookingUpPelanggan) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Mencari data pelanggan…',
+                key: Key('cod-lookup-loading'),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ] else if (controller.lookupError != null) ...[
+              const SizedBox(height: 8),
+              _InlineBanner(
+                key: const Key('cod-lookup-error-banner'),
+                message: controller.lookupError!,
+                tone: _BannerTone.danger,
+              ),
+            ] else if (controller.statusPelanggan ==
+                StatusLookupPelanggan.ditemukan) ...[
+              const SizedBox(height: 8),
+              const _InlineBanner(
+                key: Key('cod-pelanggan-ditemukan'),
+                message:
+                    'Pelanggan ditemukan. Pastikan nama dan alamat masih sesuai.',
+                tone: _BannerTone.success,
+              ),
+            ] else if (controller.statusPelanggan ==
+                StatusLookupPelanggan.baru) ...[
+              const SizedBox(height: 8),
+              const _InlineBanner(
+                key: Key('cod-pelanggan-baru'),
+                message:
+                    'Nomor baru. Datanya otomatis tersimpan bersama pesanan ini.',
+                tone: _BannerTone.info,
+              ),
+            ],
+            if (pending != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                key: const Key('cod-konfirmasi-timpa-banner'),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.warningSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.warning.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.help_outline_rounded,
+                          size: 18,
+                          color: AppColors.warning,
                         ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Timpa isian nama & alamat dengan data tersimpan?',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.warning,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Nama: ${pending.nama}\nAlamat: ${pending.alamat}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.ink,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            key: const Key('cod-pertahankan-isian-button'),
+                            onPressed: enabled ? onPertahankanIsian : null,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              foregroundColor: AppColors.ink,
+                              side: const BorderSide(color: AppColors.outline),
+                              backgroundColor: AppColors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text(
+                              'Pertahankan Isian',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton(
+                            key: const Key('cod-terapkan-data-button'),
+                            onPressed: enabled ? onTerapkanData : null,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              backgroundColor: AppColors.primary,
+                            ),
+                            child: const Text(
+                              'Terapkan Data',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
-          ),
-          if (controller.isLookingUpPelanggan) ...[
-            const SizedBox(height: 8),
-            const Text(
-              'Mencari data pelanggan…',
-              key: Key('cod-lookup-loading'),
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
+          ] else if (terpilih == null) ...[
+            _TombolBukaDaftar(
+              enabled: enabled,
+              onTap: onBukaDaftar,
             ),
-          ] else if (controller.lookupError != null) ...[
-            const SizedBox(height: 8),
-            _InlineBanner(
-              key: const Key('cod-lookup-error-banner'),
-              message: controller.lookupError!,
-              tone: _BannerTone.danger,
+            if (fieldErrors['no_hp_pemesan'] != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                fieldErrors['no_hp_pemesan']!,
+                key: const Key('cod-error-pilih-pelanggan'),
+                style: const TextStyle(fontSize: 12, color: AppColors.danger),
+              ),
+            ],
+          ] else
+            _PelangganTerpilihCard(
+              pelanggan: terpilih,
+              enabled: enabled,
+              onGanti: onBukaDaftar,
             ),
-          ] else if (controller.statusPelanggan ==
-              StatusLookupPelanggan.ditemukan) ...[
-            const SizedBox(height: 8),
-            const _InlineBanner(
-              key: Key('cod-pelanggan-ditemukan'),
-              message:
-                  'Pelanggan ditemukan. Pastikan nama dan alamat masih sesuai.',
-              tone: _BannerTone.success,
+          if (modeBaru || terpilih != null) ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('cod-nama-field'),
+              controller: namaController,
+              enabled: enabled,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => controller.onNamaChanged(),
+              decoration: InputDecoration(
+                labelText: 'Nama Pemesan *',
+                hintText: 'Contoh: Ibu Siti / Pak Budi',
+                prefixIcon: const Icon(Icons.person_outline),
+                errorText: fieldErrors['nama_pemesan'],
+              ),
             ),
-          ] else if (controller.statusPelanggan ==
-              StatusLookupPelanggan.baru) ...[
-            const SizedBox(height: 8),
-            const _InlineBanner(
-              key: Key('cod-pelanggan-baru'),
-              message:
-                  'Nomor baru. Datanya otomatis tersimpan bersama pesanan ini.',
-              tone: _BannerTone.info,
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('cod-alamat-field'),
+              controller: alamatController,
+              enabled: enabled,
+              minLines: 2,
+              maxLines: 3,
+              keyboardType: TextInputType.streetAddress,
+              onChanged: (_) => controller.onAlamatChanged(),
+              decoration: InputDecoration(
+                labelText: 'Alamat Lengkap Pengantaran *',
+                hintText:
+                    'Contoh: Jl. Merpati No. 12, RT 02/RW 04 (Depan Musholla)',
+                prefixIcon: const Icon(Icons.location_on_outlined),
+                alignLabelWithHint: true,
+                errorText: fieldErrors['alamat_antar'],
+              ),
             ),
           ],
-          if (pending != null) ...[
-            const SizedBox(height: 10),
-            Container(
-              key: const Key('cod-konfirmasi-timpa-banner'),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.warningSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.warning.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+    );
+  }
+}
+
+class _ModePelangganToggle extends StatelessWidget {
+  const _ModePelangganToggle({
+    required this.mode,
+    required this.enabled,
+    required this.onPilih,
+  });
+
+  final ModeInputPelanggan mode;
+  final bool enabled;
+  final ValueChanged<ModeInputPelanggan> onPilih;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tombol(ModeInputPelanggan nilai, String label, IconData ikon) {
+      final aktif = mode == nilai;
+      return Expanded(
+        child: Material(
+          color: aktif ? AppColors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          elevation: aktif ? 1 : 0,
+          child: InkWell(
+            key: Key('cod-mode-${nilai.name}'),
+            borderRadius: BorderRadius.circular(10),
+            onTap: enabled ? () => onPilih(nilai) : null,
+            child: SizedBox(
+              height: 44,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.help_outline_rounded,
-                        size: 18,
-                        color: AppColors.warning,
-                      ),
-                      SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Timpa isian nama & alamat dengan data tersimpan?',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.warning,
-                          ),
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    ikon,
+                    size: 18,
+                    color: aktif ? AppColors.primary : AppColors.muted,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(width: 6),
                   Text(
-                    'Nama: ${pending.nama}\nAlamat: ${pending.alamat}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.ink,
-                      height: 1.35,
+                    label,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: aktif ? AppColors.primary : AppColors.muted,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const Key('cod-pertahankan-isian-button'),
-                          onPressed: enabled ? onPertahankanIsian : null,
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            foregroundColor: AppColors.ink,
-                            side: const BorderSide(color: AppColors.outline),
-                            backgroundColor: AppColors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: const Text(
-                            'Pertahankan Isian',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: FilledButton(
-                          key: const Key('cod-terapkan-data-button'),
-                          onPressed: enabled ? onTerapkanData : null,
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            backgroundColor: AppColors.primary,
-                          ),
-                          child: const Text(
-                            'Terapkan Data',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('cod-nama-field'),
-            controller: namaController,
-            enabled: enabled,
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => controller.onNamaChanged(),
-            decoration: InputDecoration(
-              labelText: 'Nama Pemesan *',
-              hintText: 'Contoh: Ibu Siti / Pak Budi',
-              prefixIcon: const Icon(Icons.person_outline),
-              errorText: fieldErrors['nama_pemesan'],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          tombol(
+            ModeInputPelanggan.daftar,
+            'Pilih Pelanggan',
+            Icons.people_alt_outlined,
+          ),
+          const SizedBox(width: 4),
+          tombol(
+            ModeInputPelanggan.baru,
+            'Pelanggan Baru',
+            Icons.person_add_alt_1_outlined,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TombolBukaDaftar extends StatelessWidget {
+  const _TombolBukaDaftar({required this.enabled, required this.onTap});
+
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      key: const Key('cod-buka-daftar-pelanggan'),
+      onPressed: enabled ? onTap : null,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(double.infinity, 52),
+        foregroundColor: AppColors.muted,
+        side: const BorderSide(color: AppColors.line),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.search, size: 20),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Cari & pilih pelanggan tersimpan…',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('cod-alamat-field'),
-            controller: alamatController,
-            enabled: enabled,
-            minLines: 2,
-            maxLines: 3,
-            keyboardType: TextInputType.streetAddress,
-            onChanged: (_) => controller.onAlamatChanged(),
-            decoration: InputDecoration(
-              labelText: 'Alamat Lengkap Pengantaran *',
-              hintText:
-                  'Contoh: Jl. Merpati No. 12, RT 02/RW 04 (Depan Musholla)',
-              prefixIcon: const Icon(Icons.location_on_outlined),
-              alignLabelWithHint: true,
-              errorText: fieldErrors['alamat_antar'],
+          Icon(Icons.chevron_right, size: 20),
+        ],
+      ),
+    );
+  }
+}
+
+class _PelangganTerpilihCard extends StatelessWidget {
+  const _PelangganTerpilihCard({
+    required this.pelanggan,
+    required this.enabled,
+    required this.onGanti,
+  });
+
+  final PelangganDaftarItem pelanggan;
+  final bool enabled;
+  final VoidCallback onGanti;
+
+  @override
+  Widget build(BuildContext context) {
+    final inisial = pelanggan.nama.isEmpty
+        ? '?'
+        : pelanggan.nama.substring(0, 1).toUpperCase();
+
+    return Container(
+      key: const Key('cod-pelanggan-terpilih'),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.white,
+            child: Text(
+              inisial,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
             ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pelanggan.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                Text(
+                  formatNomorTampil(pelanggan.noHp),
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: const Key('cod-ganti-pelanggan'),
+            onPressed: enabled ? onGanti : null,
+            child: const Text('Ganti'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Panel bawah berisi daftar semua pelanggan tersimpan. Menutup dengan [PelangganDaftarItem]
+/// yang dipilih, atau [tambahBaru] bila kasir ingin mengetik pelanggan baru.
+class _DaftarPelangganSheet extends StatefulWidget {
+  const _DaftarPelangganSheet({required this.controller});
+
+  static const String tambahBaru = 'tambah-baru';
+
+  final DaftarPelangganController controller;
+
+  @override
+  State<_DaftarPelangganSheet> createState() => _DaftarPelangganSheetState();
+}
+
+class _DaftarPelangganSheetState extends State<_DaftarPelangganSheet> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.muatAwal();
+  }
+
+  @override
+  void dispose() {
+    widget.controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tinggi = MediaQuery.sizeOf(context).height * 0.85;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SizedBox(
+        height: tinggi,
+        child: ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) {
+            final daftar = widget.controller;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 8, 4),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Pilih Pelanggan',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.deep,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Tutup',
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Semua pelanggan tersimpan dari seluruh cabang.',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextField(
+                    key: const Key('cod-cari-pelanggan-field'),
+                    onChanged: daftar.ubahCari,
+                    textInputAction: TextInputAction.search,
+                    decoration: const InputDecoration(
+                      hintText: 'Cari nama atau nomor HP…',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                ),
+                Expanded(child: _isiDaftar(context, daftar)),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _isiDaftar(BuildContext context, DaftarPelangganController daftar) {
+    if (daftar.items.isEmpty && daftar.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (daftar.items.isEmpty && daftar.error != null) {
+      return _PesanDaftar(
+        key: const Key('cod-daftar-pelanggan-error'),
+        pesan: daftar.error!,
+        labelTombol: 'Coba Lagi',
+        ikonTombol: Icons.refresh,
+        onTombol: daftar.muatAwal,
+      );
+    }
+
+    if (daftar.items.isEmpty) {
+      return _PesanDaftar(
+        key: const Key('cod-daftar-pelanggan-kosong'),
+        pesan: daftar.cari.isEmpty
+            ? 'Belum ada pelanggan tersimpan.'
+            : 'Tidak ada pelanggan yang cocok dengan pencarian.',
+        labelTombol: 'Tambah Pelanggan Baru',
+        ikonTombol: Icons.person_add_alt_1_outlined,
+        onTombol: () =>
+            Navigator.of(context).pop(_DaftarPelangganSheet.tambahBaru),
+      );
+    }
+
+    final adaFooter = daftar.adaBerikutnya || daftar.error != null;
+
+    return ListView.separated(
+      key: const Key('cod-daftar-pelanggan'),
+      padding: const EdgeInsets.only(bottom: 16),
+      itemCount: daftar.items.length + (adaFooter ? 1 : 0),
+      separatorBuilder: (_, _) =>
+          const Divider(height: 1, color: AppColors.line),
+      itemBuilder: (context, index) {
+        if (index == daftar.items.length) {
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Center(
+              child: daftar.isLoading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : TextButton(
+                      key: const Key('cod-muat-lebih-banyak'),
+                      onPressed: daftar.muatLagi,
+                      child: Text(
+                        daftar.error != null
+                            ? 'Gagal memuat. Coba lagi'
+                            : 'Muat lebih banyak',
+                      ),
+                    ),
+            ),
+          );
+        }
+
+        final item = daftar.items[index];
+        final keterangan = item.alamat.isEmpty
+            ? formatNomorTampil(item.noHp)
+            : '${formatNomorTampil(item.noHp)} · ${item.alamat}';
+
+        return InkWell(
+          key: Key('cod-pelanggan-item-${item.id}'),
+          onTap: () => Navigator.of(context).pop(item),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  keterangan,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PesanDaftar extends StatelessWidget {
+  const _PesanDaftar({
+    super.key,
+    required this.pesan,
+    required this.labelTombol,
+    required this.ikonTombol,
+    required this.onTombol,
+  });
+
+  final String pesan;
+  final String labelTombol;
+  final IconData ikonTombol;
+  final VoidCallback onTombol;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            pesan,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onTombol,
+            icon: Icon(ikonTombol, size: 18),
+            label: Text(labelTombol),
           ),
         ],
       ),
