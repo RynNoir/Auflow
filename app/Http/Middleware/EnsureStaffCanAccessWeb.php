@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Menjaga batas website staf:
  * - sesi staf yang tidak lagi berhak (nonaktif, Admin Cabang/Kasir tanpa cabang) dikeluarkan ke halaman masuk;
  * - Kurir hanya boleh membuka halaman kurir dan pengaturan akunnya; halaman staf lain diarahkan ke akses ditolak;
+ * - Kasir tidak punya dasbor, jadi `/dashboard` (tujuan bawaan setelah login) diarahkan ke halaman Transaksi;
  * - pelanggan (guard `pelanggan`) yang membuka area staf mendapat 403.
  */
 class EnsureStaffCanAccessWeb
@@ -49,6 +50,10 @@ class EnsureStaffCanAccessWeb
             if (! $request->is(self::PATH_KURIR)) {
                 return redirect()->route('akses-ditolak');
             }
+        }
+
+        if ($staff instanceof User && $staff->role === Role::Kasir && $request->routeIs('dashboard')) {
+            return redirect()->route('kasir.transaksi');
         }
 
         if (! $staff && Auth::guard('pelanggan')->check()) {

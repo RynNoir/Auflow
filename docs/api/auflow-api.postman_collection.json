@@ -254,6 +254,48 @@
           "response": []
         },
         {
+          "name": "Daftar Pelanggan (Khusus Kasir)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/pelanggan/daftar?cari=siti&halaman=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pelanggan",
+                "daftar"
+              ],
+              "query": [
+                {
+                  "key": "cari",
+                  "value": "siti"
+                },
+                {
+                  "key": "halaman",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Daftar semua pelanggan bernomor HP dari semua cabang untuk dipilih di form COD manual. `cari` (opsional) mencocokkan nama atau potongan nomor HP; `halaman` mulai dari 1, 10 baris per halaman. Setiap baris berisi `id`, `nama`, `no_hp` (format 08...), dan `alamat`; nama dan alamat akun yang nomornya belum dikonfirmasi diambil dari pesanan staf terakhir. `meta` berisi `halaman`, `halaman_terakhir`, `per_halaman`, dan `total`."
+          },
+          "response": []
+        },
+        {
           "name": "Simpan Pesanan COD Manual (Khusus Kasir)",
           "request": {
             "method": "POST",

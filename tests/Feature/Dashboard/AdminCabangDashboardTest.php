@@ -78,11 +78,7 @@ class AdminCabangDashboardTest extends TestCase
 
         $this->actingAs($kasir)
             ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('Ringkasan cabang Anda')
-            ->assertSeeHtml('data-test="pesan-cabang-tidak-aktif"')
-            ->assertDontSeeHtml('data-test="dashboard-cabang-card"')
-            ->assertDontSee('Buka dashboard cabang');
+            ->assertRedirect(route('kasir.transaksi'));
     }
 
     // ─── Dashboard /dashboard/cabang/{cabang} — Admin Cabang ────────────
@@ -236,26 +232,16 @@ class AdminCabangDashboardTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_kasir_tidak_melihat_menu_dasbor_cabang_di_sidebar(): void
+    public function test_kasir_tidak_melihat_menu_dasbor_di_sidebar(): void
     {
         $cabang = Cabang::factory()->create(['is_active' => true]);
         $kasir = User::factory()->kasir()->for($cabang)->create();
 
         $this->actingAs($kasir)
-            ->get(route('dashboard'))
+            ->get(route('kasir.transaksi'))
             ->assertOk()
+            ->assertDontSee('href="'.route('dashboard').'"', false)
             ->assertDontSee('Dasbor Cabang');
-    }
-
-    public function test_kasir_tidak_melihat_tautan_buka_dashboard_cabang_di_placeholder(): void
-    {
-        $cabang = Cabang::factory()->create(['is_active' => true]);
-        $kasir = User::factory()->kasir()->for($cabang)->create();
-
-        $this->actingAs($kasir)
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertDontSee('Buka dashboard cabang');
     }
 
     // ─── Kurir ───────────────────────────────────────────────────────────
