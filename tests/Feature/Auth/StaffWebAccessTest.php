@@ -36,7 +36,7 @@ class StaffWebAccessTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_kasir_can_log_in(): void
+    public function test_kasir_can_log_in_and_lands_on_transactions(): void
     {
         $user = User::factory()->kasir()->create();
 
@@ -45,6 +45,27 @@ class StaffWebAccessTest extends TestCase
             ->assertRedirect(route('dashboard', absolute: false));
 
         $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertRedirect(route('kasir.transaksi'));
+    }
+
+    public function test_staff_login_ignores_a_customer_page_opened_before_login(): void
+    {
+        $user = User::factory()->kasir()->create();
+
+        $this->get(route('pelanggan.pesan'))->assertRedirect(route('customer.login'));
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_staff_login_still_returns_to_the_staff_page_opened_before_login(): void
+    {
+        $user = User::factory()->kasir()->create();
+
+        $this->get(route('kasir.pesanan-cod'))->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('kasir.pesanan-cod'));
     }
 
     public function test_kurir_can_log_in_and_lands_on_own_tasks(): void
@@ -207,7 +228,7 @@ class StaffWebAccessTest extends TestCase
     public function test_admin_layout_shows_no_placeholder_status_elements(): void
     {
         $this->actingAs(User::factory()->kasir()->create())
-            ->get(route('dashboard'))
+            ->get(route('kasir.transaksi'))
             ->assertOk()
             ->assertDontSee('Terminal Kasir')
             ->assertDontSee('Status Depot')

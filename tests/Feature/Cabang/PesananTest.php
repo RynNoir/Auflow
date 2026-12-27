@@ -130,7 +130,7 @@ class PesananTest extends TestCase
     {
         $url = 'href="'.route('cabang.pesanan').'"';
 
-        $this->actingAs(User::factory()->kasir()->create())->get(route('dashboard'))->assertSee($url, false);
+        $this->actingAs(User::factory()->kasir()->create())->get(route('kasir.transaksi'))->assertSee($url, false);
         $this->actingAs(User::factory()->adminCabang()->create())->get(route('dashboard'))->assertSee($url, false);
         $this->actingAs(User::factory()->superAdmin()->create())->get(route('dashboard'))->assertDontSee($url, false);
     }

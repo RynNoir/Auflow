@@ -189,7 +189,7 @@ class DaftarTransaksiTest extends TestCase
 
         // Kasir melihat menu Transaksi
         $this->actingAs($kasir)
-            ->get(route('dashboard'))
+            ->get(route('kasir.transaksi'))
             ->assertOk()
             ->assertSee(route('cabang.transaksi'));
 

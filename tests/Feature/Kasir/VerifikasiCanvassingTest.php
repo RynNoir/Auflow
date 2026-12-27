@@ -58,7 +58,7 @@ class VerifikasiCanvassingTest extends TestCase
         $superAdmin = User::factory()->superAdmin()->create();
 
         $this->actingAs($kasir)
-            ->get(route('dashboard'))
+            ->get(route('kasir.transaksi'))
             ->assertOk()
             ->assertSee(route('kasir.canvassing'))
             ->assertSee('Verifikasi Pembayaran');

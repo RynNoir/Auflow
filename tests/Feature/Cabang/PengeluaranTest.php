@@ -378,7 +378,7 @@ class PengeluaranTest extends TestCase
         $tautan = 'href="'.route('cabang.pengeluaran').'"';
 
         $this->actingAs(User::factory()->adminCabang()->create())->get(route('dashboard'))->assertSee($tautan, false);
-        $this->actingAs(User::factory()->kasir()->create())->get(route('dashboard'))->assertDontSee($tautan, false);
+        $this->actingAs(User::factory()->kasir()->create())->get(route('kasir.transaksi'))->assertDontSee($tautan, false);
         $this->actingAs(User::factory()->superAdmin()->create())->get(route('dashboard'))->assertDontSee($tautan, false);
     }
 
