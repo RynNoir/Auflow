@@ -42,6 +42,44 @@ class ApiClient {
     return Uri.parse('$_baseUrl$normalizedPath');
   }
 
+  /// Sesuaikan URL media (mis. QR cabang) agar path relatif atau host lokal
+  /// (`localhost` / `127.0.0.1` / `10.0.2.2`) mengikuti host `baseUrl` klien.
+  String resolveMediaUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) {
+      return trimmed;
+    }
+
+    final targetUri = Uri.tryParse(trimmed);
+    if (targetUri == null) {
+      return trimmed;
+    }
+
+    if (!targetUri.hasScheme) {
+      return buildUri(trimmed).toString();
+    }
+
+    final baseUri = Uri.tryParse(_baseUrl);
+    if (baseUri == null || baseUri.host.isEmpty) {
+      return trimmed;
+    }
+
+    const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+    if (!localHosts.contains(targetUri.host)) {
+      return trimmed;
+    }
+
+    return Uri(
+      scheme: baseUri.scheme,
+      userInfo: targetUri.userInfo,
+      host: baseUri.host,
+      port: baseUri.hasPort ? baseUri.port : null,
+      path: targetUri.path,
+      query: targetUri.hasQuery ? targetUri.query : null,
+      fragment: targetUri.hasFragment ? targetUri.fragment : null,
+    ).toString();
+  }
+
   Future<Map<String, dynamic>> get(
     String path, {
     String? bearerToken,
