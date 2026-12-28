@@ -196,7 +196,7 @@ class PesananTest extends TestCase
             ->assertSet('tab', 'aktif');
     }
 
-    public function test_running_orders_start_from_oldest_and_finished_orders_from_newest(): void
+    public function test_running_and_finished_orders_start_from_newest(): void
     {
         $cabang = Cabang::factory()->create();
         $aktifLama = $this->pesanan($cabang, StatusTransaksi::Diproses);
@@ -206,7 +206,7 @@ class PesananTest extends TestCase
         $this->actingAs(User::factory()->kasir()->for($cabang)->create());
 
         $halaman = Livewire::test('pages::cabang.pesanan');
-        $this->assertSame([$aktifLama->id, $aktifBaru->id], collect($halaman->instance()->pesananList->items())->pluck('id')->all());
+        $this->assertSame([$aktifBaru->id, $aktifLama->id], collect($halaman->instance()->pesananList->items())->pluck('id')->all());
 
         $halaman->set('tab', 'selesai');
         $this->assertSame([$selesaiBaru->id, $selesaiLama->id], collect($halaman->instance()->pesananList->items())->pluck('id')->all());

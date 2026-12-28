@@ -67,6 +67,20 @@ class TugasTest extends TestCase
             ->assertSeeHtml('data-test="tugas-kosong"');
     }
 
+    public function test_active_tasks_are_ordered_from_newest(): void
+    {
+        $kurir = User::factory()->kurir()->create();
+        $tugasLama = $this->tugas($kurir, StatusTransaksi::Diproses);
+        $tugasBaru = $this->tugas($kurir, StatusTransaksi::Diproses);
+
+        $halaman = Livewire::actingAs($kurir)->test('pages::kurir.tugas');
+
+        $this->assertSame(
+            [$tugasBaru->id, $tugasLama->id],
+            collect($halaman->instance()->tugasList->items())->pluck('id')->all()
+        );
+    }
+
     public function test_courier_advances_task_and_customer_is_notified(): void
     {
         $kurir = User::factory()->kurir()->create();

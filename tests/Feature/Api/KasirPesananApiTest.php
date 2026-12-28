@@ -45,12 +45,12 @@ class KasirPesananApiTest extends TestCase
             ->assertJsonPath('meta.jumlah_aktif', 2)
             ->assertJsonPath('meta.jumlah_belum_ada_kurir', 1)
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.id', $diproses->id)
-            ->assertJsonPath('data.0.kurir', null)
-            ->assertJsonPath('data.0.bisa_tugaskan_kurir', true)
-            ->assertJsonPath('data.1.id', $diantar->id)
-            ->assertJsonPath('data.1.kurir.nama', 'Budi Kurir')
-            ->assertJsonPath('data.1.bisa_tugaskan_kurir', false);
+            ->assertJsonPath('data.0.id', $diantar->id)
+            ->assertJsonPath('data.0.kurir.nama', 'Budi Kurir')
+            ->assertJsonPath('data.0.bisa_tugaskan_kurir', false)
+            ->assertJsonPath('data.1.id', $diproses->id)
+            ->assertJsonPath('data.1.kurir', null)
+            ->assertJsonPath('data.1.bisa_tugaskan_kurir', true);
 
         $this->withToken($token)->getJson('/api/v1/kasir/pesanan?tab=riwayat')
             ->assertOk()
