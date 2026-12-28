@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -40,6 +41,60 @@ class ApiClient {
   Uri buildUri(String path) {
     final normalizedPath = path.startsWith('/') ? path : '/$path';
     return Uri.parse('$_baseUrl$normalizedPath');
+  }
+
+  /// Normalisasi URL media dari server (mis. `qr_url`) agar `localhost`/`127.0.0.1`
+  /// mengikuti host `baseUrl` saat berjalan di Android Emulator (`10.0.2.2`).
+  String resolveMediaUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) {
+      return trimmed;
+    }
+
+    if (trimmed.startsWith('/')) {
+      return buildUri(trimmed).toString();
+    }
+
+    final parsed = Uri.tryParse(trimmed);
+    final base = Uri.tryParse(_baseUrl);
+    if (parsed == null || base == null || !parsed.hasScheme) {
+      return trimmed;
+    }
+
+    const loopbackHosts = {'localhost', '127.0.0.1', '::1'};
+    if (loopbackHosts.contains(parsed.host) &&
+        !loopbackHosts.contains(base.host)) {
+      return parsed
+          .replace(
+            scheme: base.scheme,
+            host: base.host,
+            port: base.hasPort ? base.port : null,
+          )
+          .toString();
+    }
+
+    return trimmed;
+  }
+
+  /// Ambil bytes gambar QR statis cabang via endpoint API base64 JSON agar
+  /// terhindar dari koneksi terputus saat server PHP dev mengirim file statis.
+  Future<Uint8List?> fetchCabangQrBytes({required String bearerToken}) async {
+    final payload = await get('/api/v1/cabang/qr', bearerToken: bearerToken);
+    final rawData = payload['data'];
+    if (rawData is! Map<String, dynamic>) {
+      return null;
+    }
+
+    final rawBase64 = rawData['base64'];
+    if (rawBase64 is! String || rawBase64.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      return base64Decode(rawBase64);
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<Map<String, dynamic>> get(

@@ -86,6 +86,7 @@ class _KurirTugasPageState extends State<KurirTugasPage> {
       builder: (dialogContext) => _KonfirmasiSelesaiDialog(
         tugas: tugas,
         qrUrl: widget.controller.qrUrl,
+        qrBytes: widget.controller.qrBytes,
       ),
     );
 
@@ -852,10 +853,12 @@ class _KonfirmasiSelesaiDialog extends StatefulWidget {
   const _KonfirmasiSelesaiDialog({
     required this.tugas,
     this.qrUrl,
+    this.qrBytes,
   });
 
   final KurirTugas tugas;
   final String? qrUrl;
+  final Uint8List? qrBytes;
 
   @override
   State<_KonfirmasiSelesaiDialog> createState() =>
@@ -869,6 +872,7 @@ class _KonfirmasiSelesaiDialogState extends State<_KonfirmasiSelesaiDialog> {
   Widget build(BuildContext context) {
     final isQr = widget.tugas.metodeBayar == 'qr';
     final qrUrl = widget.qrUrl;
+    final qrBytes = widget.qrBytes;
 
     return AlertDialog(
       key: const Key('dialog-konfirmasi-selesai'),
@@ -921,7 +925,7 @@ class _KonfirmasiSelesaiDialogState extends State<_KonfirmasiSelesaiDialog> {
             ),
             if (isQr) ...[
               const SizedBox(height: 12),
-              if (qrUrl != null && qrUrl.isNotEmpty)
+              if (qrBytes != null || (qrUrl != null && qrUrl.isNotEmpty))
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -940,17 +944,40 @@ class _KonfirmasiSelesaiDialogState extends State<_KonfirmasiSelesaiDialog> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Image.network(
-                        qrUrl,
-                        key: const Key('dialog-qr-image'),
-                        height: 180,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Text(
-                          'Gambar QR cabang belum dapat dimuat.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: AppColors.muted),
+                      if (qrBytes != null)
+                        Image.memory(
+                          qrBytes,
+                          key: const Key('dialog-qr-image'),
+                          height: 180,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, error, _) {
+                            debugPrint('Gagal decode QR cabang (bytes=${qrBytes.length}): $error');
+                            return const Text(
+                              'Gambar QR cabang belum dapat dimuat.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 12, color: AppColors.muted),
+                            );
+                          },
+                        )
+                      else
+                        Image.network(
+                          qrUrl!,
+                          key: const Key('dialog-qr-image'),
+                          height: 180,
+                          fit: BoxFit.contain,
+                          headers: const {
+                            'Connection': 'close',
+                            'Accept-Encoding': 'identity',
+                          },
+                          errorBuilder: (_, error, _) {
+                            debugPrint('Gagal memuat QR cabang ($qrUrl): $error');
+                            return const Text(
+                              'Gambar QR cabang belum dapat dimuat.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 12, color: AppColors.muted),
+                            );
+                          },
                         ),
-                      ),
                     ],
                   ),
                 )
