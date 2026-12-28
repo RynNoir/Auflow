@@ -301,12 +301,12 @@ class extends Component {
     }
 }; ?>
 
-<div class="py-8 sm:py-12">
+<div class="py-4 sm:py-10">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
 
         {{-- JIKA PESANAN BERHASIL (KARTU KONFIRMASI ELEGAN) --}}
         @if ($pesananBerhasil !== null)
-            <div class="mx-auto max-w-xl rounded-3xl border border-success/30 bg-white p-6 sm:p-8 shadow-card" data-test="konfirmasi-berhasil">
+            <div class="glass-card mx-auto max-w-xl rounded-[2rem] border-success/30 p-6 sm:p-8" data-test="konfirmasi-berhasil">
                 <div class="text-center">
                     <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-success-soft text-success mb-3 shadow-2xs">
                         <flux:icon.check variant="mini" class="size-7" />
@@ -422,7 +422,7 @@ class extends Component {
                     <div class="lg:col-span-7 space-y-6">
 
                         {{-- KARTU 1: PILIHAN GALON & JUMLAH --}}
-                        <div class="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+                        <div class="glass-card rounded-[2rem] p-6">
                             <div class="flex items-center justify-between pb-4 border-b border-line mb-5">
                                 <div class="flex items-center gap-2.5">
                                     <div class="flex size-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
@@ -433,11 +433,11 @@ class extends Component {
                                 <span class="text-xs text-muted">{{ __('Maksimal :maks galon', ['maks' => \App\Services\KeranjangService::MAKSIMAL_ONLINE]) }}</span>
                             </div>
 
-                            <x-katalog-produk :katalog="$this->katalog" :keranjang="$keranjang" />
+                            <x-katalog-produk :katalog="$this->katalog" :keranjang="$keranjang" layout="grid" />
                         </div>
 
                         {{-- KARTU 2: TUJUAN PENGANTARAN --}}
-                        <div class="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+                        <div class="glass-card rounded-[2rem] p-6">
                             <div class="flex items-center gap-2.5 pb-4 border-b border-line mb-5">
                                 <div class="flex size-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
                                     <flux:icon.map-pin variant="mini" class="size-4" />
@@ -509,7 +509,7 @@ class extends Component {
                         </div>
 
                         {{-- KARTU 3: METODE PEMBAYARAN SAAT TIBA --}}
-                        <div class="rounded-3xl border border-line bg-white p-6 shadow-2xs">
+                        <div class="glass-card rounded-[2rem] p-6">
                             <div class="flex items-center gap-2.5 pb-4 border-b border-line mb-5">
                                 <div class="flex size-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
                                     <flux:icon.credit-card variant="mini" class="size-4" />
@@ -616,7 +616,7 @@ class extends Component {
                     {{-- ==================== PANEL RINGKASAN STICKY (KANAN) ==================== --}}
                     <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
 
-                        <div class="rounded-3xl border-2 border-primary/20 bg-white p-6 shadow-card">
+                        <div class="glass-card-featured rounded-[2rem] p-6">
                             <div class="flex items-center justify-between pb-4 border-b border-line mb-4">
                                 <h3 class="font-bold text-ink text-sm">{{ __('Ringkasan Pesanan') }}</h3>
                                 <span class="rounded-full bg-success-soft px-2.5 py-0.5 text-[10px] font-bold text-success uppercase">

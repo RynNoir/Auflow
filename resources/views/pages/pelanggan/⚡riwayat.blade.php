@@ -325,11 +325,11 @@ class extends Component {
         @endif
 
         {{-- Navigasi Tab: Pesanan Aktif vs Riwayat Selesai/Batal --}}
-        <div class="flex items-center gap-2 border-b border-line mb-8">
+        <div class="glass-nav-group inline-flex flex-wrap items-center gap-1.5 rounded-full p-1.5 mb-8">
             <button
                 type="button"
                 wire:click="$set('tab', 'aktif')"
-                class="inline-flex items-center gap-2 border-b-2 py-3 px-4 text-sm font-semibold transition cursor-pointer {{ $tab === 'aktif' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink' }}"
+                class="inline-flex items-center gap-2 rounded-full py-2 px-4 text-sm font-semibold transition-all duration-200 cursor-pointer {{ $tab === 'aktif' ? 'glass-nav-pill-active' : 'text-muted hover:text-primary' }}"
                 data-test="tab-aktif"
             >
                 <flux:icon.arrow-path variant="mini" class="size-4 {{ $tab === 'aktif' && $this->pesananAktif->isNotEmpty() ? 'animate-spin text-primary' : '' }}" />
@@ -344,7 +344,7 @@ class extends Component {
             <button
                 type="button"
                 wire:click="$set('tab', 'riwayat')"
-                class="inline-flex items-center gap-2 border-b-2 py-3 px-4 text-sm font-semibold transition cursor-pointer {{ $tab === 'riwayat' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-ink' }}"
+                class="inline-flex items-center gap-2 rounded-full py-2 px-4 text-sm font-semibold transition-all duration-200 cursor-pointer {{ $tab === 'riwayat' ? 'glass-nav-pill-active' : 'text-muted hover:text-primary' }}"
                 data-test="tab-riwayat"
             >
                 <flux:icon.clock variant="mini" class="size-4" />
@@ -368,7 +368,7 @@ class extends Component {
                 @forelse ($this->pesananAktif as $pesanan)
                     <div
                         wire:key="pesanan-aktif-{{ $pesanan->id }}"
-                        class="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-card transition"
+                        class="glass-card rounded-[2rem] p-6 sm:p-8 transition duration-200 hover:shadow-xl"
                         data-test="kartu-pesanan-{{ $pesanan->id }}"
                     >
                         {{-- Baris Atas: Info Pesanan & Badge Status --}}
@@ -577,7 +577,7 @@ class extends Component {
                 @forelse ($this->riwayatPesanan as $pesanan)
                     <div
                         wire:key="riwayat-pesanan-{{ $pesanan->id }}"
-                        class="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-xs"
+                        class="glass-card rounded-[2rem] p-5 sm:p-6 transition duration-200 hover:shadow-xl"
                         data-test="kartu-riwayat-{{ $pesanan->id }}"
                     >
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-line/60">

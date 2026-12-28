@@ -31,7 +31,7 @@ class GoogleAuthTest extends TestCase
 
         $response = $this->get(route('auth.google.callback'));
 
-        $response->assertRedirect(route('home'))
+        $response->assertRedirect(route('pelanggan.pesan'))
             ->assertSessionHas('status', 'Berhasil masuk dengan akun Google!');
 
         $pelanggan = Pelanggan::where('google_id', 'google-id-12345')->firstOrFail();
@@ -53,7 +53,7 @@ class GoogleAuthTest extends TestCase
 
         $this->mockGoogleUser('google-id-existing', 'existing@gmail.com', 'Existing Pelanggan');
 
-        $this->get(route('auth.google.callback'))->assertRedirect(route('home'));
+        $this->get(route('auth.google.callback'))->assertRedirect(route('pelanggan.pesan'));
 
         $this->assertAuthenticatedAs($pelanggan, 'pelanggan');
         $this->assertDatabaseCount('pelanggan', 1);
@@ -82,7 +82,7 @@ class GoogleAuthTest extends TestCase
 
         $this->mockGoogleUser('google-id-staf', 'admin@aufadepot.com', 'Admin Pribadi');
 
-        $this->get(route('auth.google.callback'))->assertRedirect(route('home'));
+        $this->get(route('auth.google.callback'))->assertRedirect(route('pelanggan.pesan'));
 
         $this->assertGuest('web');
         $this->assertSame('admin@aufadepot.com', $staff->fresh()?->email);

@@ -63,7 +63,7 @@ class GoogleAuthController extends Controller
             $request->session()->regenerate();
             $this->buangTujuanAreaLain($request, untukPelanggan: true);
 
-            return redirect()->intended(route('home'));
+            return redirect()->intended(route('pelanggan.pesan'));
         }
 
         if ($email && Pelanggan::where('email', $email)->exists()) {
@@ -80,7 +80,7 @@ class GoogleAuthController extends Controller
         Auth::guard('pelanggan')->login($pelanggan);
         $request->session()->regenerate();
 
-        return redirect()->route('home')->with('status', __('Berhasil masuk dengan akun Google!'));
+        return redirect()->route('pelanggan.pesan')->with('status', __('Berhasil masuk dengan akun Google!'));
     }
 
     private function failed(string $message): RedirectResponse
