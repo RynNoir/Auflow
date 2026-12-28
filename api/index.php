@@ -22,4 +22,9 @@ foreach (['framework/views', 'framework/cache/data', 'framework/sessions', 'logs
 $_ENV['LARAVEL_STORAGE_PATH'] = $storage;
 $_SERVER['LARAVEL_STORAGE_PATH'] = $storage;
 
+// Vercel memanggil file ini sebagai /api/index.php. Tanpa baris ini Laravel menganggap /api sebagai base URL dan
+// memotongnya dari alamat, sehingga /api/v1/auth/login terbaca /v1/auth/login dan semua endpoint aplikasi Android 404.
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 require __DIR__.'/../public/index.php';
