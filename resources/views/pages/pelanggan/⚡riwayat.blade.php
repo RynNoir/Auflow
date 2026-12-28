@@ -588,7 +588,7 @@ class extends Component {
                                     </span>
                                     <span class="text-line">•</span>
                                     <span class="text-xs text-muted">
-                                        {{ $pesanan->tanggal->translatedFormat('d F Y') }}
+                                        {{ $pesanan->created_at?->translatedFormat('d F Y, H:i') ?? $pesanan->tanggal->translatedFormat('d F Y') }}
                                     </span>
                                 </div>
                                 <p class="text-sm font-semibold text-ink mt-0.5">

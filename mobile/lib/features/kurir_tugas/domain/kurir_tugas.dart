@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/waktu_formatter.dart';
 
 /// Tab pemisah daftar tugas pengantaran kurir (sejajar dengan halaman web `kurir.tugas`).
 enum TabTugasKurir {
@@ -143,19 +144,10 @@ class KurirTugas {
   }
 
   /// Ekstrak jam `HH:mm` dari ISO-8601 `created_at` bila tersedia.
-  String? get jamSingkat {
-    if (createdAt == null || createdAt!.isEmpty) {
-      return null;
-    }
-    final parsed = DateTime.tryParse(createdAt!);
-    if (parsed == null) {
-      return null;
-    }
-    final local = parsed.toLocal();
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
-  }
+  String? get jamSingkat => ekstrakJamSingkat(createdAt);
+
+  /// Gabungan tanggal dan jam singkat (`yyyy-MM-dd · HH:mm`).
+  String get waktuRingkas => formatTanggalJam(tanggal, createdAt);
 
   factory KurirTugas.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];

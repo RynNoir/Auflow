@@ -289,15 +289,31 @@ class _PesananCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Manual'}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deep,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Manual'}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.deep,
+                      ),
+                    ),
+                    if (pesanan.waktuRingkas.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        pesanan.waktuRingkas,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
               Container(

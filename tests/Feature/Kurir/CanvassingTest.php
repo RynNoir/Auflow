@@ -11,6 +11,7 @@ use App\Models\Transaksi;
 use App\Models\User;
 use App\Services\CanvassingService;
 use App\Services\VerifikasiCanvassingService;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -220,6 +221,16 @@ class CanvassingTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseCount('transaksi', 0);
+    }
+
+    public function test_catatan_card_displays_recorded_time(): void
+    {
+        $kurir = User::factory()->kurir()->create();
+        $catatan = $this->catatan($kurir, StatusTransaksi::MenungguVerifikasi);
+        $catatan->forceFill(['created_at' => CarbonImmutable::parse('2026-12-28 17:08:00')])->save();
+
+        Livewire::actingAs($kurir)->test('pages::kurir.canvassing')
+            ->assertSee('17:08');
     }
 
     /**

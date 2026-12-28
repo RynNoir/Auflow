@@ -100,6 +100,7 @@ class _KurirCanvassingPageState extends State<KurirCanvassingPage> {
         catatan: catatan,
         hargaSatuan: widget.controller.hargaSatuan,
         qrUrl: widget.controller.qrUrl,
+        qrBytes: widget.controller.qrBytes,
       ),
     );
 
@@ -390,7 +391,10 @@ class _FormCatatCard extends StatelessWidget {
           ),
           if (isQr) ...[
             const SizedBox(height: 14),
-            _QrCabangBox(qrUrl: controller.qrUrl),
+            _QrCabangBox(
+              qrUrl: controller.qrUrl,
+              qrBytes: controller.qrBytes,
+            ),
             const SizedBox(height: 8),
             CheckboxListTile(
               key: const Key('canvassing-konfirmasi-qr'),
@@ -621,7 +625,9 @@ class _CatatanCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '#CV-${catatan.id} · ${catatan.tanggal} · ${catatan.displayMetodeLabel}',
+                      catatan.waktuRingkas.isNotEmpty
+                          ? '#CV-${catatan.id} · ${catatan.waktuRingkas} · ${catatan.displayMetodeLabel}'
+                          : '#CV-${catatan.id} · ${catatan.displayMetodeLabel}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,
@@ -701,15 +707,20 @@ class _CatatanCard extends StatelessWidget {
 }
 
 class _QrCabangBox extends StatelessWidget {
-  const _QrCabangBox({required this.qrUrl});
+  const _QrCabangBox({
+    required this.qrUrl,
+    this.qrBytes,
+  });
 
   final String? qrUrl;
+  final Uint8List? qrBytes;
 
   @override
   Widget build(BuildContext context) {
     final url = qrUrl;
+    final bytes = qrBytes;
 
-    if (url != null && url.isNotEmpty) {
+    if (bytes != null || (url != null && url.isNotEmpty)) {
       return Container(
         key: const Key('canvassing-qr-box'),
         padding: const EdgeInsets.all(12),
@@ -729,17 +740,40 @@ class _QrCabangBox extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Image.network(
-              url,
-              key: const Key('canvassing-qr-image'),
-              height: 180,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const Text(
-                'Gambar QR cabang belum dapat dimuat.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.muted),
+            if (bytes != null)
+              Image.memory(
+                bytes,
+                key: const Key('canvassing-qr-image'),
+                height: 180,
+                fit: BoxFit.contain,
+                errorBuilder: (_, error, _) {
+                  debugPrint('Gagal decode QR cabang (bytes=${bytes.length}): $error');
+                  return const Text(
+                    'Gambar QR cabang belum dapat dimuat.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  );
+                },
+              )
+            else
+              Image.network(
+                url!,
+                key: const Key('canvassing-qr-image'),
+                height: 180,
+                fit: BoxFit.contain,
+                headers: const {
+                  'Connection': 'close',
+                  'Accept-Encoding': 'identity',
+                },
+                errorBuilder: (_, error, _) {
+                  debugPrint('Gagal memuat QR cabang ($url): $error');
+                  return const Text(
+                    'Gambar QR cabang belum dapat dimuat.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  );
+                },
               ),
-            ),
           ],
         ),
       );
@@ -1013,11 +1047,13 @@ class _PerbaikiCanvassingDialog extends StatefulWidget {
     required this.catatan,
     required this.hargaSatuan,
     this.qrUrl,
+    this.qrBytes,
   });
 
   final KurirCanvassingCatatan catatan;
   final int hargaSatuan;
   final String? qrUrl;
+  final Uint8List? qrBytes;
 
   @override
   State<_PerbaikiCanvassingDialog> createState() =>
@@ -1128,7 +1164,10 @@ class _PerbaikiCanvassingDialogState extends State<_PerbaikiCanvassingDialog> {
             ),
             if (isQr) ...[
               const SizedBox(height: 10),
-              _QrCabangBox(qrUrl: widget.qrUrl),
+              _QrCabangBox(
+                qrUrl: widget.qrUrl,
+                qrBytes: widget.qrBytes,
+              ),
               CheckboxListTile(
                 key: const Key('dialog-perbaiki-konfirmasi-qr'),
                 value: _qrDikonfirmasi,

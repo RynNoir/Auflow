@@ -77,7 +77,7 @@ class extends Component {
         $query = $this->queryTugas()
             ->with('detail')
             ->whereIn('status', $this->daftarTab[$this->tab]['status'])
-            ->orderBy('id', $this->tab === 'riwayat' ? 'desc' : 'asc');
+            ->orderByDesc('id');
 
         $hasil = $query->paginate(10);
 

@@ -398,7 +398,7 @@ class extends Component {
                             <tr class="hover:bg-surface-low/50 transition-colors" data-test="row-transaksi-{{ $trx->id }}">
                                 {{-- Tanggal / ID --}}
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <div class="font-bold text-ink">{{ $trx->tanggal->translatedFormat('d M Y') }}</div>
+                                    <div class="font-bold text-ink">{{ $trx->created_at?->translatedFormat('d M Y, H:i') ?? $trx->tanggal->translatedFormat('d M Y') }}</div>
                                     <div class="text-[10px] text-muted font-mono mt-0.5">#TRX-{{ $trx->id }}</div>
                                 </td>
 

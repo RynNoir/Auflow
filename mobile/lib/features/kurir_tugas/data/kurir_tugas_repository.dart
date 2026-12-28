@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
@@ -55,7 +57,7 @@ class KurirTugasRepository {
         (tab == TabTugasKurir.aktif ? tugasList.length : 0);
     final rawQrUrl = metaMap['qr_url'];
     final qrUrl = rawQrUrl is String && rawQrUrl.trim().isNotEmpty
-        ? rawQrUrl.trim()
+        ? _apiClient.resolveMediaUrl(rawQrUrl)
         : null;
 
     return KurirTugasDaftarResult(
@@ -95,5 +97,11 @@ class KurirTugasRepository {
     }
 
     return KurirTugas.fromJson(rawData);
+  }
+
+  /// Ambil bytes gambar QR statis cabang milik kurir login.
+  Future<Uint8List?> fetchQrBytes() async {
+    final token = await _requireToken();
+    return _apiClient.fetchCabangQrBytes(bearerToken: token);
   }
 }

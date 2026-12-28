@@ -71,6 +71,7 @@ void main() {
               'status': 'menunggu_verifikasi',
               'status_label': 'Menunggu verifikasi pembayaran',
               'tanggal': '2026-12-23',
+              'created_at': '2026-12-23T16:40:00',
               'alasan_tolak': null,
             },
           }),
@@ -96,6 +97,7 @@ void main() {
 
     expect(postCalled, isTrue);
     expect(find.byKey(const Key('canvassing-card-50')), findsOneWidget);
+    expect(find.text('#CV-50 · 2026-12-23 · 16:40 · Tunai'), findsOneWidget);
     expect(find.text('Menunggu verifikasi pembayaran'), findsOneWidget);
   });
 
