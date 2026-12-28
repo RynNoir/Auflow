@@ -111,7 +111,7 @@ class CustomerRegistrationLoginTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('pelanggan.pesan'));
 
         $this->assertAuthenticatedAs($pelanggan, 'pelanggan');
         $this->assertGuest('web');

@@ -26,11 +26,11 @@ class CustomerLoginTest extends TestCase
             ->assertSee('wa.me/6281200000000');
     }
 
-    public function test_authenticated_customer_visiting_login_page_is_redirected_to_home(): void
+    public function test_authenticated_customer_visiting_login_page_is_redirected_to_order_page(): void
     {
         $this->actingAs(Pelanggan::factory()->create(), 'pelanggan')
             ->get(route('customer.login'))
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('pelanggan.pesan'));
     }
 
     public function test_customer_can_login_with_valid_phone_and_password(): void
@@ -46,7 +46,7 @@ class CustomerLoginTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('home'));
+            ->assertRedirect(route('pelanggan.pesan'));
 
         $this->assertAuthenticatedAs($pelanggan, 'pelanggan');
         $this->assertGuest('web');
@@ -62,7 +62,7 @@ class CustomerLoginTest extends TestCase
         $this->post(route('customer.login.store'), [
             'phone' => '+6281234567890',
             'password' => 'password123',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('pelanggan.pesan'));
 
         $this->assertAuthenticatedAs($pelanggan, 'pelanggan');
     }
@@ -76,7 +76,7 @@ class CustomerLoginTest extends TestCase
         $this->post(route('customer.login.store'), [
             'phone' => '081234567890',
             'password' => 'password123',
-        ])->assertRedirect(route('home'));
+        ])->assertRedirect(route('pelanggan.pesan'));
     }
 
     public function test_customer_login_still_returns_to_the_customer_page_opened_before_login(): void
