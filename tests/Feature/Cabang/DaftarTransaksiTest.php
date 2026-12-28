@@ -511,4 +511,16 @@ class DaftarTransaksiTest extends TestCase
         // Jumlah query harus tetap sama (konstan) meski data bertambah 10x lipat
         $this->assertEquals($queryCount1, $queryCount2, 'Query count must remain constant regardless of row count (No N+1).');
     }
+
+    public function test_daftar_transaksi_menampilkan_jam_dibuat_pada_baris(): void
+    {
+        $cabang = $this->cabangAktif();
+        $kasir = $this->kasir($cabang);
+        $trx = $this->buatTransaksi($cabang, Kanal::WalkIn, StatusTransaksi::Selesai, '2026-12-28', 6000, $kasir);
+        $trx->forceFill(['created_at' => CarbonImmutable::parse('2026-12-28 14:25:00')])->save();
+
+        Livewire::actingAs($kasir)
+            ->test('pages::cabang.transaksi')
+            ->assertSee('14:25');
+    }
 }
