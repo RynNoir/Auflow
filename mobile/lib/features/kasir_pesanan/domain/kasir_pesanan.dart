@@ -26,6 +26,7 @@ class KasirPesanan {
     required this.tanggal,
     required this.dipesanOnline,
     required this.bisaTugaskanKurir,
+    this.items = const [],
     this.createdAt,
     this.kurirId,
     this.namaKurir,
@@ -41,6 +42,7 @@ class KasirPesanan {
   final String statusLabel;
   final String tanggal;
   final String? createdAt;
+  final List<KurirTugasItem> items;
   final bool dipesanOnline;
   final bool bisaTugaskanKurir;
   final int? kurirId;
@@ -68,6 +70,7 @@ class KasirPesanan {
       statusLabel: (json['status_label'] as String?) ?? '',
       tanggal: (json['tanggal'] as String?) ?? '',
       createdAt: json['created_at'] as String?,
+      items: KurirTugasItem.parseList(json['items']),
       dipesanOnline: json['dipesan_online'] == true,
       bisaTugaskanKurir: json['bisa_tugaskan_kurir'] == true,
       kurirId: (kurir?['id'] as num?)?.toInt(),
