@@ -30,6 +30,7 @@ class KurirCanvassingController extends ChangeNotifier {
   int _jumlahDitolak = 0;
   int _hargaSatuan = 7000;
   String? _qrUrl;
+  Uint8List? _qrBytes;
   bool _isLoading = false;
   bool _hasLoaded = false;
   bool _isSubmitting = false;
@@ -46,6 +47,7 @@ class KurirCanvassingController extends ChangeNotifier {
   int get jumlahDitolak => _jumlahDitolak;
   int get hargaSatuan => _hargaSatuan;
   String? get qrUrl => _qrUrl;
+  Uint8List? get qrBytes => _qrBytes;
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
   bool get isSubmitting => _isSubmitting;
@@ -113,7 +115,13 @@ class KurirCanvassingController extends ChangeNotifier {
       _catatanList = result.catatanList;
       _jumlahDitolak = result.jumlahDitolak;
       _hargaSatuan = result.hargaSatuan;
+      final previousQrUrl = _qrUrl;
       _qrUrl = result.qrUrl;
+      if (result.qrUrl == null) {
+        _qrBytes = null;
+      } else if (result.qrUrl != previousQrUrl || _qrBytes == null) {
+        _muatQrBytes(result.qrUrl!);
+      }
       _hasLoaded = true;
     } on ApiException catch (e) {
       if (e.isSessionInvalid) {
@@ -250,5 +258,17 @@ class KurirCanvassingController extends ChangeNotifier {
       return b.id.compareTo(a.id);
     });
     return sorted;
+  }
+
+  Future<void> _muatQrBytes(String targetQrUrl) async {
+    try {
+      final bytes = await _repository.fetchQrBytes();
+      if (bytes != null && _qrUrl == targetQrUrl) {
+        _qrBytes = bytes;
+        notifyListeners();
+      }
+    } on ApiException {
+      // Abaikan kegagalan prefetch QR; widget akan fallback ke Image.network.
+    }
   }
 }

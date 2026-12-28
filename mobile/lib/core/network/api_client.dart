@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -78,6 +79,27 @@ class ApiClient {
       query: targetUri.hasQuery ? targetUri.query : null,
       fragment: targetUri.hasFragment ? targetUri.fragment : null,
     ).toString();
+  }
+
+  /// Ambil bytes gambar QR statis cabang via endpoint API base64 JSON agar
+  /// terhindar dari koneksi terputus saat server PHP dev mengirim file statis.
+  Future<Uint8List?> fetchCabangQrBytes({required String bearerToken}) async {
+    final payload = await get('/api/v1/cabang/qr', bearerToken: bearerToken);
+    final rawData = payload['data'];
+    if (rawData is! Map<String, dynamic>) {
+      return null;
+    }
+
+    final rawBase64 = rawData['base64'];
+    if (rawBase64 is! String || rawBase64.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      return base64Decode(rawBase64);
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<Map<String, dynamic>> get(

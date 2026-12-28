@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CabangQrController;
 use App\Http\Controllers\Api\KasirCanvassingController;
 use App\Http\Controllers\Api\KasirPesananController;
 use App\Http\Controllers\Api\KurirCanvassingController;
@@ -19,6 +20,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
 
         Route::get('katalog', [TransaksiController::class, 'katalog'])->name('katalog');
+        Route::get('cabang/qr', [CabangQrController::class, 'show'])->name('cabang.qr');
 
         // [US-33] Isi otomatis form COD manual
         Route::get('pelanggan', [PelangganController::class, 'cari'])->name('pelanggan.cari');
