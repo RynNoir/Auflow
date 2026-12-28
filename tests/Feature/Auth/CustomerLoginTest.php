@@ -67,6 +67,30 @@ class CustomerLoginTest extends TestCase
         $this->assertAuthenticatedAs($pelanggan, 'pelanggan');
     }
 
+    public function test_customer_login_ignores_a_staff_page_opened_before_login(): void
+    {
+        Pelanggan::factory()->create(['no_hp' => '6281234567890', 'password' => 'password123']);
+
+        $this->get(route('kasir.transaksi'))->assertRedirect(route('login'));
+
+        $this->post(route('customer.login.store'), [
+            'phone' => '081234567890',
+            'password' => 'password123',
+        ])->assertRedirect(route('home'));
+    }
+
+    public function test_customer_login_still_returns_to_the_customer_page_opened_before_login(): void
+    {
+        Pelanggan::factory()->create(['no_hp' => '6281234567890', 'password' => 'password123']);
+
+        $this->get(route('pelanggan.riwayat'))->assertRedirect(route('customer.login'));
+
+        $this->post(route('customer.login.store'), [
+            'phone' => '081234567890',
+            'password' => 'password123',
+        ])->assertRedirect(route('pelanggan.riwayat'));
+    }
+
     public function test_wrong_password_gets_generic_error_message(): void
     {
         Pelanggan::factory()->create([

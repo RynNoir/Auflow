@@ -24,6 +24,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         // [US-33] Isi otomatis form COD manual
         Route::get('pelanggan', [PelangganController::class, 'cari'])->name('pelanggan.cari');
+        Route::get('pelanggan/daftar', [PelangganController::class, 'daftar'])->name('pelanggan.daftar');
 
         Route::post('transaksi/walk-in', [TransaksiController::class, 'storeWalkIn'])->name('transaksi.walk-in');
         Route::post('transaksi/cod', [TransaksiController::class, 'storeCod'])->name('transaksi.cod');

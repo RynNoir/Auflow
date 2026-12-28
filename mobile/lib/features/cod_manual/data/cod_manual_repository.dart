@@ -87,6 +87,42 @@ class CodManualRepository {
     return PelangganLookup.fromJson(rawData);
   }
 
+  /// Satu halaman daftar pelanggan dari semua cabang (`GET /api/v1/pelanggan/daftar`),
+  /// dicari lewat nama atau potongan nomor HP.
+  Future<HalamanPelanggan> daftarPelanggan({
+    String cari = '',
+    int halaman = 1,
+  }) async {
+    final token = await _requireToken();
+    final query = <String, String>{'halaman': '$halaman'};
+    if (cari.trim().isNotEmpty) {
+      query['cari'] = cari.trim();
+    }
+
+    final payload = await _apiClient.get(
+      Uri(path: '/api/v1/pelanggan/daftar', queryParameters: query).toString(),
+      bearerToken: token,
+    );
+
+    final rawData = payload['data'];
+    final rawMeta = payload['meta'];
+    if (rawData is! List || rawMeta is! Map<String, dynamic>) {
+      throw const ApiException(
+        message: 'Format daftar pelanggan dari server tidak valid.',
+      );
+    }
+
+    return HalamanPelanggan(
+      items: [
+        for (final item in rawData)
+          if (item is Map<String, dynamic>) PelangganDaftarItem.fromJson(item),
+      ],
+      halaman: (rawMeta['halaman'] as num?)?.toInt() ?? halaman,
+      halamanTerakhir: (rawMeta['halaman_terakhir'] as num?)?.toInt() ?? halaman,
+      total: (rawMeta['total'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   /// Simpan pesanan COD manual ke `POST /api/v1/transaksi/cod`.
   ///
   /// Klien hanya mengirim data pemesan, daftar `{produk, jumlah}`, dan `metode_bayar`.

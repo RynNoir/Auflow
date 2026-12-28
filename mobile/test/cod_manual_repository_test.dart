@@ -268,6 +268,51 @@ void main() {
         ),
       );
     });
+
+    test('daftarPelanggan mengirim cari & halaman lalu membaca meta', () async {
+      final storage = MemoryTokenStorage()..token = 'token-kasir';
+      Uri? diminta;
+
+      final client = MockClient((request) async {
+        diminta = request.url;
+        return http.Response(
+          jsonEncode({
+            'data': [
+              {'id': 5, 'nama': 'Bu Siti', 'no_hp': '081234567890', 'alamat': 'Jl. Merpati No. 12'},
+            ],
+            'meta': {'halaman': 2, 'halaman_terakhir': 3, 'per_halaman': 10, 'total': 21},
+          }),
+          200,
+        );
+      });
+
+      final repo = CodManualRepository(
+        apiClient: ApiClient(httpClient: client),
+        tokenStorage: storage,
+      );
+
+      final hasil = await repo.daftarPelanggan(cari: ' siti ', halaman: 2);
+
+      expect(diminta?.path, '/api/v1/pelanggan/daftar');
+      expect(diminta?.queryParameters, {'halaman': '2', 'cari': 'siti'});
+      expect(hasil.items.single.noHp, '081234567890');
+      expect(hasil.halaman, 2);
+      expect(hasil.adaBerikutnya, isTrue);
+      expect(hasil.total, 21);
+      expect(formatNomorTampil('081234567890'), '0812 3456 7890');
+    });
+
+    test('daftarPelanggan menolak respons tanpa meta', () async {
+      final client = MockClient(
+        (_) async => http.Response(jsonEncode({'data': <Object>[]}), 200),
+      );
+      final repo = CodManualRepository(
+        apiClient: ApiClient(httpClient: client),
+        tokenStorage: MemoryTokenStorage()..token = 'token-kasir',
+      );
+
+      await expectLater(repo.daftarPelanggan(), throwsA(isA<ApiException>()));
+    });
   });
 
   group('PhoneFormatValidator', () {
