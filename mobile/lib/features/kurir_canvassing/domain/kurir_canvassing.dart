@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/waktu_formatter.dart';
 
 /// Metode pembayaran canvassing (PRD §6): tunai atau QR statis.
 enum MetodePembayaranCanvassing {
@@ -91,6 +92,8 @@ class KurirCanvassingCatatan {
   String get displayMetodeLabel => metodeBayarLabel.trim().isNotEmpty
       ? metodeBayarLabel
       : metodeBayar.label;
+
+  String get waktuRingkas => formatTanggalJam(tanggal, createdAt);
 
   factory KurirCanvassingCatatan.fromJson(Map<String, dynamic> json) {
     final rawAlasan = json['alasan_tolak'];

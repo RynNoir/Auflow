@@ -105,7 +105,7 @@ class extends Component {
         $query = $this->queryPesanan()
             ->with(['kurir:id,name', 'riwayatStatus', 'detail'])
             ->whereIn('status', $this->daftarTab[$this->tab]['status'])
-            ->orderBy('id', in_array($this->tab, ['selesai', 'dibatalkan'], true) ? 'desc' : 'asc');
+            ->orderByDesc('id');
 
         $hasil = $query->paginate(10);
 

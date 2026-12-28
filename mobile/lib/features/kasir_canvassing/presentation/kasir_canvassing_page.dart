@@ -360,7 +360,9 @@ class _CatatanCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '#CV-${catatan.id} · ${catatan.tanggal}',
+                  catatan.waktuRingkas.isNotEmpty
+                      ? '#CV-${catatan.id} · ${catatan.waktuRingkas}'
+                      : '#CV-${catatan.id}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

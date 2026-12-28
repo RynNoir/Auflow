@@ -92,19 +92,19 @@ class KurirTugasApiTest extends TestCase
             ->assertJsonPath('meta.tab', 'aktif')
             ->assertJsonPath('meta.jumlah_aktif', 2)
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.id', $tugasSatu->id)
-            ->assertJsonPath('data.0.nama_pemesan', 'Bu Siti <script>alert(1)</script>')
-            ->assertJsonPath('data.0.alamat_antar', 'Jl. Merpati No. 12 Padang')
-            ->assertJsonPath('data.0.jumlah_galon', 3)
-            ->assertJsonPath('data.0.total_harga', 164000)
-            ->assertJsonPath('data.0.metode_bayar', 'qr')
-            ->assertJsonPath('data.0.metode_bayar_label', 'QR statis')
-            ->assertJsonPath('data.0.status', 'diproses')
-            ->assertJsonPath('data.0.status_label', 'Diproses')
-            ->assertJsonPath('data.0.items.0.produk', 'isi_ulang')
-            ->assertJsonPath('data.0.items.1.produk', 'galon_tanpa_keran_air')
-            ->assertJsonPath('data.1.id', $tugasDua->id)
-            ->assertJsonPath('data.1.status', 'diantar');
+            ->assertJsonPath('data.0.id', $tugasDua->id)
+            ->assertJsonPath('data.0.status', 'diantar')
+            ->assertJsonPath('data.1.id', $tugasSatu->id)
+            ->assertJsonPath('data.1.nama_pemesan', 'Bu Siti <script>alert(1)</script>')
+            ->assertJsonPath('data.1.alamat_antar', 'Jl. Merpati No. 12 Padang')
+            ->assertJsonPath('data.1.jumlah_galon', 3)
+            ->assertJsonPath('data.1.total_harga', 164000)
+            ->assertJsonPath('data.1.metode_bayar', 'qr')
+            ->assertJsonPath('data.1.metode_bayar_label', 'QR statis')
+            ->assertJsonPath('data.1.status', 'diproses')
+            ->assertJsonPath('data.1.status_label', 'Diproses')
+            ->assertJsonPath('data.1.items.0.produk', 'isi_ulang')
+            ->assertJsonPath('data.1.items.1.produk', 'galon_tanpa_keran_air');
     }
 
     public function test_tab_riwayat_memisahkan_tugas_selesai_dan_dibatalkan_serta_menormalkan_tab_tidak_sah(): void

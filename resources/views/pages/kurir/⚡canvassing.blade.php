@@ -244,7 +244,7 @@ class extends Component {
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <div class="font-bold text-ink">{{ __(':jumlah galon', ['jumlah' => $catatan->jumlah_galon]) }} · Rp{{ number_format($catatan->total_harga, 0, ',', '.') }}</div>
-                            <div class="text-xs text-muted">#CV-{{ $catatan->id }} · {{ $catatan->tanggal->translatedFormat('d M Y') }} · {{ $catatan->metode_bayar->label() }}</div>
+                            <div class="text-xs text-muted">#CV-{{ $catatan->id }} · {{ $catatan->created_at?->translatedFormat('d M Y, H:i') ?? $catatan->tanggal->translatedFormat('d M Y') }} · {{ $catatan->metode_bayar->label() }}</div>
                         </div>
                         <span class="inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $warnaStatus }}">{{ $catatan->status->label() }}</span>
                     </div>

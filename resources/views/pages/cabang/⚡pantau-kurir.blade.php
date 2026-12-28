@@ -93,7 +93,7 @@ class extends Component {
             ->where('jenis_kanal', Kanal::Cod)
             ->whereIn('kurir_id', $kurirIds)
             ->whereIn('status', $statusAktif)
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->get()
             ->groupBy('kurir_id');
 
