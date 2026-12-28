@@ -5,6 +5,7 @@ use App\Enums\Role;
 use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
 use App\Models\Transaksi;
+use App\Services\DashboardChartService;
 use App\Services\PenjualanProdukService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +51,11 @@ new #[Title('Dasbor Cabang')] class extends Component {
      *     totalPendapatan: int,
      *     totalTransaksi: int,
      *     perKanal: list<array{kanal: Kanal, jumlah: int, isiUlang: int, galonBaru: int, pendapatan: int, persen: int}>,
-     *     perProduk: list<array{produk: string, nama: string, jumlah: int, pendapatan: int}>
+     *     perProduk: list<array{produk: string, nama: string, jumlah: int, pendapatan: int}>,
+     *     grafik: array{
+     *         trenHarian: array{labels: list<string>, pendapatan: list<int>, jumlahTransaksi: list<int>, adaData: bool},
+     *         distribusiKanal: array{labels: list<string>, jumlah: list<int>, pendapatan: list<int>, persen: list<int>, warna: list<string>, totalTransaksi: int, items: list<array{label: string, jumlah: int, pendapatan: int, persen: int, warna: string}>, adaData: bool}
+     *     }
      * }
      */
     #[Computed]
@@ -79,6 +84,8 @@ new #[Title('Dasbor Cabang')] class extends Component {
             ];
         }
 
+        $chartService = app(DashboardChartService::class);
+
         return [
             'cabangNama' => $cabang?->nama ?? '',
             'periodeLabel' => $this->labelPeriode($dari, $sampai),
@@ -86,6 +93,10 @@ new #[Title('Dasbor Cabang')] class extends Component {
             'totalTransaksi' => (int) $baris->sum('jumlah_transaksi'),
             'perKanal' => $perKanal,
             'perProduk' => $penjualanProduk->daftarProduk($perProduk),
+            'grafik' => [
+                'trenHarian' => $chartService->trenHarian($dari, $sampai, $this->cabangId),
+                'distribusiKanal' => $chartService->distribusiKanal($perKanal),
+            ],
         ];
     }
 
@@ -184,8 +195,10 @@ new #[Title('Dasbor Cabang')] class extends Component {
 }; ?>
 
 <section class="flex w-full flex-col gap-6">
-    @php($ringkasan = $this->ringkasan)
-    @php($antrean = $this->antrean)
+    @php
+        $ringkasan = $this->ringkasan;
+        $antrean = $this->antrean;
+    @endphp
 
     {{-- Header halaman Dasbor Cabang --}}
     <div class="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-card border border-line/60 md:flex-row md:items-center md:justify-between" data-test="dashboard-cabang-card">
@@ -263,6 +276,92 @@ new #[Title('Dasbor Cabang')] class extends Component {
                 <flux:text class="text-muted!">{{ __('Data muncul setelah transaksi walk-in, COD, dan canvassing mulai dicatat dan diselesaikan.') }}</flux:text>
             </div>
         @endif
+
+        {{-- Visualisasi Grafik (Admin Cabang) --}}
+        @php
+            $grafik = $ringkasan['grafik'];
+            $kunciGrafik = $this->cabangId.'-'.$periode.'-'.$ringkasan['totalTransaksi'].'-'.$ringkasan['totalPendapatan'];
+        @endphp
+        <div class="grid gap-6 lg:grid-cols-3" data-test="bagian-grafik-admin-cabang">
+            <x-dashboard-chart-card
+                class="lg:col-span-2"
+                :judul="__('Tren Pendapatan Cabang')"
+                :deskripsi="$periode === 'bulan_ini' ? __('Perkembangan pendapatan harian cabang Anda dari transaksi selesai bulan ini.') : __('Pendapatan transaksi selesai cabang Anda untuk hari ini.')"
+                :ada-data="$grafik['trenHarian']['adaData']"
+                test-id="grafik-cabang-tren-pendapatan"
+            >
+                <div
+                    wire:key="cb-tren-pendapatan-{{ $kunciGrafik }}"
+                    x-data="auflowChart(@js([
+                        'kind' => 'revenue-trend',
+                        'labels' => $grafik['trenHarian']['labels'],
+                        'values' => $grafik['trenHarian']['pendapatan'],
+                    ]))"
+                    class="h-full w-full"
+                >
+                    <canvas x-ref="canvas" aria-label="{{ __('Grafik tren pendapatan cabang') }}"></canvas>
+                </div>
+            </x-dashboard-chart-card>
+
+            <x-dashboard-chart-card
+                class="lg:col-span-1"
+                :judul="__('Transaksi per Jenis Layanan')"
+                :deskripsi="__('Perbandingan jumlah dan persentase transaksi selesai cabang per kanal.')"
+                :ada-data="$grafik['distribusiKanal']['adaData']"
+                height-class="h-48"
+                test-id="grafik-cabang-jenis-layanan"
+            >
+                <div
+                    wire:key="cb-jenis-layanan-{{ $kunciGrafik }}"
+                    x-data="auflowChart(@js([
+                        'kind' => 'service-doughnut',
+                        'labels' => $grafik['distribusiKanal']['labels'],
+                        'values' => $grafik['distribusiKanal']['jumlah'],
+                        'revenues' => $grafik['distribusiKanal']['pendapatan'],
+                        'percentages' => $grafik['distribusiKanal']['persen'],
+                        'colors' => $grafik['distribusiKanal']['warna'],
+                    ]))"
+                    class="h-full w-full"
+                >
+                    <canvas x-ref="canvas" aria-label="{{ __('Grafik transaksi cabang berdasarkan jenis layanan') }}"></canvas>
+                </div>
+
+                <x-slot:footer>
+                    <ul class="flex flex-col gap-2 text-xs">
+                        @foreach ($grafik['distribusiKanal']['items'] as $layanan)
+                            <li class="flex items-center justify-between gap-2">
+                                <span class="flex items-center gap-2 text-ink">
+                                    <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $layanan['warna'] }}"></span>
+                                    <span class="font-medium">{{ $layanan['label'] }}</span>
+                                </span>
+                                <span class="font-semibold text-muted">
+                                    {{ __(':count trx', ['count' => number_format($layanan['jumlah'], 0, ',', '.')]) }} · {{ $layanan['persen'] }}%
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-slot:footer>
+            </x-dashboard-chart-card>
+        </div>
+
+        <x-dashboard-chart-card
+            :judul="__('Jumlah Transaksi Harian')"
+            :deskripsi="$periode === 'bulan_ini' ? __('Jumlah transaksi selesai per hari di cabang Anda sepanjang bulan ini.') : __('Total transaksi selesai cabang Anda pada hari ini.')"
+            :ada-data="$grafik['trenHarian']['adaData']"
+            test-id="grafik-cabang-jumlah-transaksi"
+        >
+            <div
+                wire:key="cb-jumlah-transaksi-{{ $kunciGrafik }}"
+                x-data="auflowChart(@js([
+                    'kind' => 'transaction-count',
+                    'labels' => $grafik['trenHarian']['labels'],
+                    'values' => $grafik['trenHarian']['jumlahTransaksi'],
+                ]))"
+                class="h-full w-full"
+            >
+                <canvas x-ref="canvas" aria-label="{{ __('Grafik jumlah transaksi harian cabang') }}"></canvas>
+            </div>
+        </x-dashboard-chart-card>
 
         {{-- Komposisi per kanal --}}
         <div class="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-card border border-line/60">
