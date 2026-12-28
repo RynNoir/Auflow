@@ -153,7 +153,7 @@ class extends Component {
         $query = $this->queryCanvassing()
             ->with(['kurir:id,name', 'verifikator:id,name', 'riwayatStatus'])
             ->when($statusDipilih !== null, fn (Builder $q) => $q->whereIn('status', $statusDipilih))
-            ->orderBy('id', $this->tab === 'menunggu' ? 'asc' : 'desc');
+            ->orderByDesc('id');
 
         $hasil = $query->paginate(10);
 

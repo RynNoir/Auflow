@@ -76,7 +76,7 @@ class KasirCanvassingController extends Controller
         $catatanList = $this->queryCanvassing($kasir)
             ->with(['cabang', 'kurir:id,name', 'verifikator:id,name', 'riwayatStatus'])
             ->when($statusDipilih !== null, fn (Builder $query) => $query->whereIn('status', $statusDipilih))
-            ->when($tab === 'menunggu', fn (Builder $query) => $query->orderBy('id'), fn (Builder $query) => $query->orderByDesc('id')->limit(self::BATAS_RIWAYAT))
+            ->when($tab === 'menunggu', fn (Builder $query) => $query->orderByDesc('id'), fn (Builder $query) => $query->orderByDesc('id')->limit(self::BATAS_RIWAYAT))
             ->get();
 
         return response()->json([
