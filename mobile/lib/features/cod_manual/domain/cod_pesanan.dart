@@ -65,6 +65,70 @@ class PelangganLookup {
   }
 }
 
+/// Cara kasir mengisi data pelanggan di form COD manual.
+enum ModeInputPelanggan {
+  /// Pilih dari daftar pelanggan tersimpan (semua cabang).
+  daftar,
+
+  /// Ketik data pelanggan baru; nomor yang ternyata sudah ada tetap terisi otomatis.
+  baru,
+}
+
+/// Satu baris daftar pelanggan dari `GET /api/v1/pelanggan/daftar`.
+class PelangganDaftarItem {
+  const PelangganDaftarItem({
+    required this.id,
+    required this.nama,
+    required this.noHp,
+    required this.alamat,
+  });
+
+  final int id;
+  final String nama;
+
+  /// Nomor dalam bentuk yang biasa diketik (`0812...`), siap dikirim ke `POST /api/v1/transaksi/cod`.
+  final String noHp;
+  final String alamat;
+
+  factory PelangganDaftarItem.fromJson(Map<String, dynamic> json) {
+    return PelangganDaftarItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      nama: (json['nama'] as String?)?.trim() ?? '',
+      noHp: (json['no_hp'] as String?)?.trim() ?? '',
+      alamat: (json['alamat'] as String?)?.trim() ?? '',
+    );
+  }
+}
+
+/// Satu halaman daftar pelanggan beserta info halaman dari `meta`.
+class HalamanPelanggan {
+  const HalamanPelanggan({
+    required this.items,
+    required this.halaman,
+    required this.halamanTerakhir,
+    required this.total,
+  });
+
+  final List<PelangganDaftarItem> items;
+  final int halaman;
+  final int halamanTerakhir;
+  final int total;
+
+  bool get adaBerikutnya => halaman < halamanTerakhir;
+}
+
+/// Nomor `081234567890` ditampilkan sebagai `0812 3456 7890` agar mudah dibaca.
+String formatNomorTampil(String noHp) {
+  final buffer = StringBuffer();
+  for (var i = 0; i < noHp.length; i++) {
+    if (i > 0 && i % 4 == 0) {
+      buffer.write(' ');
+    }
+    buffer.write(noHp[i]);
+  }
+  return buffer.toString();
+}
+
 /// Satu baris rincian produk pada pesanan COD yang tersimpan.
 class CodItemResult {
   const CodItemResult({
