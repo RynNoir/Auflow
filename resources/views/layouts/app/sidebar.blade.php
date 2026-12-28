@@ -55,7 +55,7 @@
                     wire:navigate>
                     {{ __('Canvassing') }}
                 </flux:sidebar.item>
-            @else
+            @elseif ($currentUser->role !== \App\Enums\Role::Kasir)
                 <flux:sidebar.item icon="squares-2x2" :href="route('dashboard')"
                     :current="request()->routeIs('dashboard*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"

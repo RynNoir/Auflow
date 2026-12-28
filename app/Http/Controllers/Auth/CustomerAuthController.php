@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Concerns\MengarahkanSetelahMasuk;
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Services\CustomerPhoneService;
@@ -17,6 +18,8 @@ use Illuminate\View\View;
 
 class CustomerAuthController extends Controller
 {
+    use MengarahkanSetelahMasuk;
+
     public function __construct(
         protected CustomerPhoneService $phoneService,
         protected DataPelangganService $dataPelanggan,
@@ -81,6 +84,8 @@ class CustomerAuthController extends Controller
                 ->route('pelanggan.password.edit')
                 ->with('status', __('Anda menggunakan kata sandi sementara. Silakan buat kata sandi baru terlebih dahulu.'));
         }
+
+        $this->buangTujuanAreaLain($request, untukPelanggan: true);
 
         return redirect()->intended(route('home'));
     }

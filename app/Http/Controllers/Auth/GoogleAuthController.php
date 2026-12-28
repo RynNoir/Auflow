@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Concerns\MengarahkanSetelahMasuk;
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Throwable;
 
 class GoogleAuthController extends Controller
 {
+    use MengarahkanSetelahMasuk;
+
     /**
      * Alihkan pengguna ke halaman login Google.
      */
@@ -58,6 +61,7 @@ class GoogleAuthController extends Controller
 
             Auth::guard('pelanggan')->login($pelanggan);
             $request->session()->regenerate();
+            $this->buangTujuanAreaLain($request, untukPelanggan: true);
 
             return redirect()->intended(route('home'));
         }

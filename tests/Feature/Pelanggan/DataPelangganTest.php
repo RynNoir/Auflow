@@ -317,6 +317,126 @@ class DataPelangganTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/pelanggan?no_hp='.self::NOMOR)->assertForbidden();
     }
 
+    // ---------------------------------------------------------------- daftar pelanggan
+
+    public function test_cashier_picks_a_customer_from_the_list_of_all_branches(): void
+    {
+        $cabangLain = User::factory()->adminCabang()->create();
+        Livewire::actingAs($cabangLain)->test('pages::kasir.pesanan-cod')
+            ->set('no_hp_pemesan', '0813 1111 2222')
+            ->set('nama_pemesan', 'Pak Budi')
+            ->set('alamat_antar', 'Komp. Dadok Indah Blok C')
+            ->set('keranjang.isi_ulang', 1)
+            ->call('simpan')
+            ->assertHasNoErrors();
+        Pelanggan::factory()->google()->create(['nama' => 'Tanpa Nomor', 'no_hp' => null]);
+        $budi = Pelanggan::query()->where('no_hp', '6281311112222')->sole();
+
+        $halaman = Livewire::actingAs($this->kasir)->test('pages::kasir.pesanan-cod')
+            ->assertSet('modePelanggan', 'daftar')
+            ->call('bukaDaftarPelanggan')
+            ->assertSee('Pak Budi')
+            ->assertSee('0813 1111 2222')
+            ->assertSee('Komp. Dadok Indah Blok C')
+            ->assertDontSee('Tanpa Nomor');
+
+        $halaman->call('pilihPelanggan', $budi->id)
+            ->assertSet('modalPelanggan', false)
+            ->assertSet('no_hp_pemesan', '081311112222')
+            ->assertSet('nama_pemesan', 'Pak Budi')
+            ->assertSet('alamat_antar', 'Komp. Dadok Indah Blok C')
+            ->assertSeeHtml('data-test="pelanggan-terpilih"')
+            ->set('keranjang.isi_ulang', 2)
+            ->call('simpan')
+            ->assertHasNoErrors();
+
+        $this->assertSame(2, Transaksi::query()->where('pelanggan_id', $budi->id)->count());
+        $this->assertSame(1, Pelanggan::query()->where('no_hp', '6281311112222')->count());
+    }
+
+    public function test_customer_list_searches_by_name_or_partial_number_and_pages(): void
+    {
+        Pelanggan::factory()->dariStaf()->create(['nama' => 'Bu Siti', 'no_hp' => '6281234567890']);
+        Pelanggan::factory()->dariStaf()->create(['nama' => 'Pak Budi', 'no_hp' => '6281311112222']);
+
+        $layanan = app(DataPelangganService::class);
+        $this->assertSame(['Bu Siti'], array_column($layanan->daftar('siti')->items(), 'nama'));
+        $this->assertSame(['Bu Siti'], array_column($layanan->daftar('0812 3456')->items(), 'nama'));
+        $this->assertSame(['Pak Budi'], array_column($layanan->daftar('11112222')->items(), 'nama'));
+        $this->assertSame([], $layanan->daftar('tidak ada')->items());
+
+        Pelanggan::factory()->dariStaf()->count(DataPelangganService::PER_HALAMAN_DAFTAR)->sequence(fn ($urutan) => ['nama' => 'Pelanggan Uji '.$urutan->index])->create();
+
+        Livewire::actingAs($this->kasir)->test('pages::kasir.pesanan-cod')
+            ->call('bukaDaftarPelanggan')
+            ->assertSeeHtml('data-test="halaman-pelanggan"')
+            ->call('halamanPelangganBerikutnya')
+            ->assertSet('halamanPelanggan', 2)
+            ->call('halamanPelangganBerikutnya')
+            ->assertSet('halamanPelanggan', 2)
+            ->set('cariPelanggan', 'budi')
+            ->assertSet('halamanPelanggan', 1)
+            ->assertSee('Pak Budi')
+            ->assertDontSee('Bu Siti');
+    }
+
+    public function test_customer_list_hides_the_account_address_until_the_number_is_confirmed(): void
+    {
+        $akun = $this->akunDenganDataTersembunyi();
+        $akun->forceFill(['alamat' => 'Jl. Akun Pribadi'])->save();
+
+        $baris = app(DataPelangganService::class)->daftar()->items()[0];
+
+        $this->assertSame(['Bu Siti', 'Jl. Rahasia No. 12'], [$baris['nama'], $baris['alamat']]);
+    }
+
+    public function test_list_mode_requires_picking_a_customer_and_new_mode_clears_the_choice(): void
+    {
+        $budi = Pelanggan::factory()->dariStaf()->create(['nama' => 'Pak Budi', 'no_hp' => '6281311112222']);
+
+        Livewire::actingAs($this->kasir)->test('pages::kasir.pesanan-cod')
+            ->set('keranjang.isi_ulang', 1)
+            ->call('simpan')
+            ->assertHasErrors(['no_hp_pemesan'])
+            ->assertSeeHtml('data-test="error-pilih-pelanggan"')
+            ->call('pilihPelanggan', $budi->id)
+            ->call('pilihModePelanggan', 'baru')
+            ->assertSet('pelangganTerpilih', null)
+            ->assertSet('no_hp_pemesan', '')
+            ->assertSet('nama_pemesan', '')
+            ->assertSeeHtml('data-test="input-no-hp-pemesan"');
+
+        $this->assertSame(0, Transaksi::query()->count());
+    }
+
+    public function test_api_lists_customers_for_cashier_only(): void
+    {
+        $this->getJson('/api/v1/pelanggan/daftar')->assertUnauthorized();
+
+        Pelanggan::factory()->dariStaf()->create(['nama' => 'Bu Siti', 'no_hp' => '6281234567890', 'alamat' => 'Jl. Merpati No. 12']);
+        Pelanggan::factory()->dariStaf()->count(DataPelangganService::PER_HALAMAN_DAFTAR)->sequence(fn ($urutan) => ['nama' => 'Pelanggan Uji '.$urutan->index])->create();
+        $token = $this->kasir->createToken('flutter')->plainTextToken;
+
+        $this->withToken($token)->getJson('/api/v1/pelanggan/daftar?halaman=2')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta', ['halaman' => 2, 'halaman_terakhir' => 2, 'per_halaman' => 10, 'total' => 11]);
+
+        $siti = Pelanggan::query()->where('nama', 'Bu Siti')->sole();
+        $this->withToken($token)->getJson('/api/v1/pelanggan/daftar?cari=siti')
+            ->assertOk()
+            ->assertExactJson([
+                'data' => [['id' => $siti->id, 'nama' => 'Bu Siti', 'no_hp' => '081234567890', 'alamat' => 'Jl. Merpati No. 12']],
+                'meta' => ['halaman' => 1, 'halaman_terakhir' => 1, 'per_halaman' => 10, 'total' => 1],
+            ]);
+
+        $this->withToken($token)->getJson('/api/v1/pelanggan/daftar?halaman=0')->assertUnprocessable();
+
+        $kurir = User::factory()->kurir()->create()->createToken('flutter')->plainTextToken;
+        $this->app['auth']->forgetGuards();
+        $this->withToken($kurir)->getJson('/api/v1/pelanggan/daftar')->assertForbidden();
+    }
+
     // ---------------------------------------------------------------- bantuan
 
     private function pesanManual(string $nama, string $alamat): Testable

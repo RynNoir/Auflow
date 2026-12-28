@@ -141,7 +141,6 @@ class SuperAdminDashboardTest extends TestCase
     {
         return [
             'admin cabang' => ['adminCabang'],
-            'kasir' => ['kasir'],
         ];
     }
 
@@ -162,6 +161,18 @@ class SuperAdminDashboardTest extends TestCase
             ->assertDontSee('Cabang Uji B')
             ->assertDontSee('Rp54.000')
             ->assertDontSee('Dasbor Super Admin');
+    }
+
+    public function test_kasir_is_sent_to_transactions_without_cross_branch_figures(): void
+    {
+        [$cabangSendiri] = $this->duaCabang();
+        $kasir = User::factory()->kasir()->for($cabangSendiri)->create();
+
+        $this->assertNull($this->ringkasanSebagai($kasir));
+
+        $this->actingAs($kasir)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('kasir.transaksi'));
     }
 
     public function test_kurir_is_sent_to_own_tasks(): void

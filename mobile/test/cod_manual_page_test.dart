@@ -65,6 +65,10 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _pilihPelangganBaru(WidgetTester tester) async {
+  await _tapVisible(tester, find.byKey(const Key('cod-mode-baru')));
+}
+
 void main() {
   testWidgets('cari pelanggan via tombol Cari mengisi nama & alamat kosong, memilih multi produk, simpan, dan tampilkan total & status Diproses', (
     tester,
@@ -133,6 +137,7 @@ void main() {
 
     await tester.pumpWidget(_buildPage(client: client));
     await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
 
     expect(find.text('Rp7.000 / galon'), findsOneWidget);
     expect(find.text('Rp145.000 / galon'), findsOneWidget);
@@ -214,6 +219,7 @@ void main() {
 
     await tester.pumpWidget(_buildPage(client: client));
     await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
 
     await tester.tap(find.byKey(const Key('cod-no-hp-field')));
     await tester.enterText(find.byKey(const Key('cod-no-hp-field')), '081298765432');
@@ -257,6 +263,7 @@ void main() {
 
     await tester.pumpWidget(_buildPage(client: client));
     await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
 
     await tester.enterText(find.byKey(const Key('cod-nama-field')), 'Ketikan Kasir');
     await tester.enterText(find.byKey(const Key('cod-alamat-field')), 'Jl. Ketikan Sendiri No. 1');
@@ -316,6 +323,7 @@ void main() {
 
     await tester.pumpWidget(_buildPage(client: client));
     await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
 
     // Submit kosong -> validasi client-side menahan sebelum menyentuh API
     await _tapVisible(tester, find.byKey(const Key('cod-submit-button')));
@@ -392,6 +400,7 @@ void main() {
 
     await tester.pumpWidget(_buildPage(client: clientOffline));
     await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
 
     await tester.enterText(find.byKey(const Key('cod-no-hp-field')), '081234567890');
     await tester.enterText(find.byKey(const Key('cod-nama-field')), 'Pak Rudi');
@@ -409,6 +418,115 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('cod-jumlah-isi_ulang'))).data,
       '2',
     );
+  });
+
+  testWidgets('mode daftar wajib memilih pelanggan, memuat halaman berikutnya, lalu mengirim nomor pelanggan terpilih', (
+    tester,
+  ) async {
+    final halamanDiminta = <String?>[];
+    Map<String, dynamic>? submittedPayload;
+
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/katalog') {
+        return http.Response(_katalogJson, 200);
+      }
+      if (request.url.path == '/api/v1/pelanggan/daftar') {
+        final halaman = request.url.queryParameters['halaman'];
+        halamanDiminta.add(halaman);
+        final baris = halaman == '2'
+            ? {'id': 8, 'nama': 'Pak Budi', 'no_hp': '081311112222', 'alamat': 'Komp. Dadok Indah Blok C'}
+            : {'id': 5, 'nama': 'Bu Siti', 'no_hp': '081234567890', 'alamat': 'Jl. Merpati No. 12'};
+        return http.Response(
+          jsonEncode({
+            'data': [baris],
+            'meta': {'halaman': int.parse(halaman ?? '1'), 'halaman_terakhir': 2, 'per_halaman': 10, 'total': 2},
+          }),
+          200,
+        );
+      }
+      if (request.url.path == '/api/v1/transaksi/cod') {
+        submittedPayload = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response(jsonEncode({'message': 'Validasi gagal.'}), 500);
+      }
+      return http.Response('{}', 404);
+    });
+
+    await tester.pumpWidget(_buildPage(client: client));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cod-no-hp-field')), findsNothing);
+    expect(find.byKey(const Key('cod-nama-field')), findsNothing);
+
+    await _tapVisible(tester, find.byKey(const Key('cod-submit-button')));
+    expect(submittedPayload, isNull);
+    expect(find.text(CodManualController.pesanPilihPelanggan), findsOneWidget);
+
+    await _tapVisible(tester, find.byKey(const Key('cod-buka-daftar-pelanggan')));
+    expect(find.text('Bu Siti'), findsOneWidget);
+    expect(find.text('0812 3456 7890 · Jl. Merpati No. 12'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('cod-muat-lebih-banyak')));
+    await tester.pumpAndSettle();
+    expect(halamanDiminta, ['1', '2']);
+    expect(find.byKey(const Key('cod-muat-lebih-banyak')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('cod-pelanggan-item-8')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cod-daftar-pelanggan')), findsNothing);
+    expect(find.byKey(const Key('cod-pelanggan-terpilih')), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('cod-alamat-field'))).controller!.text,
+      'Komp. Dadok Indah Blok C',
+    );
+
+    await _tapVisible(tester, find.byKey(const Key('cod-submit-button')));
+    expect(submittedPayload?['no_hp_pemesan'], '081311112222');
+    expect(submittedPayload?['nama_pemesan'], 'Pak Budi');
+  });
+
+  testWidgets('pencarian daftar dikirim setelah berhenti mengetik, dan hasil kosong bisa langsung ke Pelanggan Baru', (
+    tester,
+  ) async {
+    final kataKunci = <String?>[];
+
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/katalog') {
+        return http.Response(_katalogJson, 200);
+      }
+      if (request.url.path == '/api/v1/pelanggan/daftar') {
+        kataKunci.add(request.url.queryParameters['cari']);
+        return http.Response(
+          jsonEncode({
+            'data': <Object>[],
+            'meta': {'halaman': 1, 'halaman_terakhir': 1, 'per_halaman': 10, 'total': 0},
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    await tester.pumpWidget(_buildPage(client: client));
+    await tester.pumpAndSettle();
+
+    await _tapVisible(tester, find.byKey(const Key('cod-buka-daftar-pelanggan')));
+    expect(find.text('Belum ada pelanggan tersimpan.'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('cod-cari-pelanggan-field')), 'bu');
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.enterText(find.byKey(const Key('cod-cari-pelanggan-field')), 'budi');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(kataKunci, [null, 'budi']);
+    expect(find.text('Tidak ada pelanggan yang cocok dengan pencarian.'), findsOneWidget);
+
+    await tester.tap(find.text('Tambah Pelanggan Baru'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('cod-no-hp-field')), findsOneWidget);
+    expect(find.byKey(const Key('cod-nama-field')), findsOneWidget);
   });
 
   testWidgets('respons 403 memicu handleSessionExpired', (tester) async {
