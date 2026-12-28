@@ -4,26 +4,27 @@
         @include('partials.head')
         <title>{{ __('Lengkapi Nomor WhatsApp') }} - {{ config('app.name', 'Auflow') }}</title>
     </head>
-    <body class="min-h-screen bg-surface font-sans text-ink antialiased">
-        <div class="flex min-h-screen flex-col justify-between">
-            <header class="w-full border-b border-line bg-white px-6 py-4">
-                <div class="mx-auto flex max-w-5xl items-center justify-between">
-                    <a href="{{ route('home') }}" class="flex items-center gap-2">
-                        <x-app-logo />
-                    </a>
+    <body class="landing-canvas min-h-screen overflow-x-clip font-sans text-ink antialiased selection:bg-primary-soft selection:text-primary">
+        <div class="relative flex min-h-screen flex-col justify-between">
+            <div class="pointer-events-none fixed -top-28 -left-24 size-[24rem] rounded-full bg-brand-bright/20 blur-[95px] landing-orb-a -z-10" aria-hidden="true"></div>
+            <div class="pointer-events-none fixed -right-24 bottom-20 size-[22rem] rounded-full bg-primary-soft/60 blur-[100px] landing-orb-b -z-10" aria-hidden="true"></div>
+
+            <header class="sticky top-4 z-50 w-full px-3 sm:px-6 lg:px-8">
+                <div class="glass-nav-panel mx-auto flex max-w-5xl items-center justify-between rounded-2xl px-4 py-2.5 sm:px-5">
+                    <x-app-logo :href="route('home')" class="shrink-0" />
                     <a
                         href="{{ route('home') }}"
-                        class="text-sm font-medium text-muted hover:text-primary transition"
+                        class="shrink-0 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-primary shadow-2xs transition hover:bg-white sm:px-4 sm:text-sm"
                     >
                         &larr; {{ __('Kembali ke Beranda') }}
                     </a>
                 </div>
             </header>
 
-            <main class="flex flex-1 items-center justify-center p-4 sm:p-6 md:p-10">
+            <main class="flex flex-1 items-center justify-center p-4 py-10 sm:p-6 md:p-10">
                 <div
                     x-data="{ submitting: false }"
-                    class="flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card p-6 sm:p-8 md:p-10"
+                    class="glass-card hero-reveal flex w-full max-w-xl flex-col overflow-hidden rounded-[2rem] p-6 sm:p-8 md:p-10"
                 >
                     <div class="flex flex-col gap-1 mb-6 text-center">
                         <span class="text-xs font-semibold uppercase tracking-wider text-primary">{{ __('Lengkapi Data Pelanggan') }}</span>
@@ -89,7 +90,7 @@
                 </div>
             </main>
 
-            <footer class="w-full border-t border-line bg-white py-4 text-center text-xs text-muted">
+            <footer class="footer-deep-teal w-full py-5 text-center text-xs text-white/75">
                 &copy; {{ date('Y') }} {{ config('app.name', 'Auflow') }} &middot; CV. Aufa
             </footer>
         </div>

@@ -167,7 +167,7 @@ class extends Component {
         </div>
 
         @if (! $this->hasPassword)
-            <div class="rounded-2xl border border-info/20 bg-white p-6 shadow-card" data-test="info-akun-google">
+            <div class="glass-card rounded-[2rem] border-info/20 p-6" data-test="info-akun-google">
                 <div class="flex items-start gap-3">
                     <flux:icon.information-circle variant="mini" class="mt-0.5 size-5 shrink-0 text-info" />
                     <div class="space-y-2">
@@ -185,7 +185,7 @@ class extends Component {
                 </div>
             </div>
         @else
-            <div class="rounded-2xl bg-white p-6 shadow-card sm:p-8">
+            <div class="glass-card rounded-[2rem] p-6 sm:p-8">
                 @if ($this->wajibGantiPassword)
                     <div class="mb-5 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-soft/50 p-4" data-test="banner-wajib-ganti">
                         <flux:icon.exclamation-triangle variant="mini" class="mt-0.5 size-5 shrink-0 text-warning" />
