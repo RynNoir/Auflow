@@ -621,7 +621,9 @@ class _CatatanCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '#CV-${catatan.id} · ${catatan.tanggal} · ${catatan.displayMetodeLabel}',
+                      catatan.waktuRingkas.isNotEmpty
+                          ? '#CV-${catatan.id} · ${catatan.waktuRingkas} · ${catatan.displayMetodeLabel}'
+                          : '#CV-${catatan.id} · ${catatan.displayMetodeLabel}',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,

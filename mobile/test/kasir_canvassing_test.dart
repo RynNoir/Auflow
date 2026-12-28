@@ -36,6 +36,7 @@ Map<String, dynamic> _catatan({
       _ => 'Menunggu verifikasi pembayaran',
     },
     'tanggal': '2026-12-27',
+    'created_at': '2026-12-27T15:10:00',
     'kurir': {'id': 5, 'nama': 'Budi Kurir'},
     'verifikator': status == 'menunggu_verifikasi' ? null : {'id': 2, 'nama': 'Kasir Ani'},
     'catatan_verifikasi': catatanVerifikasi,
@@ -227,6 +228,7 @@ void main() {
       await tester.pumpWidget(_app(controller));
       await tester.pumpAndSettle();
 
+      expect(find.text('#CV-10 · 2026-12-27 · 15:10'), findsOneWidget);
       expect(find.text('Kurir: Budi Kurir'), findsOneWidget);
       expect(find.text('Menunggu verifikasi pembayaran'), findsOneWidget);
       expect(find.text('3 galon · Rp21.000 · QR statis'), findsOneWidget);

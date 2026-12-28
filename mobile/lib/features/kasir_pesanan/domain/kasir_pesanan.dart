@@ -1,3 +1,4 @@
+import '../../../core/utils/waktu_formatter.dart';
 import '../../kurir_tugas/domain/kurir_tugas.dart';
 
 /// Tab daftar pesanan COD Kasir: aktif (diproses, dijemput, diantar) atau riwayat (selesai, dibatalkan).
@@ -25,6 +26,7 @@ class KasirPesanan {
     required this.tanggal,
     required this.dipesanOnline,
     required this.bisaTugaskanKurir,
+    this.createdAt,
     this.kurirId,
     this.namaKurir,
   });
@@ -38,6 +40,7 @@ class KasirPesanan {
   final StatusTugasCod status;
   final String statusLabel;
   final String tanggal;
+  final String? createdAt;
   final bool dipesanOnline;
   final bool bisaTugaskanKurir;
   final int? kurirId;
@@ -47,6 +50,8 @@ class KasirPesanan {
 
   String get displayStatusLabel =>
       statusLabel.trim().isNotEmpty ? statusLabel : status.label;
+
+  String get waktuRingkas => formatTanggalJam(tanggal, createdAt);
 
   factory KasirPesanan.fromJson(Map<String, dynamic> json) {
     final rawKurir = json['kurir'];
@@ -62,6 +67,7 @@ class KasirPesanan {
       status: StatusTugasCod.fromApi(json['status'] as String?),
       statusLabel: (json['status_label'] as String?) ?? '',
       tanggal: (json['tanggal'] as String?) ?? '',
+      createdAt: json['created_at'] as String?,
       dipesanOnline: json['dipesan_online'] == true,
       bisaTugaskanKurir: json['bisa_tugaskan_kurir'] == true,
       kurirId: (kurir?['id'] as num?)?.toInt(),

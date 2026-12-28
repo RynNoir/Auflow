@@ -32,6 +32,7 @@ Map<String, dynamic> _pesanan({
     'status': status,
     'status_label': status[0].toUpperCase() + status.substring(1),
     'tanggal': '2026-12-27',
+    'created_at': '2026-12-27T14:25:00',
     'kurir': kurir,
     'dipesan_online': false,
     'bisa_tugaskan_kurir': status == 'diproses',
@@ -200,6 +201,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Belum ada kurir'), findsOneWidget);
+      expect(find.text('2026-12-27 · 14:25'), findsNWidgets(2));
       expect(find.text('1 pesanan diproses belum punya kurir.'), findsOneWidget);
       // Pesanan yang sudah diantar tidak bisa diganti kurirnya.
       expect(find.byKey(const Key('kasir-pesanan-tugaskan-21')), findsNothing);
