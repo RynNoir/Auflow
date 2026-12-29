@@ -284,8 +284,7 @@ class StatusPesananService
 
     private function terlihatOleh(Transaksi $pesanan, Pelanggan $pelanggan): bool
     {
-        return $pesanan->pelanggan_id === $pelanggan->id
-            && ($pesanan->dipesanOnline() || $pelanggan->nomorDikonfirmasi());
+        return $pesanan->pelanggan_id === $pelanggan->id && $pesanan->dipesanOnline();
     }
 
     /**

@@ -198,7 +198,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 |---|---|
 | CABANG | id, nama_cabang, alamat, latitude, longitude |
 | USER_STAFF | id, cabang_id (kosong untuk Super Admin), nama, email, password, role (super_admin, admin_cabang, kasir, kurir), aktif |
-| PELANGGAN | id, nama, no_hp, email, google_id, password, alamat, disimpan_oleh, nomor_dikonfirmasi_pada, kode_konfirmasi (no_hp dan email unik bila terisi) |
+| PELANGGAN | id, nama, no_hp, email, google_id, password, alamat, disimpan_oleh (no_hp dan email unik bila terisi) |
 | TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru, campuran), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, dicatat_oleh, diverifikasi_oleh |
 | DETAIL_TRANSAKSI | id, transaksi_id, produk, nama, jumlah, harga_satuan, subtotal |
 | RIWAYAT_STATUS | id, transaksi_id, status_lama, status_baru, diubah_oleh_staff, diubah_oleh_pelanggan, catatan, created_at |
@@ -215,7 +215,7 @@ Tidak ada tabel HARGA, PENGATURAN, atau NOTIFIKASI kustom. Tabel bawaan framewor
 - **Skalabilitas:** konfigurasi cabang, bukan duplikasi aplikasi per cabang.
 - **Maintainability:** struktur kode, `.env.example`, migrasi, seeder, dokumentasi API (Postman), dan pengujian.
 - **Aksesibilitas:** kontras cukup, label input, fokus keyboard terlihat, status tidak hanya dibedakan lewat warna.
-- **Privasi:** data pelanggan hanya untuk COD dan dibatasi sesuai peran. Daftar pelanggan lintas cabang hanya untuk Kasir dan Admin Cabang di form COD manual; alamat akun yang nomornya belum dikonfirmasi tidak ditampilkan.
+- **Privasi:** data pelanggan hanya untuk COD dan dibatasi sesuai peran. Daftar pelanggan lintas cabang hanya untuk Kasir dan Admin Cabang di form COD manual; daftar dan isi otomatis memakai nama dan alamat dari pesanan staf terakhir, bukan isian akun. Pesanan yang dicatat staf tidak pernah tampil di akun pelanggan.
 
 ## 10. Arsitektur dan teknologi
 
@@ -328,7 +328,7 @@ User story baru boleh berstatus `DONE` jika:
 | Kasir perlu akses website? | Ya, Kasir memakai website dan Android |
 | Kurir perlu akses website? | Ya, Kurir memakai website dan Android; di website hanya halaman Tugas Saya, Canvassing, dan pengaturan akun |
 | Riwayat status | Tabel `RIWAYAT_STATUS` + linimasa pelanggan |
-| Data pelanggan dari COD manual dan akun pelanggan (US-33, Desember 2026) | Disimpan di satu tabel `PELANGGAN` dengan kunci nomor HP. Pendaftaran memakai nomor yang disimpan staf melanjutkan data itu; alamat dan riwayat lama tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp. Nomor yang sudah punya akun tetap ditolak. Tanpa OTP. **Pembaruan 27 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** form COD manual di web dan Android menampilkan daftar semua pelanggan dari semua cabang dengan nama, nomor HP, dan alamat, bisa dicari lewat nama atau potongan nomor; pencarian tidak lagi wajib memakai nomor lengkap |
+| Data pelanggan dari COD manual dan akun pelanggan (US-33, Desember 2026) | Disimpan di satu tabel `PELANGGAN` dengan kunci nomor HP. Pendaftaran memakai nomor yang disimpan staf melanjutkan data itu; alamat dan riwayat lama tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp. Nomor yang sudah punya akun tetap ditolak. Tanpa OTP. **Pembaruan 27 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** form COD manual di web dan Android menampilkan daftar semua pelanggan dari semua cabang dengan nama, nomor HP, dan alamat, bisa dicari lewat nama atau potongan nomor; pencarian tidak lagi wajib memakai nomor lengkap. **Pembaruan 29 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** konfirmasi nomor lewat kode WhatsApp dihapus. Pesanan yang dicatat staf (COD manual) tidak pernah ditampilkan ke akun pelanggan; pelanggan hanya melihat dan mengubah pesanan online miliknya. Alasannya, pendaftaran tanpa OTP tidak membuktikan pemilik nomor, sehingga data depot tetap hanya untuk staf |
 
 ### Masih terbuka
 1. ~~Berapa harga galon kosong baru?~~ Sudah ditetapkan mitra, lihat §6.
