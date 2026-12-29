@@ -72,6 +72,30 @@
                     />
                 </div>
 
+                <div class="flex flex-col gap-2">
+                    <div>
+                        <span class="text-sm font-medium text-ink">{{ __('Jam Operasional (Setiap Hari — WIB)') }}</span>
+                        <p class="text-xs text-muted">{{ __('Berlaku setiap hari (Senin–Minggu) pada zona waktu Asia/Jakarta.') }}</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <flux:input
+                            name="jam_buka"
+                            :label="__('Jam Buka')"
+                            :value="old('jam_buka', $cabang->jamBuka())"
+                            type="time"
+                            data-test="input-jam-buka-cabang"
+                        />
+
+                        <flux:input
+                            name="jam_tutup"
+                            :label="__('Jam Tutup')"
+                            :value="old('jam_tutup', $cabang->jamTutup())"
+                            type="time"
+                            data-test="input-jam-tutup-cabang"
+                        />
+                    </div>
+                </div>
+
                 <div class="flex items-center gap-3 pt-2">
                     <flux:button
                         variant="primary"

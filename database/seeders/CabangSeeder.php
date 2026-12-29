@@ -25,6 +25,9 @@ class CabangSeeder extends Seeder
                 // Catatan: Koordinat perkiraan untuk pengujian, perlu diverifikasi PO via Google Maps/OSM.
                 'latitude' => -0.8715000,
                 'longitude' => 100.3640000,
+                'no_telepon' => '081270292712',
+                'jam_operasional' => '08:00 - 22:00',
+                'is_tutup_sementara' => false,
                 'is_active' => true,
             ],
             [
@@ -33,6 +36,9 @@ class CabangSeeder extends Seeder
                 // Catatan: Koordinat perkiraan untuk pengujian, perlu diverifikasi PO via Google Maps/OSM.
                 'latitude' => -0.8980000,
                 'longitude' => 100.3680000,
+                'no_telepon' => '08218434562 / 081270292712',
+                'jam_operasional' => '08:00 - 22:00',
+                'is_tutup_sementara' => false,
                 'is_active' => true,
             ],
         ];
@@ -44,6 +50,9 @@ class CabangSeeder extends Seeder
                     'alamat' => $branch['alamat'],
                     'latitude' => $branch['latitude'],
                     'longitude' => $branch['longitude'],
+                    'no_telepon' => $branch['no_telepon'],
+                    'jam_operasional' => $branch['jam_operasional'],
+                    'is_tutup_sementara' => $branch['is_tutup_sementara'],
                     'is_active' => $branch['is_active'],
                 ]
             );

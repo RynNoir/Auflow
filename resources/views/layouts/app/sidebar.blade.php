@@ -13,10 +13,11 @@
     <flux:sidebar sticky collapsible="mobile" class="border-e border-line bg-white">
         <flux:sidebar.header>
             <div class="flex items-center gap-3">
-                <div
-                    class="flex aspect-square size-9 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
-                    <x-app-logo-icon class="size-5" />
-                </div>
+                <img
+                    src="{{ asset('images/logo_auflow.png') }}"
+                    alt="Logo {{ config('app.name', 'Auflow') }}"
+                    class="size-9 shrink-0 object-contain"
+                />
                 <div class="grid leading-tight">
                     <span class="text-base font-bold text-deep tracking-tight">Auflow</span>
                     <span class="text-[10px] font-medium text-muted">CV. AUFA</span>
@@ -206,6 +207,15 @@
     <!-- Mobile User Menu -->
     <flux:header class="border-b border-line bg-white lg:hidden">
         <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+        <div class="ms-2 flex items-center gap-2">
+            <img
+                src="{{ asset('images/logo_auflow.png') }}"
+                alt="Logo {{ config('app.name', 'Auflow') }}"
+                class="size-7 shrink-0 object-contain"
+            />
+            <span class="text-sm font-bold tracking-tight text-deep">{{ config('app.name', 'Auflow') }}</span>
+        </div>
 
         <flux:spacer />
 
