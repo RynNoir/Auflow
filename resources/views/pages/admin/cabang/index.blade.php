@@ -56,6 +56,7 @@
                             <tr class="bg-surface-low text-left text-xs font-semibold uppercase tracking-wider text-muted">
                                 <th scope="col" class="rounded-l-lg px-4 py-3">{{ __('Nama Cabang') }}</th>
                                 <th scope="col" class="px-4 py-3">{{ __('Alamat') }}</th>
+                                <th scope="col" class="px-4 py-3">{{ __('Jam Operasional') }}</th>
                                 <th scope="col" class="px-4 py-3">{{ __('Koordinat (Lat, Lng)') }}</th>
                                 <th scope="col" class="px-4 py-3">{{ __('Status') }}</th>
                                 <th scope="col" class="rounded-r-lg px-4 py-3 text-right">{{ __('Aksi') }}</th>
@@ -69,6 +70,13 @@
                                     </th>
                                     <td class="max-w-xs truncate px-4 py-3.5 text-ink">
                                         {{ $item->alamat }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-muted">
+                                        @if ($item->jamBuka() && $item->jamTutup())
+                                            <span>{{ $item->jamOperasionalRingkas() }}</span>
+                                        @else
+                                            <span class="italic text-muted/60">{{ __('Belum diatur') }}</span>
+                                        @endif
                                     </td>
                                     <td class="px-4 py-3.5 text-muted">
                                         @if ($item->latitude && $item->longitude)

@@ -202,17 +202,99 @@ class LandingPageTest extends TestCase
         $this->assertDatabaseHas('cabang', [
             'nama' => 'Cabang Dadok Tunggul Hitam',
             'alamat' => 'Jl. Utama Dadok Tunggul Hitam, Padang',
+            'no_telepon' => '081270292712',
+            'jam_operasional' => '08:00 - 22:00',
+            'is_tutup_sementara' => false,
             'is_active' => true,
         ]);
         $this->assertDatabaseHas('cabang', [
             'nama' => 'Cabang Siteba',
             'alamat' => 'Jl. Siteba, Padang',
+            'no_telepon' => '08218434562 / 081270292712',
+            'jam_operasional' => '08:00 - 22:00',
+            'is_tutup_sementara' => false,
             'is_active' => true,
         ]);
 
         // Re-run to verify idempotency
         $this->seed(CabangSeeder::class);
         $this->assertDatabaseCount('cabang', 2);
+    }
+
+    public function test_landing_page_exposes_per_branch_contact_hours_and_wa_links(): void
+    {
+        $this->seed(CabangSeeder::class);
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('081270292712');
+        $response->assertSee('08218434562');
+        $response->assertSee('6281270292712');
+        $response->assertSee('628218434562');
+        $response->assertSee('08.00 – 22.00 WIB');
+        $response->assertSee('Lihat Detail');
+        $response->assertSee('id="branch-detail-modal"', false);
+        $response->assertDontSee('branch-modal-maps', false);
+        $response->assertDontSee('Petunjuk Arah');
+
+        $branches = collect($response->viewData('branches'))->keyBy('nama');
+        $dadok = $branches->get('Cabang Dadok Tunggul Hitam');
+        $siteba = $branches->get('Cabang Siteba');
+
+        $this->assertNotNull($dadok);
+        $this->assertNotNull($siteba);
+        $this->assertSame('08.00 – 22.00 WIB', $dadok['jam_operasional_ringkas']);
+        $this->assertSame('08.00 – 22.00 WIB', $siteba['jam_operasional_ringkas']);
+        $this->assertCount(1, $dadok['whatsapp_links']);
+        $this->assertCount(2, $siteba['whatsapp_links']);
+        $this->assertStringContainsString('https://wa.me/6281270292712', $dadok['whatsapp_url']);
+        $this->assertStringContainsString('https://wa.me/628218434562', $siteba['whatsapp_links'][0]['url']);
+        $this->assertStringContainsString('https://wa.me/6281270292712', $siteba['whatsapp_links'][1]['url']);
+    }
+
+    public function test_branch_without_contact_or_hours_displays_unavailable_label(): void
+    {
+        $cabang = Cabang::factory()->create([
+            'nama' => 'Cabang Baru Kosong',
+            'alamat' => 'Jl. Baru, Padang',
+            'latitude' => -0.9100000,
+            'longitude' => 100.3700000,
+            'no_telepon' => null,
+            'jam_operasional' => null,
+            'is_active' => true,
+        ]);
+
+        $this->assertSame('Belum tersedia', $cabang->statusOperasionalLabel());
+        $this->assertSame('Belum tersedia', $cabang->jamOperasionalLabel());
+        $this->assertNull($cabang->whatsappUrl());
+
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('Cabang Baru Kosong');
+        $response->assertSee('Belum tersedia');
+    }
+
+    public function test_branch_open_closed_status_respects_asia_jakarta_timezone_and_temporary_close(): void
+    {
+        $cabang = Cabang::factory()->create([
+            'jam_operasional' => '08:00 - 22:00',
+            'is_tutup_sementara' => false,
+        ]);
+
+        $waktuBuka = \Carbon\CarbonImmutable::create(2026, 12, 29, 10, 0, 0, 'Asia/Jakarta');
+        $waktuTutup = \Carbon\CarbonImmutable::create(2026, 12, 29, 22, 30, 0, 'Asia/Jakarta');
+
+        $this->assertTrue($cabang->isSedangBuka($waktuBuka));
+        $this->assertSame('Buka', $cabang->statusOperasionalLabel($waktuBuka));
+
+        $this->assertFalse($cabang->isSedangBuka($waktuTutup));
+        $this->assertSame('Tutup', $cabang->statusOperasionalLabel($waktuTutup));
+
+        $cabang->is_tutup_sementara = true;
+        $this->assertFalse($cabang->isSedangBuka($waktuBuka));
+        $this->assertSame('Tutup', $cabang->statusOperasionalLabel($waktuBuka));
     }
 
     public function test_landing_page_navbar_has_section_anchors_and_initial_active_state_on_beranda(): void
@@ -257,5 +339,39 @@ class LandingPageTest extends TestCase
         $view->assertSee('Auflow');
         $view->assertSee('data-nav-section="hero"', false);
         $view->assertSee('data-nav-section="lokasi-cabang"', false);
+    }
+
+    public function test_cara_pesan_cards_link_to_correct_routes_for_guests(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('data-test="cara-pesan-step-1"', false);
+        $response->assertSee('href="'.route('customer.login').'"', false);
+        $response->assertSee('data-test="cara-pesan-step-2"', false);
+        $response->assertSee('href="'.route('pelanggan.pesan').'"', false);
+        $response->assertSee('data-test="cara-pesan-step-3"', false);
+        $response->assertSee('href="'.route('pelanggan.riwayat').'"', false);
+
+        // Guest yang membuka Langkah 02 atau 03 diarahkan ke halaman login terlebih dahulu
+        $this->get(route('pelanggan.pesan'))->assertRedirect(route('customer.login'));
+        $this->get(route('pelanggan.riwayat'))->assertRedirect(route('customer.login'));
+    }
+
+    public function test_cara_pesan_step_1_links_directly_to_order_page_for_authenticated_customer(): void
+    {
+        $customer = Pelanggan::factory()->create();
+
+        $response = $this->actingAs($customer, 'pelanggan')->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            'href="'.route('pelanggan.pesan').'"',
+            'data-test="cara-pesan-step-1"',
+            'href="'.route('pelanggan.pesan').'"',
+            'data-test="cara-pesan-step-2"',
+            'href="'.route('pelanggan.riwayat').'"',
+            'data-test="cara-pesan-step-3"',
+        ], false);
     }
 }

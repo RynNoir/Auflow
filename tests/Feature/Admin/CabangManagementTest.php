@@ -147,4 +147,64 @@ class CabangManagementTest extends TestCase
         $response->assertDontSee('<script>alert("xss")</script>', false);
         $response->assertSee(e($cabang->nama), false);
     }
+
+    public function test_super_admin_can_create_and_update_cabang_operational_hours(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.cabang.store'), [
+                'nama' => 'Cabang Ulak Karang',
+                'alamat' => 'Jl. S. Parman, Padang',
+                'latitude' => '-0.9100000',
+                'longitude' => '100.3500000',
+                'jam_buka' => '08:00',
+                'jam_tutup' => '21:00',
+            ])
+            ->assertRedirect(route('admin.cabang.index'));
+
+        $cabang = Cabang::where('nama', 'Cabang Ulak Karang')->firstOrFail();
+        $this->assertSame('08:00 - 21:00', $cabang->jam_operasional);
+        $this->assertSame('08:00', $cabang->jamBuka());
+        $this->assertSame('21:00', $cabang->jamTutup());
+        $this->assertSame('08.00 – 21.00 WIB', $cabang->jamOperasionalRingkas());
+
+        $this->actingAs($superAdmin)
+            ->put(route('admin.cabang.update', $cabang), [
+                'nama' => 'Cabang Ulak Karang',
+                'alamat' => 'Jl. S. Parman, Padang',
+                'latitude' => '-0.9100000',
+                'longitude' => '100.3500000',
+                'jam_buka' => '07:30',
+                'jam_tutup' => '22:00',
+            ])
+            ->assertRedirect(route('admin.cabang.index'));
+
+        $cabang->refresh();
+        $this->assertSame('07:30 - 22:00', $cabang->jam_operasional);
+        $this->assertSame('07.30 – 22.00 WIB', $cabang->jamOperasionalRingkas());
+    }
+
+    public function test_cabang_operational_hours_validation_rejects_invalid_range(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.cabang.store'), [
+                'nama' => 'Cabang Invalid Jam',
+                'alamat' => 'Jl. Test, Padang',
+                'jam_buka' => '22:00',
+                'jam_tutup' => '08:00',
+            ])
+            ->assertSessionHasErrors(['jam_tutup']);
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.cabang.store'), [
+                'nama' => 'Cabang Jam Sebelah',
+                'alamat' => 'Jl. Test, Padang',
+                'jam_buka' => '08:00',
+                'jam_tutup' => '',
+            ])
+            ->assertSessionHasErrors(['jam_tutup']);
+    }
 }
