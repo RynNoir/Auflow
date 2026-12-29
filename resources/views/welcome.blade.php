@@ -522,7 +522,7 @@
             </section>
 
             {{-- SECTION PETA LOKASI CABANG --}}
-            <section id="lokasi-cabang" class="scroll-reveal relative py-20 sm:py-28 scroll-mt-20">
+            <section id="lokasi-cabang" class="scroll-reveal relative overflow-x-clip py-16 sm:py-24 lg:py-28 scroll-mt-20">
                 {{-- Animasi gelembung air lembut di sisi luar konten --}}
                 <div class="pointer-events-none hidden md:block absolute top-12 left-[5%] z-0" aria-hidden="true">
                     <div class="water-orb size-16 opacity-65" style="animation-delay: -2s;"></div>
@@ -537,22 +537,22 @@
                 <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="text-center">
                         <div class="inline-flex items-center rounded-full border border-white/90 bg-white/75 px-4 py-1 text-xs font-semibold tracking-wider text-primary uppercase shadow-2xs backdrop-blur-md">{{ __('Jaringan Depot CV. Aufa') }}</div>
-                        <h2 class="mt-4 text-3xl font-extrabold tracking-[-0.02em] text-deep sm:text-4xl lg:text-[2.75rem]">
+                        <h2 class="mt-4 text-2xl font-extrabold tracking-[-0.02em] text-deep sm:text-4xl lg:text-[2.75rem]">
                             Lokasi Depot Cabang di Kota Padang
                         </h2>
-                        <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-muted">
+                        <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
                             Kunjungi langsung atau temukan depot terdekat yang siap melayani pengantaran air galon ke wilayah tempat tinggal Anda.
                         </p>
                     </div>
 
-                    <div class="mt-14 grid gap-8 lg:grid-cols-12 items-start">
+                    <div class="mt-10 grid gap-6 sm:mt-14 sm:gap-8 lg:grid-cols-12 items-start">
                         {{-- Kontainer Peta Leaflet --}}
-                        <div class="lg:col-span-8">
-                            <div class="glass-card relative z-0 isolate overflow-hidden rounded-[2rem] p-3">
-                                <div class="relative overflow-hidden rounded-[1.4rem] bg-surface-low">
+                        <div class="min-w-0 lg:col-span-8">
+                            <div class="glass-card relative z-0 isolate overflow-hidden rounded-[1.5rem] p-2 sm:rounded-[2rem] sm:p-3">
+                                <div class="relative overflow-hidden rounded-[1.1rem] bg-surface-low sm:rounded-[1.4rem]">
                                     <div
                                         id="branch-map"
-                                        class="relative z-0 h-[480px] w-full"
+                                        class="relative z-0 h-[320px] w-full sm:h-[400px] lg:h-[480px]"
                                         data-branches="{{ json_encode($branches) }}"
                                     ></div>
 
@@ -577,8 +577,8 @@
                         </div>
 
                         {{-- Panel Daftar Cabang --}}
-                        <div class="lg:col-span-4">
-                            <div class="glass-card rounded-[2rem] p-6">
+                        <div class="min-w-0 lg:col-span-4">
+                            <div class="glass-card rounded-[1.5rem] p-4 sm:rounded-[2rem] sm:p-6">
                                 <div class="flex items-center justify-between border-b border-primary-soft/80 pb-4">
                                     <div class="font-bold text-deep">Daftar Depot Cabang</div>
                                     <span class="rounded-full bg-primary-soft px-3 py-0.5 text-xs font-semibold text-primary" data-test="branch-count">
@@ -658,7 +658,7 @@
         </main>
 
         {{-- FOOTER DEEP TEAL PREMIUM --}}
-        <footer class="footer-deep-teal relative overflow-hidden pb-20 text-sm text-white/80 md:pb-0">
+        <footer class="footer-deep-teal relative overflow-hidden pb-[calc(5rem+env(safe-area-inset-bottom))] text-sm text-white/80 md:pb-0">
             <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
                 <div class="flex flex-col items-center justify-between gap-8 sm:flex-row">
                     <div class="flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-2 shadow-lg">

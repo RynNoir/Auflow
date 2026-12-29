@@ -175,7 +175,7 @@
 
                     {{-- ==================== PANEL FORM REGISTER (KIRI saat mode Register) ==================== --}}
                     <section
-                        class="auth-form-panel auth-sign-up flex flex-col justify-center p-6 sm:p-9 md:px-11 md:py-10"
+                        class="auth-form-panel auth-sign-up min-w-0 flex flex-col justify-center p-5 sm:p-9 md:px-11 md:py-10"
                         x-bind:class="mode === 'register' ? 'block' : 'hidden md:flex'"
                         aria-label="Form Daftar Akun"
                     >
@@ -292,7 +292,7 @@
 
                     {{-- ==================== PANEL FORM LOGIN (KANAN saat mode Login) ==================== --}}
                     <section
-                        class="auth-form-panel auth-sign-in flex flex-col justify-center p-6 sm:p-9 md:px-11 md:py-10"
+                        class="auth-form-panel auth-sign-in min-w-0 flex flex-col justify-center p-5 sm:p-9 md:px-11 md:py-10"
                         x-bind:class="mode === 'login' ? 'block' : 'hidden md:flex'"
                         aria-label="Form Masuk Akun"
                     >

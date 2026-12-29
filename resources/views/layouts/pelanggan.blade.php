@@ -7,7 +7,7 @@
         {{-- Navbar Pelanggan Resmi Auflow (Floating Glass) --}}
         <x-customer-navbar :floating="true" />
 
-        <main class="relative flex-1 pb-24 md:pb-0">
+        <main class="relative flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
             <div class="pointer-events-none fixed -top-28 -left-24 size-[24rem] rounded-full bg-brand-bright/18 blur-[100px] landing-orb-a -z-10" aria-hidden="true"></div>
             <div class="pointer-events-none fixed -right-24 bottom-20 size-[22rem] rounded-full bg-primary-soft/55 blur-[100px] landing-orb-b -z-10" aria-hidden="true"></div>
             {{ $slot }}
