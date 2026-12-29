@@ -265,6 +265,8 @@
 
     {{ $slot }}
 
+    <x-staff-mobile-bottom-nav />
+
     @persist('toast')
     <flux:toast.group>
         <flux:toast />
