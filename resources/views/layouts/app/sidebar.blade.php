@@ -41,21 +41,9 @@
         </div>
 
         <flux:sidebar.nav>
-            @if ($currentUser->role === \App\Enums\Role::Kurir)
-                <flux:sidebar.item icon="truck" :href="route('kurir.tugas')"
-                    :current="request()->routeIs('kurir.tugas')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Tugas Saya') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="banknotes" :href="route('kurir.canvassing')"
-                    :current="request()->routeIs('kurir.canvassing')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Canvassing') }}
-                </flux:sidebar.item>
-            @elseif ($currentUser->role !== \App\Enums\Role::Kasir)
+            {{-- Satu urutan induk untuk semua role, dari fitur yang paling sering dipakai. Fitur yang sama selalu berada
+                 di urutan relatif yang sama walaupun role-nya berbeda. --}}
+            @if ($currentUser->isSuperAdmin() || $currentUser->isAdminCabang())
                 <flux:sidebar.item icon="squares-2x2" :href="route('dashboard')"
                     :current="request()->routeIs('dashboard*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
@@ -64,49 +52,12 @@
                 </flux:sidebar.item>
             @endif
 
-            @if ($currentUser->isSuperAdmin())
-                <flux:sidebar.item icon="building-office-2" :href="route('admin.cabang.index')"
-                    :current="request()->routeIs('admin.cabang.*')"
+            @if ($currentUser->role === \App\Enums\Role::Kurir)
+                <flux:sidebar.item icon="truck" :href="route('kurir.tugas')"
+                    :current="request()->routeIs('kurir.tugas')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Kelola Cabang') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="users" :href="route('admin.admin-cabang.index')"
-                    :current="request()->routeIs('admin.admin-cabang.*')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Admin Cabang') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="qr-code" :href="route('admin.qr-statis')"
-                    :current="request()->routeIs('admin.qr-statis')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Gambar QR') }}
-                </flux:sidebar.item>
-            @endif
-
-            @if ($currentUser->isAdminCabang())
-                <flux:sidebar.item icon="users" :href="route('cabang.staf.index')"
-                    :current="request()->routeIs('cabang.staf.*')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Kelola Staf') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="wallet" :href="route('cabang.pengeluaran')"
-                    :current="request()->routeIs('cabang.pengeluaran')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Pengeluaran') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="map-pin" :href="route('cabang.pantau-kurir')"
-                    :current="request()->routeIs('cabang.pantau-kurir*')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Pantau Kurir') }}
+                    {{ __('Tugas Saya') }}
                 </flux:sidebar.item>
             @endif
 
@@ -125,6 +76,21 @@
                     {{ __('Pesanan COD') }}
                 </flux:sidebar.item>
 
+                <flux:sidebar.item icon="clipboard-document-list" :href="route('cabang.pesanan')"
+                    :current="request()->routeIs('cabang.pesanan')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Daftar Pesanan') }}
+                </flux:sidebar.item>
+            @endif
+
+            @if ($currentUser->role === \App\Enums\Role::Kurir)
+                <flux:sidebar.item icon="banknotes" :href="route('kurir.canvassing')"
+                    :current="request()->routeIs('kurir.canvassing')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Canvassing') }}
+                </flux:sidebar.item>
             @endif
 
             @if ($currentUser->role === \App\Enums\Role::Kasir)
@@ -136,26 +102,30 @@
                 </flux:sidebar.item>
             @endif
 
-            @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)
-                <flux:sidebar.item icon="clipboard-document-list" :href="route('cabang.pesanan')"
-                    :current="request()->routeIs('cabang.pesanan')"
+            @if ($currentUser->isAdminCabang())
+                <flux:sidebar.item icon="map-pin" :href="route('cabang.pantau-kurir')"
+                    :current="request()->routeIs('cabang.pantau-kurir*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Daftar Pesanan') }}
+                    {{ __('Pantau Kurir') }}
                 </flux:sidebar.item>
+            @endif
 
+            @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)
                 <flux:sidebar.item icon="queue-list" :href="route('cabang.transaksi')"
                     :current="request()->routeIs('cabang.transaksi*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
                     {{ __('Transaksi') }}
                 </flux:sidebar.item>
+            @endif
 
-                <flux:sidebar.item icon="key" :href="route('cabang.reset-password-pelanggan')"
-                    :current="request()->routeIs('cabang.reset-password-pelanggan*')"
+            @if ($currentUser->isAdminCabang())
+                <flux:sidebar.item icon="wallet" :href="route('cabang.pengeluaran')"
+                    :current="request()->routeIs('cabang.pengeluaran')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Reset Password Pelanggan') }}
+                    {{ __('Pengeluaran') }}
                 </flux:sidebar.item>
             @endif
 
@@ -165,6 +135,47 @@
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
                     {{ __('Laporan') }}
+                </flux:sidebar.item>
+            @endif
+
+            @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)
+                <flux:sidebar.item icon="key" :href="route('cabang.reset-password-pelanggan')"
+                    :current="request()->routeIs('cabang.reset-password-pelanggan*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Reset Password Pelanggan') }}
+                </flux:sidebar.item>
+            @endif
+
+            @if ($currentUser->isAdminCabang())
+                <flux:sidebar.item icon="users" :href="route('cabang.staf.index')"
+                    :current="request()->routeIs('cabang.staf.*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Kelola Staf') }}
+                </flux:sidebar.item>
+            @endif
+
+            @if ($currentUser->isSuperAdmin())
+                <flux:sidebar.item icon="users" :href="route('admin.admin-cabang.index')"
+                    :current="request()->routeIs('admin.admin-cabang.*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Admin Cabang') }}
+                </flux:sidebar.item>
+
+                <flux:sidebar.item icon="building-office-2" :href="route('admin.cabang.index')"
+                    :current="request()->routeIs('admin.cabang.*')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Kelola Cabang') }}
+                </flux:sidebar.item>
+
+                <flux:sidebar.item icon="qr-code" :href="route('admin.qr-statis')"
+                    :current="request()->routeIs('admin.qr-statis')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('Gambar QR') }}
                 </flux:sidebar.item>
             @endif
         </flux:sidebar.nav>
