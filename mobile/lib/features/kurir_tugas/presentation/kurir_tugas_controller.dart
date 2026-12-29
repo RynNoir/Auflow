@@ -32,6 +32,7 @@ class KurirTugasController extends ChangeNotifier {
   List<KurirTugas> _tugasList = const [];
   int _jumlahAktif = 0;
   String? _qrUrl;
+  Uint8List? _qrBytes;
 
   bool _isLoading = false;
   bool _hasLoaded = false;
@@ -43,6 +44,7 @@ class KurirTugasController extends ChangeNotifier {
   List<KurirTugas> get tugasList => _tugasList;
   int get jumlahAktif => _jumlahAktif;
   String? get qrUrl => _qrUrl;
+  Uint8List? get qrBytes => _qrBytes;
   bool get isLoading => _isLoading;
   bool get hasLoaded => _hasLoaded;
   String? get errorMessage => _errorMessage;
@@ -149,7 +151,13 @@ class KurirTugasController extends ChangeNotifier {
 
       _tugasList = result.tugasList;
       _jumlahAktif = result.jumlahAktif;
+      final previousQrUrl = _qrUrl;
       _qrUrl = result.qrUrl;
+      if (result.qrUrl == null) {
+        _qrBytes = null;
+      } else if (result.qrUrl != previousQrUrl || _qrBytes == null) {
+        _muatQrBytes(result.qrUrl!);
+      }
       _hasLoaded = true;
     } on ApiException catch (e) {
       if (seq != _requestSequence) {
@@ -165,6 +173,18 @@ class KurirTugasController extends ChangeNotifier {
         _isLoading = false;
         notifyListeners();
       }
+    }
+  }
+
+  Future<void> _muatQrBytes(String targetQrUrl) async {
+    try {
+      final bytes = await _repository.fetchQrBytes();
+      if (bytes != null && _qrUrl == targetQrUrl) {
+        _qrBytes = bytes;
+        notifyListeners();
+      }
+    } on ApiException {
+      // Abaikan kegagalan prefetch QR; widget akan fallback ke Image.network.
     }
   }
 }

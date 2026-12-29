@@ -105,13 +105,13 @@ class DataPelangganTest extends TestCase
 
         $this->pesanManual('Bu Siti', 'Jl. Merpati No. 12');
 
-        Notification::assertSentTo($rekan, PesananBaruNotification::class, fn (PesananBaruNotification $notifikasi): bool => $notifikasi->toArray($rekan)['judul'] === 'Pesanan COD baru');
-        Livewire::actingAs($this->kasir)->test('pages::cabang.pesanan')->assertSee('Manual')->assertDontSee('Online');
+        Notification::assertSentTo($rekan, PesananBaruNotification::class, fn (PesananBaruNotification $notifikasi): bool => $notifikasi->toArray($rekan)['judul'] === 'Pesanan COD Telepon/WA baru');
+        Livewire::actingAs($this->kasir)->test('pages::cabang.pesanan')->assertSee('Telepon/WA')->assertDontSee('Online');
     }
 
     // ---------------------------------------------------------------- pendaftaran
 
-    public function test_registration_continues_staff_data_but_hides_it_until_confirmed(): void
+    public function test_registration_continues_staff_data_but_never_shows_it_to_the_account(): void
     {
         $this->pesanManual('Bu Siti', 'Jl. Rahasia No. 12');
         $data = Pelanggan::query()->sole();
@@ -126,8 +126,6 @@ class DataPelangganTest extends TestCase
         foreach (['pelanggan.riwayat', 'pelanggan.pesan'] as $rute) {
             $this->get(route($rute))->assertOk()->assertDontSee('Jl. Rahasia No. 12')->assertDontSee('Bu Siti');
         }
-
-        $this->get(route('pelanggan.riwayat'))->assertSeeHtml('data-test="konfirmasi-nomor"')->assertSee($akun->fresh()?->kode_konfirmasi);
     }
 
     public function test_number_with_an_account_is_still_rejected(): void
@@ -168,18 +166,23 @@ class DataPelangganTest extends TestCase
         $this->assertThrows(fn () => app(StatusPesananService::class)->batalkan($pesanan, $akun, 'Coba'), AuthorizationException::class);
         Notification::assertNotSentTo($akun, StatusPesananBerubahNotification::class);
 
-        // Kasir tetap mendapat isian dari catatan depot, bukan dari akun yang belum dikonfirmasi.
+        // Kasir tetap mendapat isian dari catatan depot, bukan dari isian akun.
         $this->assertSame(['nama' => 'Bu Siti', 'alamat' => 'Jl. Rahasia No. 12'], app(DataPelangganService::class)->isianPesanan($akun));
     }
 
-    public function test_online_orders_are_visible_without_confirmation(): void
+    public function test_only_online_orders_are_visible_and_cancellable_by_the_account(): void
     {
         $akun = Pelanggan::factory()->create();
         $pesanan = Transaksi::factory()->cod(StatusTransaksi::Diproses)->create(['pelanggan_id' => $akun->id, 'alamat_antar' => 'Jl. Sendiri No. 5']);
+        Transaksi::factory()->cod(StatusTransaksi::Diproses)->create([
+            'pelanggan_id' => $akun->id,
+            'alamat_antar' => 'Jl. Dicatat Depot No. 9',
+            'dicatat_oleh' => $this->kasir->id,
+        ]);
 
         Livewire::actingAs($akun, 'pelanggan')->test('pages::pelanggan.riwayat')
             ->assertSee('Jl. Sendiri No. 5')
-            ->assertDontSeeHtml('data-test="konfirmasi-nomor"')
+            ->assertDontSee('Jl. Dicatat Depot No. 9')
             ->call('bukaModalBatal', $pesanan->id)
             ->assertSet('modalBatal', true);
     }
@@ -196,7 +199,7 @@ class DataPelangganTest extends TestCase
         $gabungan = Pelanggan::query()->sole();
         $this->assertSame([$akun->id, '6281234567890', 'Siti Google', null], [$gabungan->id, $gabungan->no_hp, $gabungan->nama, $gabungan->alamat]);
         $this->assertSame($akun->id, Transaksi::query()->sole()->pelanggan_id);
-        $this->assertTrue(app(DataPelangganService::class)->adaDataTersembunyi($gabungan));
+        $this->get(route('pelanggan.riwayat'))->assertOk()->assertDontSee('Jl. Rahasia No. 12');
     }
 
     public function test_google_account_absorbs_staff_data_while_ordering(): void
@@ -215,75 +218,15 @@ class DataPelangganTest extends TestCase
         $this->assertSame(2, Transaksi::query()->where('pelanggan_id', $akun->id)->count());
     }
 
-    public function test_changing_the_number_requires_a_new_confirmation(): void
+    // ---------------------------------------------------------------- konfirmasi nomor dihapus
+
+    public function test_number_confirmation_page_no_longer_exists(): void
     {
-        $akun = Pelanggan::factory()->create();
-        $akun->forceFill(['nomor_dikonfirmasi_pada' => now()])->save();
-
-        app(DataPelangganService::class)->pasangNomor($akun, self::NOMOR);
-
-        $this->assertFalse($akun->fresh()?->nomorDikonfirmasi());
+        $this->actingAs($this->kasir)->get('/cabang/konfirmasi-nomor')->assertNotFound();
+        $this->actingAs($this->kasir)->get(route('kasir.transaksi'))->assertOk()->assertDontSee('Konfirmasi Nomor');
     }
 
-    // ---------------------------------------------------------------- konfirmasi staf
-
-    public function test_correct_code_reveals_orders_and_restores_the_address(): void
-    {
-        $akun = $this->akunDenganDataTersembunyi();
-        $kode = app(DataPelangganService::class)->kodeKonfirmasi($akun);
-
-        $this->konfirmasi($kode)->assertHasNoErrors();
-
-        $akun->refresh();
-        $this->assertTrue($akun->nomorDikonfirmasi());
-        $this->assertNull($akun->kode_konfirmasi);
-        $this->assertSame('Jl. Rahasia No. 12', $akun->alamat);
-        Livewire::actingAs($akun, 'pelanggan')->test('pages::pelanggan.riwayat')
-            ->assertSee('Jl. Rahasia No. 12')
-            ->assertDontSeeHtml('data-test="konfirmasi-nomor"');
-    }
-
-    public function test_wrong_or_missing_confirmation_is_rejected_and_limited(): void
-    {
-        $akun = $this->akunDenganDataTersembunyi();
-        $service = app(DataPelangganService::class);
-
-        // Pelanggan belum pernah membuka kodenya.
-        $this->konfirmasi('')->assertHasErrors('kode');
-        $this->konfirmasi('AUF-')->assertHasErrors('kode');
-
-        $kode = $service->kodeKonfirmasi($akun);
-        $salah = $kode === 'AUF-000000' ? 'AUF-000001' : 'AUF-000000';
-        $this->konfirmasi($kode, pengirimSama: false)->assertHasErrors('pengirimSama');
-        $this->konfirmasi($kode, '089999999999')->assertHasErrors('kode');
-
-        foreach (range(1, 3) as $percobaan) {
-            $this->konfirmasi($salah)->assertHasErrors('kode');
-        }
-
-        // Sudah lima percobaan gagal, jadi kode yang benar pun harus menunggu.
-        $this->konfirmasi($kode)->assertHasErrors('kode')->assertSee('Terlalu banyak percobaan');
-        $this->assertFalse($akun->fresh()?->nomorDikonfirmasi());
-    }
-
-    public function test_only_cashier_and_branch_admin_can_confirm(): void
-    {
-        $this->get(route('cabang.konfirmasi-nomor'))->assertRedirect(route('login'));
-
-        foreach (['kasir', 'adminCabang'] as $peran) {
-            $this->actingAs(User::factory()->{$peran}()->create())->get(route('cabang.konfirmasi-nomor'))->assertOk();
-        }
-
-        $this->actingAs(User::factory()->superAdmin()->create())->get(route('cabang.konfirmasi-nomor'))->assertForbidden();
-        $this->actingAs(User::factory()->kurir()->create())->get(route('cabang.konfirmasi-nomor'))->assertRedirect(route('akses-ditolak'));
-    }
-
-    public function test_inactive_branch_cannot_confirm(): void
-    {
-        $this->kasir->cabang?->update(['is_active' => false]);
-
-        $this->konfirmasi('AUF-123456')->assertForbidden();
-    }
+    // ---------------------------------------------------------------- reset password
 
     public function test_password_reset_page_explains_customer_without_account(): void
     {
@@ -380,9 +323,9 @@ class DataPelangganTest extends TestCase
             ->assertDontSee('Bu Siti');
     }
 
-    public function test_customer_list_hides_the_account_address_until_the_number_is_confirmed(): void
+    public function test_customer_list_prefers_staff_records_over_the_account_data(): void
     {
-        $akun = $this->akunDenganDataTersembunyi();
+        $akun = $this->akunDenganCatatanStaf();
         $akun->forceFill(['alamat' => 'Jl. Akun Pribadi'])->save();
 
         $baris = app(DataPelangganService::class)->daftar()->items()[0];
@@ -458,19 +401,10 @@ class DataPelangganTest extends TestCase
         ]);
     }
 
-    private function akunDenganDataTersembunyi(): Pelanggan
+    private function akunDenganCatatanStaf(): Pelanggan
     {
         $this->pesanManual('Bu Siti', 'Jl. Rahasia No. 12');
 
         return app(DataPelangganService::class)->daftarkan('Siti', self::NOMOR, 'rahasia-123');
-    }
-
-    private function konfirmasi(string $kode, string $noHp = self::NOMOR, bool $pengirimSama = true): Testable
-    {
-        return Livewire::actingAs($this->kasir)->test('pages::cabang.konfirmasi-nomor')
-            ->set('noHp', $noHp)
-            ->set('kode', $kode)
-            ->set('pengirimSama', $pengirimSama)
-            ->call('konfirmasi');
     }
 }

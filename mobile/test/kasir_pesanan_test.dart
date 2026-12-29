@@ -17,6 +17,7 @@ Map<String, dynamic> _pesanan({
   int id = 20,
   String status = 'diproses',
   Map<String, dynamic>? kurir,
+  List<Map<String, dynamic>>? items,
 }) {
   return {
     'id': id,
@@ -32,6 +33,17 @@ Map<String, dynamic> _pesanan({
     'status': status,
     'status_label': status[0].toUpperCase() + status.substring(1),
     'tanggal': '2026-12-27',
+    'created_at': '2026-12-27T14:25:00',
+    'items': items ??
+        const [
+          {
+            'produk': 'isi_ulang',
+            'nama': 'Air isi ulang',
+            'jumlah': 2,
+            'harga_satuan': 7000,
+            'subtotal': 14000,
+          },
+        ],
     'kurir': kurir,
     'dipesan_online': false,
     'bisa_tugaskan_kurir': status == 'diproses',
@@ -200,6 +212,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Belum ada kurir'), findsOneWidget);
+      expect(find.text('2026-12-27 · 14:25'), findsNWidgets(2));
       expect(find.text('1 pesanan diproses belum punya kurir.'), findsOneWidget);
       // Pesanan yang sudah diantar tidak bisa diganti kurirnya.
       expect(find.byKey(const Key('kasir-pesanan-tugaskan-21')), findsNothing);
@@ -244,6 +257,50 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('kasir-pesanan-empty')), findsOneWidget);
+    });
+
+    testWidgets('riwayat pesanan menampilkan detail item yang dibeli beserta subtotalnya', (tester) async {
+      final controller = _controller(MockClient((request) async {
+        final tab = request.url.queryParameters['tab'] ?? 'aktif';
+        if (tab == 'riwayat') {
+          return http.Response(
+            jsonEncode(_daftar([
+              {
+                ..._pesanan(id: 35, status: 'selesai', kurir: {'id': 6, 'nama': 'Budi'}, items: [
+                  {
+                    'produk': 'isi_ulang',
+                    'nama': 'Air isi ulang',
+                    'jumlah': 1,
+                    'harga_satuan': 7000,
+                    'subtotal': 7000,
+                  },
+                  {
+                    'produk': 'galon_tanpa_keran_air',
+                    'nama': 'Galon baru tanpa keran + air',
+                    'jumlah': 1,
+                    'harga_satuan': 145000,
+                    'subtotal': 145000,
+                  },
+                ]),
+                'total_harga': 152000,
+              },
+            ], belumAdaKurir: 0)),
+            200,
+          );
+        }
+        return http.Response(jsonEncode(_daftar([], belumAdaKurir: 0)), 200);
+      }));
+
+      await tester.pumpWidget(_app(controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Riwayat'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Air isi ulang × 1'), findsOneWidget);
+      expect(find.text('Rp7.000'), findsOneWidget);
+      expect(find.text('Galon baru tanpa keran + air × 1'), findsOneWidget);
+      expect(find.text('Rp145.000'), findsOneWidget);
     });
   });
 }

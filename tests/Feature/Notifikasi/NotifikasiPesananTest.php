@@ -74,7 +74,7 @@ class NotifikasiPesananTest extends TestCase
         Notification::assertSentTo(
             [$kasirLain, $admin],
             PesananBaruNotification::class,
-            fn (PesananBaruNotification $notifikasi, array $channels, object $penerima): bool => $notifikasi->toArray($penerima)['judul'] === 'Pesanan COD baru',
+            fn (PesananBaruNotification $notifikasi, array $channels, object $penerima): bool => $notifikasi->toArray($penerima)['judul'] === 'Pesanan COD Telepon/WA baru',
         );
         Notification::assertNotSentTo($pencatat, PesananBaruNotification::class);
     }

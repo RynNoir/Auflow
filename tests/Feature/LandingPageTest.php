@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Cabang;
 use App\Models\Pelanggan;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\CabangSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -55,7 +56,7 @@ class LandingPageTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-test="card-galon-baru"', false);
-        $response->assertSeeInOrder(['Rp145.000', 'Rp150.000', 'Rp150.000', 'Rp155.000']);
+        $response->assertSeeInOrder(['Rp45.000', 'Rp50.000', 'Rp50.000', 'Rp55.000']);
         $response->assertSee('Galon baru dengan keran + air');
     }
 
@@ -283,8 +284,8 @@ class LandingPageTest extends TestCase
             'is_tutup_sementara' => false,
         ]);
 
-        $waktuBuka = \Carbon\CarbonImmutable::create(2026, 12, 29, 10, 0, 0, 'Asia/Jakarta');
-        $waktuTutup = \Carbon\CarbonImmutable::create(2026, 12, 29, 22, 30, 0, 'Asia/Jakarta');
+        $waktuBuka = CarbonImmutable::create(2026, 12, 29, 10, 0, 0, 'Asia/Jakarta');
+        $waktuTutup = CarbonImmutable::create(2026, 12, 29, 22, 30, 0, 'Asia/Jakarta');
 
         $this->assertTrue($cabang->isSedangBuka($waktuBuka));
         $this->assertSame('Buka', $cabang->statusOperasionalLabel($waktuBuka));

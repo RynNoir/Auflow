@@ -1,3 +1,4 @@
+import '../../../core/utils/waktu_formatter.dart';
 import '../../kurir_canvassing/domain/kurir_canvassing.dart';
 
 /// Tab daftar verifikasi canvassing Kasir, sejajar dengan halaman web `kasir.canvassing`.
@@ -32,6 +33,7 @@ class KasirCanvassingCatatan {
     required this.statusLabel,
     required this.tanggal,
     required this.namaKurir,
+    this.createdAt,
     this.namaVerifikator,
     this.catatanVerifikasi,
   });
@@ -44,6 +46,7 @@ class KasirCanvassingCatatan {
   final StatusCanvassing status;
   final String statusLabel;
   final String tanggal;
+  final String? createdAt;
   final String namaKurir;
   final String? namaVerifikator;
   final String? catatanVerifikasi;
@@ -57,6 +60,8 @@ class KasirCanvassingCatatan {
       ? metodeBayarLabel
       : metodeBayar.label;
 
+  String get waktuRingkas => formatTanggalJam(tanggal, createdAt);
+
   factory KasirCanvassingCatatan.fromJson(Map<String, dynamic> json) {
     return KasirCanvassingCatatan(
       id: (json['id'] as num?)?.toInt() ?? 0,
@@ -69,6 +74,7 @@ class KasirCanvassingCatatan {
       status: StatusCanvassing.fromApi(json['status'] as String?),
       statusLabel: (json['status_label'] as String?) ?? '',
       tanggal: (json['tanggal'] as String?) ?? '',
+      createdAt: _teks(json['created_at']),
       namaKurir: _namaDari(json['kurir']) ?? '-',
       namaVerifikator: _namaDari(json['verifikator']),
       catatanVerifikasi: _teks(json['catatan_verifikasi']),

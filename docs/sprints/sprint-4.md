@@ -12,7 +12,7 @@ Menyediakan aplikasi Android bagi kasir dan kurir CV. Aufa agar transaksi, statu
 
 | Kode US | Judul user story | Acceptance criteria (ringkas) | Prioritas | SP | PIC utama |
 |---|---|---|---|---:|---|
-| US-33 | Kasir/Admin Cabang memakai data pelanggan tersimpan untuk COD manual | **(tambahan Desember 2026)** Kasir/Admin Cabang mencari pelanggan lewat nomor HP lengkap, lalu nama dan alamat terisi otomatis; nomor yang belum ada bisa disimpan sebagai pelanggan baru; pendaftaran (nomor HP atau Google) dengan nomor yang sama melanjutkan data itu tanpa duplikat, sedangkan nomor yang sudah punya akun tetap ditolak; alamat dan riwayat lama baru tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp; walk-in tetap tanpa data pelanggan | Must | 5 | Reyhan |
+| US-33 | Kasir/Admin Cabang memakai data pelanggan tersimpan untuk COD manual | **(tambahan Desember 2026)** Kasir/Admin Cabang mencari pelanggan lewat nomor HP lengkap, lalu nama dan alamat terisi otomatis; nomor yang belum ada bisa disimpan sebagai pelanggan baru; pendaftaran (nomor HP atau Google) dengan nomor yang sama melanjutkan data itu tanpa duplikat, sedangkan nomor yang sudah punya akun tetap ditolak; alamat dan riwayat lama baru tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp *(diganti 29 Des 2026: pesanan yang dicatat staf tidak pernah tampil di akun pelanggan, lihat "US-33 (revisi)")*; walk-in tetap tanpa data pelanggan | Must | 5 | Reyhan |
 | US-23 | Login staf (kasir/kurir) di aplikasi Android | Login dengan akun staf; token tersimpan aman; role selain kasir/kurir dan akun nonaktif ditolak; menu menyesuaikan role | Must | 2 | Velisa |
 | US-24 | Kasir mencatat transaksi walk-in & galon baru di aplikasi | Form item (isi ulang/galon baru), jumlah, metode bayar; tanpa data pelanggan; total dari backend; transaksi tampil di dashboard web cabang | Must | 3 | Shalwa |
 | US-25 | Kasir mencatat pesanan COD manual di aplikasi | Form nama pemesan, no HP, alamat, jumlah galon, metode bayar; status awal "diproses"; pesanan tampil di web | Must | 3 | Nurul |
@@ -150,6 +150,27 @@ Tambahkan catatan dengan format:
 - **Reviewer:** belum ada
 - **Status yang diusulkan:** tetap REVIEW setelah tes Flutter lulus
 - **Saran pesan commit (tidak dijalankan):** `feat(US-33): add searchable customer list to manual COD on web and Android`
+
+### US-33 (revisi) — Konfirmasi nomor lewat WhatsApp dihapus
+- **Tanggal:** 29 Desember 2026
+- **Story/Task:** revisi US-33 task 3, branch `feature/US-33-daftar-pelanggan-cod` (dimajukan ke `origin/main` lebih dulu)
+- **Dikerjakan oleh:** Reyhan (PIC) dengan bantuan AI (Claude Code)
+- **Keputusan yang dipakai (Reyhan, disetujui PO Fikri, 29 Des 2026):**
+  - Konfirmasi nomor lewat kode WhatsApp dihapus.
+  - Pesanan yang dicatat staf (COD manual) tidak pernah tampil di akun pelanggan, termasuk akun yang dulu sudah dikonfirmasi. Pelanggan hanya melihat, membatalkan, dan menerima notifikasi untuk pesanan online miliknya.
+  - Daftar pelanggan dan isi otomatis Kasir tetap memakai nama dan alamat dari pesanan staf terakhir; isian akun dipakai bila belum ada catatan staf.
+  - `ADMIN_WHATSAPP_NUMBER` tetap dipakai halaman lain (landing page, login, navbar, form pesan, riwayat).
+- **Perubahan:**
+  - Dihapus: halaman dan route `cabang.konfirmasi-nomor`, menu sidebar Konfirmasi Nomor, kotak kode di Pesanan Saya, `DataPelangganService::adaDataTersembunyi()/kodeKonfirmasi()/konfirmasiNomor()`, `Pelanggan::nomorDikonfirmasi()`.
+  - `Transaksi::terlihatOleh()` dan `StatusPesananService` hanya mengizinkan pesanan online.
+  - Migration baru `2026_12_29_180821_drop_konfirmasi_nomor_from_pelanggan_table` menghapus kolom `nomor_dikonfirmasi_pada` dan `kode_konfirmasi`.
+  - Android tidak berubah.
+- **Acceptance criteria yang lulus (diuji otomatis):** data staf tidak tampil di akun setelah pendaftaran nomor HP/Google, pesanan online tetap terlihat dan bisa dibatalkan, pesanan staf tidak bisa dibatalkan pelanggan dan tidak memicu notifikasi, halaman konfirmasi nomor 404, daftar memakai catatan staf.
+- **Tes dan hasil:** `DataPelangganTest` 23/23 (118 assertions); seluruh suite PHPUnit 734/734 (3.193 assertions); PHPStan 0 error; Pint lulus; `npm run build` berhasil.
+- **Yang belum selesai / blocker:** migration perlu dijalankan di TiDB setelah deploy. Belum dicek visual di browser. Reviewer belum ditunjuk.
+- **Reviewer:** belum ada
+- **Status yang diusulkan:** tetap REVIEW
+- **Saran pesan commit (tidak dijalankan):** `refactor(US-33): remove WhatsApp number confirmation and keep staff orders private`
 
 ### [US-23] — Login staf (kasir/kurir) di aplikasi Android
 - **Tanggal:** 20 Desember 2026

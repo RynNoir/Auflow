@@ -53,8 +53,8 @@ class KasirCanvassingApiTest extends TestCase
             ->assertJsonPath('meta.menunggu_galon', 5)
             ->assertJsonPath('meta.menunggu_setoran', 35000)
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.id', $menungguLama->id)
-            ->assertJsonPath('data.1.id', $menungguBaru->id)
+            ->assertJsonPath('data.0.id', $menungguBaru->id)
+            ->assertJsonPath('data.1.id', $menungguLama->id)
             ->assertJsonPath('data.0.kurir.nama', 'Budi Kurir')
             ->assertJsonPath('data.0.catatan_verifikasi', null);
 

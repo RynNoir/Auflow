@@ -60,7 +60,7 @@ class KasirPesananController extends Controller
             ->with(['cabang', 'detail', 'kurir:id,name'])
             ->when(
                 $tab === 'aktif',
-                fn (Builder $query) => $query->whereIn('status', self::STATUS_AKTIF)->orderBy('id'),
+                fn (Builder $query) => $query->whereIn('status', self::STATUS_AKTIF)->orderByDesc('id'),
                 fn (Builder $query) => $query->whereIn('status', [StatusTransaksi::Selesai, StatusTransaksi::Dibatalkan])
                     ->orderByDesc('id')
                     ->limit(self::BATAS_RIWAYAT),

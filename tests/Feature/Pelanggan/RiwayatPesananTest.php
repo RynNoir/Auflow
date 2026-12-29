@@ -13,6 +13,7 @@ use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
 use App\Models\User;
 use App\Services\StatusPesananService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -352,5 +353,17 @@ class RiwayatPesananTest extends TestCase
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.riwayat')
             ->assertDontSeeHtml('wire:poll.5s');
+    }
+
+    public function test_kartu_riwayat_selesai_menampilkan_jam_pesanan(): void
+    {
+        $pelanggan = $this->pelanggan();
+        $pesanan = $this->pesananCod($pelanggan, StatusTransaksi::Selesai);
+        $pesanan->forceFill(['created_at' => CarbonImmutable::parse('2026-12-28 09:42:00')])->save();
+
+        Livewire::actingAs($pelanggan, 'pelanggan')
+            ->test('pages::pelanggan.riwayat')
+            ->set('tab', 'riwayat')
+            ->assertSee('09:42');
     }
 }

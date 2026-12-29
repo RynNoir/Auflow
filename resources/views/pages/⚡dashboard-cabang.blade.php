@@ -260,7 +260,7 @@ new #[Title('Dasbor Cabang')] class extends Component {
                     </span>
                     @if ($this->bisaBukaDaftarPesanan)
                         <a href="{{ route('cabang.pesanan') }}" wire:navigate class="mt-1 text-xs font-semibold text-primary hover:underline" data-test="tautan-daftar-pesanan">
-                            {{ __('Buka Daftar Pesanan') }}
+                            {{ __('Buka Daftar Pesanan COD') }}
                         </a>
                     @endif
                 </div>

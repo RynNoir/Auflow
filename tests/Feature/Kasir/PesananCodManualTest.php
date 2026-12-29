@@ -41,7 +41,7 @@ class PesananCodManualTest extends TestCase
         $this->actingAs($kasir)
             ->get(route('kasir.pesanan-cod'))
             ->assertOk()
-            ->assertSee('Input Pesanan COD Manual')
+            ->assertSee('Input Pesanan COD Telepon/WA')
             ->assertSee($cabang->nama)
             ->assertSee('Data Pemesan & Alamat Antar')
             ->assertSee('Produk & Jumlah')
@@ -56,23 +56,23 @@ class PesananCodManualTest extends TestCase
         $adminCabang = User::factory()->adminCabang()->for($cabang)->create();
         $superAdmin = User::factory()->superAdmin()->create();
 
-        // Kasir melihat item menu Pesanan COD
+        // Kasir melihat item menu COD Telepon/WA
         $this->actingAs($kasir)
             ->get(route('kasir.pesanan-cod'))
             ->assertOk()
-            ->assertSee('Pesanan COD');
+            ->assertSee('COD Telepon/WA');
 
-        // Admin Cabang melihat menu Pesanan COD
+        // Admin Cabang melihat menu COD Telepon/WA
         $this->actingAs($adminCabang)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Pesanan COD');
+            ->assertSee('COD Telepon/WA');
 
-        // Super Admin tidak melihat menu Pesanan COD
+        // Super Admin tidak melihat menu COD Telepon/WA
         $this->actingAs($superAdmin)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Pesanan COD');
+            ->assertDontSee('COD Telepon/WA');
     }
 
     // ─── 2. Otorisasi Peran & Keamanan Akses ───────────────────────────────────

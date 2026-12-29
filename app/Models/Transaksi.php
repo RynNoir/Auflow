@@ -77,15 +77,15 @@ class Transaksi extends Model
     }
 
     /**
-     * Pesanan yang boleh dilihat akun pelanggan. Pesanan yang dicatat staf menunggu konfirmasi nomor HP (US-33).
+     * Pesanan yang boleh dilihat akun pelanggan: hanya pesanan online miliknya. Pesanan yang dicatat staf (COD manual)
+     * tidak pernah tampil, karena pendaftaran tanpa OTP tidak membuktikan pemilik nomor HP (US-33).
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function terlihatOleh(Builder $query, Pelanggan $pelanggan): void
     {
-        $query->where('pelanggan_id', $pelanggan->id)
-            ->when(! $pelanggan->nomorDikonfirmasi(), fn (Builder $query) => $query->whereNull('dicatat_oleh'));
+        $query->where('pelanggan_id', $pelanggan->id)->whereNull('dicatat_oleh');
     }
 
     /**

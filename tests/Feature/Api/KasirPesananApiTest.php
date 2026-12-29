@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
+use App\Models\DetailTransaksi;
 use App\Models\Transaksi;
 use App\Models\User;
 use App\Notifications\KurirDitugaskanNotification;
@@ -33,6 +34,17 @@ class KasirPesananApiTest extends TestCase
         $diantar = Transaksi::factory()->cod(StatusTransaksi::Diantar)->for($cabang)->create(['kurir_id' => $kurir->id]);
         $selesai = Transaksi::factory()->cod(StatusTransaksi::Selesai)->for($cabang)->create(['kurir_id' => $kurir->id]);
 
+        DetailTransaksi::unguarded(function () use ($selesai): void {
+            DetailTransaksi::create([
+                'transaksi_id' => $selesai->id,
+                'produk' => 'isi_ulang',
+                'nama' => 'Air isi ulang',
+                'jumlah' => 2,
+                'harga_satuan' => 7000,
+                'subtotal' => 14000,
+            ]);
+        });
+
         // Pesanan cabang lain dan canvassing tidak boleh muncul.
         Transaksi::factory()->cod(StatusTransaksi::Diproses)->for(Cabang::factory()->create())->create();
         Transaksi::factory()->canvassing(StatusTransaksi::MenungguVerifikasi)->for($cabang)->create(['kurir_id' => $kurir->id]);
@@ -45,17 +57,20 @@ class KasirPesananApiTest extends TestCase
             ->assertJsonPath('meta.jumlah_aktif', 2)
             ->assertJsonPath('meta.jumlah_belum_ada_kurir', 1)
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.id', $diproses->id)
-            ->assertJsonPath('data.0.kurir', null)
-            ->assertJsonPath('data.0.bisa_tugaskan_kurir', true)
-            ->assertJsonPath('data.1.id', $diantar->id)
-            ->assertJsonPath('data.1.kurir.nama', 'Budi Kurir')
-            ->assertJsonPath('data.1.bisa_tugaskan_kurir', false);
+            ->assertJsonPath('data.0.id', $diantar->id)
+            ->assertJsonPath('data.0.kurir.nama', 'Budi Kurir')
+            ->assertJsonPath('data.0.bisa_tugaskan_kurir', false)
+            ->assertJsonPath('data.1.id', $diproses->id)
+            ->assertJsonPath('data.1.kurir', null)
+            ->assertJsonPath('data.1.bisa_tugaskan_kurir', true);
 
         $this->withToken($token)->getJson('/api/v1/kasir/pesanan?tab=riwayat')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $selesai->id);
+            ->assertJsonPath('data.0.id', $selesai->id)
+            ->assertJsonPath('data.0.items.0.nama', 'Air isi ulang')
+            ->assertJsonPath('data.0.items.0.jumlah', 2)
+            ->assertJsonPath('data.0.items.0.subtotal', 14000);
     }
 
     public function test_pilihan_kurir_hanya_kurir_aktif_cabang_sendiri_beserta_tugas_aktifnya(): void

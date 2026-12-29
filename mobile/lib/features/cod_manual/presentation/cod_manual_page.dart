@@ -318,7 +318,7 @@ class _HeaderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'KASIR • KANAL COD MANUAL',
+                  'KASIR • COD TELEPON/WA',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -328,7 +328,7 @@ class _HeaderCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  'Input Pesanan COD Manual',
+                  'Input Pesanan COD Telepon/WA',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

@@ -51,7 +51,7 @@ class KurirTugasController extends Controller
         $tugasList = (clone $baseQuery)
             ->with(['cabang', 'detail'])
             ->whereIn('status', $tab === 'riwayat' ? $statusRiwayat : $statusAktif)
-            ->orderBy('id', $tab === 'riwayat' ? 'desc' : 'asc')
+            ->orderByDesc('id')
             ->get();
 
         $cabang = $kurir->cabang;

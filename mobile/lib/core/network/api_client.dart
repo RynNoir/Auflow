@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -42,38 +43,63 @@ class ApiClient {
     return Uri.parse('$_baseUrl$normalizedPath');
   }
 
-  /// Normalisasi URL media dari server (mis. gambar QR statis cabang).
-  /// Path relatif digabung dengan `_baseUrl`; host lokal diganti ke host `_baseUrl`
-  /// agar tetap bisa diakses dari emulator Android (`10.0.2.2`) atau perangkat LAN.
-  String resolveMediaUrl(String url) {
-    final trimmed = url.trim();
+  /// Sesuaikan URL media (mis. QR cabang) agar path relatif atau host lokal
+  /// (`localhost` / `127.0.0.1` / `10.0.2.2`) mengikuti host `baseUrl` klien.
+  String resolveMediaUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
     if (trimmed.isEmpty) {
       return trimmed;
     }
 
-    final parsed = Uri.tryParse(trimmed);
-    final base = Uri.tryParse(_baseUrl);
-
-    if (parsed == null || base == null) {
+    final targetUri = Uri.tryParse(trimmed);
+    if (targetUri == null) {
       return trimmed;
     }
 
-    if (!parsed.hasScheme) {
+    if (!targetUri.hasScheme) {
       return buildUri(trimmed).toString();
     }
 
-    const localHosts = {'localhost', '127.0.0.1'};
-    if (localHosts.contains(parsed.host) &&
-        !localHosts.contains(base.host) &&
-        base.host.isNotEmpty) {
-      return parsed.replace(
-        scheme: base.scheme,
-        host: base.host,
-        port: base.hasPort ? base.port : null,
-      ).toString();
+    final baseUri = Uri.tryParse(_baseUrl);
+    if (baseUri == null || baseUri.host.isEmpty) {
+      return trimmed;
     }
 
-    return parsed.toString();
+    const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
+    if (!localHosts.contains(targetUri.host)) {
+      return trimmed;
+    }
+
+    return Uri(
+      scheme: baseUri.scheme,
+      userInfo: targetUri.userInfo,
+      host: baseUri.host,
+      port: baseUri.hasPort ? baseUri.port : null,
+      path: targetUri.path,
+      query: targetUri.hasQuery ? targetUri.query : null,
+      fragment: targetUri.hasFragment ? targetUri.fragment : null,
+    ).toString();
+  }
+
+  /// Ambil bytes gambar QR statis cabang via endpoint API base64 JSON agar
+  /// terhindar dari koneksi terputus saat server PHP dev mengirim file statis.
+  Future<Uint8List?> fetchCabangQrBytes({required String bearerToken}) async {
+    final payload = await get('/api/v1/cabang/qr', bearerToken: bearerToken);
+    final rawData = payload['data'];
+    if (rawData is! Map<String, dynamic>) {
+      return null;
+    }
+
+    final rawBase64 = rawData['base64'];
+    if (rawBase64 is! String || rawBase64.trim().isEmpty) {
+      return null;
+    }
+
+    try {
+      return base64Decode(rawBase64);
+    } on FormatException {
+      return null;
+    }
   }
 
   Future<Map<String, dynamic>> get(
