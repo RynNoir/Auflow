@@ -42,6 +42,40 @@ class ApiClient {
     return Uri.parse('$_baseUrl$normalizedPath');
   }
 
+  /// Normalisasi URL media dari server (mis. gambar QR statis cabang).
+  /// Path relatif digabung dengan `_baseUrl`; host lokal diganti ke host `_baseUrl`
+  /// agar tetap bisa diakses dari emulator Android (`10.0.2.2`) atau perangkat LAN.
+  String resolveMediaUrl(String url) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) {
+      return trimmed;
+    }
+
+    final parsed = Uri.tryParse(trimmed);
+    final base = Uri.tryParse(_baseUrl);
+
+    if (parsed == null || base == null) {
+      return trimmed;
+    }
+
+    if (!parsed.hasScheme) {
+      return buildUri(trimmed).toString();
+    }
+
+    const localHosts = {'localhost', '127.0.0.1'};
+    if (localHosts.contains(parsed.host) &&
+        !localHosts.contains(base.host) &&
+        base.host.isNotEmpty) {
+      return parsed.replace(
+        scheme: base.scheme,
+        host: base.host,
+        port: base.hasPort ? base.port : null,
+      ).toString();
+    }
+
+    return parsed.toString();
+  }
+
   Future<Map<String, dynamic>> get(
     String path, {
     String? bearerToken,

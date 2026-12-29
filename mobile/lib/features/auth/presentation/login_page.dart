@@ -288,17 +288,12 @@ class _BrandHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
+        SizedBox(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(
-            Icons.water_drop_rounded,
-            color: AppColors.white,
-            size: 24,
+          child: Image.asset(
+            'assets/images/logo_auflow.png',
+            fit: BoxFit.contain,
           ),
         ),
         const SizedBox(width: 12),

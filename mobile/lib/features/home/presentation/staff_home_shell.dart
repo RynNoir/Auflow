@@ -320,17 +320,12 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             titleSpacing: 16,
             title: Row(
               children: [
-                Container(
+                SizedBox(
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.water_drop_rounded,
-                    color: AppColors.white,
-                    size: 18,
+                  child: Image.asset(
+                    'assets/images/logo_auflow.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(width: 10),

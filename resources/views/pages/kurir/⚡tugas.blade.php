@@ -313,16 +313,16 @@ class extends Component {
 
                         <x-rincian-item :transaksi="$tugas" class="text-sm font-semibold text-ink" />
 
-                        <div class="grid grid-cols-3 gap-2 rounded-xl bg-surface-low p-3 text-sm">
-                            <div>
+                        <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-surface-low p-3 text-sm sm:grid-cols-3">
+                            <div class="min-w-0">
                                 <span class="block text-xs text-muted">{{ __('Jumlah') }}</span>
                                 <span class="font-bold text-ink">{{ __(':jumlah galon', ['jumlah' => $tugas->jumlah_galon]) }}</span>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <span class="block text-xs text-muted">{{ __('Bayar') }}</span>
                                 <span class="font-bold text-ink">{{ $tugas->metode_bayar->label() }}</span>
                             </div>
-                            <div>
+                            <div class="col-span-2 min-w-0 border-t border-line/70 pt-2 sm:col-span-1 sm:border-t-0 sm:pt-0">
                                 <span class="block text-xs text-muted">{{ __('Total') }}</span>
                                 <span class="font-bold text-primary">Rp{{ number_format($tugas->total_harga, 0, ',', '.') }}</span>
                             </div>

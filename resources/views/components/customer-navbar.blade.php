@@ -11,7 +11,7 @@
 <header
     @class([
         'sticky z-50 w-full',
-        'top-4 px-3 sm:px-6 lg:px-8' => $floating,
+        'top-2.5 px-3 sm:top-4 sm:px-6 lg:px-8' => $floating,
         'top-0 border-b border-line bg-white/95 backdrop-blur-sm shadow-xs' => ! $floating,
     ])
     id="customer-navbar"
@@ -20,9 +20,9 @@
     <div
         id="customer-navbar-inner"
         @class([
-            'mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-7',
-            'glass-nav-panel rounded-2xl py-2.5' => $floating,
-            'py-3' => ! $floating,
+            'mx-auto flex max-w-7xl items-center justify-between gap-3 px-3.5 sm:gap-4 sm:px-6 lg:px-7',
+            'glass-nav-panel rounded-2xl py-2 sm:py-2.5' => $floating,
+            'py-2.5 sm:py-3' => ! $floating,
         ])
     >
         @if ($floating)
@@ -261,7 +261,7 @@
             <button
                 type="button"
                 id="mobile-menu-toggle-btn"
-                class="rounded-lg p-2 text-muted hover:bg-surface-low hover:text-ink focus:outline-hidden"
+                class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-deep transition hover:bg-primary-soft/60 hover:text-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="{{ __('Buka menu') }}"
                 aria-expanded="false"
             >
@@ -276,7 +276,7 @@
     </div>
 
     <!-- Mobile Dropdown Menu (gaya kartu mobile app yang rapi) -->
-    <div id="mobile-dropdown-menu" class="hidden mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-white/90 bg-white/95 p-4 shadow-xl shadow-deep/10 backdrop-blur-xl md:hidden space-y-2">
+    <div id="mobile-dropdown-menu" class="mobile-menu-panel hidden mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-7xl overflow-y-auto rounded-2xl border border-white/90 bg-white/95 p-4 shadow-xl shadow-deep/10 backdrop-blur-xl md:hidden space-y-2">
         @if($pelangganMobile = Auth::guard('pelanggan')->user())
             <div class="mb-3 flex items-center gap-3 rounded-xl bg-surface p-3 border border-line/70">
                 @if($pelangganMobile->googleAvatarUrl())
