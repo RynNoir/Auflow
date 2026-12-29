@@ -105,8 +105,8 @@ class DataPelangganTest extends TestCase
 
         $this->pesanManual('Bu Siti', 'Jl. Merpati No. 12');
 
-        Notification::assertSentTo($rekan, PesananBaruNotification::class, fn (PesananBaruNotification $notifikasi): bool => $notifikasi->toArray($rekan)['judul'] === 'Pesanan COD baru');
-        Livewire::actingAs($this->kasir)->test('pages::cabang.pesanan')->assertSee('Manual')->assertDontSee('Online');
+        Notification::assertSentTo($rekan, PesananBaruNotification::class, fn (PesananBaruNotification $notifikasi): bool => $notifikasi->toArray($rekan)['judul'] === 'Pesanan COD Telepon/WA baru');
+        Livewire::actingAs($this->kasir)->test('pages::cabang.pesanan')->assertSee('Telepon/WA')->assertDontSee('Online');
     }
 
     // ---------------------------------------------------------------- pendaftaran

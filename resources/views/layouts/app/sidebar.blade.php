@@ -74,14 +74,14 @@
                     :current="request()->routeIs('kasir.pesanan-cod*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Pesanan COD') }}
+                    {{ __('COD Telepon/WA') }}
                 </flux:sidebar.item>
 
                 <flux:sidebar.item icon="clipboard-document-list" :href="route('cabang.pesanan')"
                     :current="request()->routeIs('cabang.pesanan')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Daftar Pesanan') }}
+                    {{ __('Daftar Pesanan COD') }}
                 </flux:sidebar.item>
             @endif
 

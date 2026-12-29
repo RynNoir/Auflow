@@ -224,7 +224,7 @@ class _HeaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Pesanan COD Cabang',
+                  'Daftar Pesanan COD',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -297,7 +297,7 @@ class _PesananCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Manual'}',
+                      '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Telepon/WA'}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,

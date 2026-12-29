@@ -20,7 +20,7 @@ class PesananBaruNotification extends PesananNotification
 
     protected function judul(): string
     {
-        return $this->dariPelanggan ? __('Pesanan online baru') : __('Pesanan COD baru');
+        return $this->dariPelanggan ? __('Pesanan online baru') : __('Pesanan COD Telepon/WA baru');
     }
 
     protected function pesan(): string

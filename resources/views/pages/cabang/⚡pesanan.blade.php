@@ -17,7 +17,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Title('Daftar Pesanan')]
+new #[Title('Daftar Pesanan COD')]
 class extends Component {
     use WithPagination;
 
@@ -255,7 +255,7 @@ class extends Component {
     <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card md:flex-row md:items-end md:justify-between">
         <div class="flex flex-col gap-1">
             <span class="text-xs font-semibold uppercase tracking-wider text-primary">{{ __('Pesanan & Pengantaran') }}</span>
-            <flux:heading size="xl" level="1" class="text-deep!">{{ __('Daftar Pesanan') }}</flux:heading>
+            <flux:heading size="xl" level="1" class="text-deep!">{{ __('Daftar Pesanan COD') }}</flux:heading>
             <flux:text class="text-muted!">
                 {{ __('Tugaskan kurir, perbarui status, dan batalkan pesanan COD di :cabang.', ['cabang' => auth()->user()?->cabang?->nama ?? '-']) }}
             </flux:text>
@@ -263,7 +263,7 @@ class extends Component {
 
         <div>
             <flux:button variant="primary" icon="plus" :href="route('kasir.pesanan-cod')" wire:navigate data-test="tambah-pesanan-manual">
-                {{ __('Tambah Pesanan Manual') }}
+                {{ __('Tambah COD Telepon/WA') }}
             </flux:button>
         </div>
     </div>
@@ -273,7 +273,7 @@ class extends Component {
             <flux:icon.exclamation-triangle variant="mini" class="mt-0.5 size-5 shrink-0" />
             <div class="text-sm">
                 <span class="block font-bold">{{ __('Cabang tidak aktif') }}</span>
-                <span>{{ __('Daftar pesanan tidak bisa dikelola sampai cabang diaktifkan kembali oleh Super Admin.') }}</span>
+                <span>{{ __('Daftar pesanan COD tidak bisa dikelola sampai cabang diaktifkan kembali oleh Super Admin.') }}</span>
             </div>
         </div>
     @else
@@ -362,7 +362,7 @@ class extends Component {
                                     <div class="font-bold text-primary">#COD-{{ $pesanan->id }}</div>
                                     <div class="text-xs text-muted">{{ $pesanan->tanggal->translatedFormat('d M Y') }}, {{ $pesanan->created_at?->format('H:i') }}</div>
                                     <span class="mt-1 inline-flex rounded-full bg-surface-low px-2 py-0.5 text-xs font-medium text-ink">
-                                        {{ $pesanan->dipesanOnline() ? __('Online') : __('Manual') }}
+                                        {{ $pesanan->dipesanOnline() ? __('Online') : __('Telepon/WA') }}
                                     </span>
                                 </td>
                                 <td class="block pb-2 align-top lg:table-cell lg:max-w-64 lg:px-4 lg:py-3.5">

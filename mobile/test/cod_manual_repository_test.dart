@@ -110,7 +110,7 @@ void main() {
 
         return http.Response(
           jsonEncode({
-            'message': 'Pesanan COD manual berhasil disimpan.',
+            'message': 'Pesanan COD Telepon/WA berhasil disimpan.',
             'data': {
               'id': 88,
               'cabang_id': 1,

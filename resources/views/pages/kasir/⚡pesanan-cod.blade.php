@@ -22,7 +22,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Input Pesanan COD Manual')]
+new #[Title('Input Pesanan COD Telepon/WA')]
 class extends Component {
     use MengelolaKeranjang;
 
@@ -375,7 +375,7 @@ class extends Component {
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <flux:heading size="xl" level="1" class="text-deep! font-bold text-2xl tracking-tight">
-                    {{ __('Input Pesanan COD Manual') }}
+                    {{ __('Input Pesanan COD Telepon/WA') }}
                 </flux:heading>
                 <flux:text class="text-muted text-sm mt-1">
                     {{ __('Catat pesanan antar-jemput air galon dari telepon atau WhatsApp pelanggan.') }}

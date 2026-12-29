@@ -124,7 +124,7 @@ class TransaksiController extends Controller
         $pesanan->load(['cabang', 'detail']);
 
         return response()->json([
-            'message' => __('Pesanan COD manual berhasil disimpan.'),
+            'message' => __('Pesanan COD Telepon/WA berhasil disimpan.'),
             'data' => new TransaksiResource($pesanan),
         ], 201);
     }
