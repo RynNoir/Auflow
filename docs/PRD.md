@@ -100,10 +100,10 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Air isi ulang COD/antar-jemput: **Rp7.000/galon**.
 - Canvassing: **Rp7.000/galon**.
 - Galon baru (harga mitra, Desember 2026; sama untuk walk-in dan antar):
-  - tanpa keran, tanpa air: **Rp145.000**
-  - tanpa keran + air: **Rp150.000**
-  - dengan keran, tanpa air: **Rp150.000**
-  - dengan keran + air: **Rp155.000**
+  - tanpa keran, tanpa air: **Rp45.000**
+  - tanpa keran + air: **Rp50.000**
+  - dengan keran, tanpa air: **Rp50.000**
+  - dengan keran + air: **Rp55.000**
 - Kasir, Admin Cabang, dan pelanggan memakai katalog yang sama. Canvassing tetap isi ulang saja.
 - Semua harga sama di semua cabang dan disimpan di **satu file konfigurasi aplikasi** (bukan tabel, bukan menu). Mengubah harga berarti mengubah file lalu deploy ulang.
 - `total_harga` disimpan di setiap transaksi agar histori tidak berubah ketika harga diubah.

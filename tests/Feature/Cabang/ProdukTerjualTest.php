@@ -45,11 +45,11 @@ class ProdukTerjualTest extends TestCase
 
         $this->assertSame(13, $laporan['ringkasan']['totalGalon']);
         $this->assertSame(2, $laporan['ringkasan']['totalGalonBaru']);
-        $this->assertSame(372000, $laporan['ringkasan']['totalPendapatan']);
+        $this->assertSame(172000, $laporan['ringkasan']['totalPendapatan']);
         $this->assertSame(
             [
                 ['produk' => 'isi_ulang', 'nama' => 'Air isi ulang', 'jumlah' => 11, 'pendapatan' => 72000],
-                ['produk' => 'galon_keran', 'nama' => 'Galon baru dengan keran, tanpa air', 'jumlah' => 2, 'pendapatan' => 300000],
+                ['produk' => 'galon_keran', 'nama' => 'Galon baru dengan keran, tanpa air', 'jumlah' => 2, 'pendapatan' => 100000],
             ],
             $laporan['perProduk'],
         );

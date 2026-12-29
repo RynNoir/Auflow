@@ -124,7 +124,7 @@ class TransaksiWalkInTest extends TestCase
             ->call('simpan')
             ->assertHasNoErrors()
             ->assertSeeHtml('data-test="konfirmasi-transaksi"')
-            ->assertSee('Rp310.000'); // 2 * 155.000
+            ->assertSee('Rp110.000'); // 2 * 55.000
 
         $transaksi = Transaksi::first();
         $this->assertNotNull($transaksi);
@@ -133,7 +133,7 @@ class TransaksiWalkInTest extends TestCase
         $this->assertSame(Kanal::WalkIn, $transaksi->jenis_kanal);
         $this->assertSame(JenisItem::GalonBaru, $transaksi->jenis_item);
         $this->assertSame(2, $transaksi->jumlah_galon);
-        $this->assertSame(310000, $transaksi->total_harga);
+        $this->assertSame(110000, $transaksi->total_harga);
         $this->assertSame(MetodePembayaran::Qr, $transaksi->metode_bayar);
         $this->assertSame(StatusTransaksi::Selesai, $transaksi->status);
         $this->assertSame($kasir->id, $transaksi->dicatat_oleh);
@@ -154,7 +154,7 @@ class TransaksiWalkInTest extends TestCase
 
         // Konfirmasi tampil dengan total
         $component->assertSeeHtml('data-test="konfirmasi-transaksi"')
-            ->assertSee('Rp435.000'); // 3 * 145.000
+            ->assertSee('Rp135.000'); // 3 * 45.000
 
         // Form kembali ke default (kosong/reset)
         $this->assertSame(1, $component->get('keranjang.isi_ulang'));

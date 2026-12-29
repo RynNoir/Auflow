@@ -47,10 +47,10 @@ return [
     |
     */
     'galon_baru' => [
-        'galon_tanpa_keran' => ['nama' => 'Galon baru tanpa keran, tanpa air', 'harga' => 145000],
-        'galon_tanpa_keran_air' => ['nama' => 'Galon baru tanpa keran + air', 'harga' => 150000],
-        'galon_keran' => ['nama' => 'Galon baru dengan keran, tanpa air', 'harga' => 150000],
-        'galon_keran_air' => ['nama' => 'Galon baru dengan keran + air', 'harga' => 155000],
+        'galon_tanpa_keran' => ['nama' => 'Galon baru tanpa keran, tanpa air', 'harga' => 45000],
+        'galon_tanpa_keran_air' => ['nama' => 'Galon baru tanpa keran + air', 'harga' => 50000],
+        'galon_keran' => ['nama' => 'Galon baru dengan keran, tanpa air', 'harga' => 50000],
+        'galon_keran_air' => ['nama' => 'Galon baru dengan keran + air', 'harga' => 55000],
     ],
 
     /*

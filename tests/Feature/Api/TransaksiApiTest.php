@@ -63,7 +63,7 @@ class TransaksiApiTest extends TestCase
 
         $resGalonBaru->assertCreated()
             ->assertJsonPath('data.jenis_item', JenisItem::GalonBaru->value)
-            ->assertJsonPath('data.total_harga', 300000)
+            ->assertJsonPath('data.total_harga', 100000)
             ->assertJsonPath('data.metode_bayar', MetodePembayaran::Qr->value);
     }
 
@@ -103,15 +103,15 @@ class TransaksiApiTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.jenis_item', 'campuran')
             ->assertJsonPath('data.jumlah_galon', 3)
-            ->assertJsonPath('data.total_harga', 167000)
-            ->assertJsonPath('data.items.1', ['produk' => 'galon_keran_air', 'nama' => 'Galon baru dengan keran + air', 'jumlah' => 1, 'harga_satuan' => 155000, 'subtotal' => 155000]);
+            ->assertJsonPath('data.total_harga', 67000)
+            ->assertJsonPath('data.items.1', ['produk' => 'galon_keran_air', 'nama' => 'Galon baru dengan keran + air', 'jumlah' => 1, 'harga_satuan' => 55000, 'subtotal' => 55000]);
 
         $this->withToken($token)->postJson('/api/v1/transaksi/cod', [
             'nama_pemesan' => 'Bu Siti', 'no_hp_pemesan' => '081234567890', 'alamat_antar' => 'Jl. Merpati 12',
             'items' => $items, 'metode_bayar' => 'tunai',
         ])
             ->assertCreated()
-            ->assertJsonPath('data.total_harga', 169000)
+            ->assertJsonPath('data.total_harga', 69000)
             ->assertJsonPath('data.status', 'diproses');
     }
 
@@ -154,8 +154,8 @@ class TransaksiApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(5, 'data')
             ->assertJsonPath('data.0', ['produk' => 'isi_ulang', 'nama' => 'Air isi ulang', 'jenis_item' => 'isi_ulang', 'harga_walk_in' => 6000, 'harga_cod' => 7000])
-            ->assertJsonPath('data.4.harga_walk_in', 155000)
-            ->assertJsonPath('data.4.harga_cod', 155000);
+            ->assertJsonPath('data.4.harga_walk_in', 55000)
+            ->assertJsonPath('data.4.harga_cod', 55000);
     }
 
     public function test_format_lama_galon_baru_ditolak_karena_jenisnya_tidak_jelas(): void
@@ -455,7 +455,7 @@ class TransaksiApiTest extends TestCase
             ],
             'metode_bayar' => MetodePembayaran::Tunai->value,
         ])->assertCreated()
-            ->assertJsonPath('data.total_harga', 157000);
+            ->assertJsonPath('data.total_harga', 57000);
 
         $this->flushHeaders();
         $this->app['auth']->forgetGuards();
@@ -464,19 +464,19 @@ class TransaksiApiTest extends TestCase
         $this->actingAs($adminA, 'web')
             ->get(route('dashboard.cabang', $cabangA))
             ->assertOk()
-            ->assertSee('Rp157.000');
+            ->assertSee('Rp57.000');
 
         $this->actingAs($kasirA, 'web')
             ->get(route('cabang.transaksi'))
             ->assertOk()
-            ->assertSee('Rp157.000')
+            ->assertSee('Rp57.000')
             ->assertSee('Kasir Android A');
 
         // Isolasi cabang: Admin Cabang B tidak melihat pendapatan Cabang A
         $this->actingAs($adminB, 'web')
             ->get(route('dashboard.cabang', $cabangB))
             ->assertOk()
-            ->assertDontSee('Rp157.000');
+            ->assertDontSee('Rp57.000');
     }
 
     public function test_cod_manual_dari_api_tampil_di_daftar_pesanan_web_dan_terisolasi_per_cabang(): void
@@ -499,7 +499,7 @@ class TransaksiApiTest extends TestCase
             'metode_bayar' => MetodePembayaran::Qr->value,
         ])->assertCreated()
             ->assertJsonPath('data.status', StatusTransaksi::Diproses->value)
-            ->assertJsonPath('data.total_harga', 159000);
+            ->assertJsonPath('data.total_harga', 59000);
 
         $this->flushHeaders();
         $this->app['auth']->forgetGuards();
@@ -510,7 +510,7 @@ class TransaksiApiTest extends TestCase
             ->assertOk()
             ->assertSee('Ibu Rahma')
             ->assertSee('Jl. Adinegoro No. 25')
-            ->assertSee('Rp159.000')
+            ->assertSee('Rp59.000')
             ->assertSee('Diproses');
 
         // Isolasi cabang: Admin Cabang B tidak melihat pesanan COD Cabang A

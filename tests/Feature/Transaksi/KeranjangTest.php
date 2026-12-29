@@ -33,7 +33,7 @@ class KeranjangTest extends TestCase
     public function test_catalog_has_partner_prices_and_only_refill_differs_per_channel(): void
     {
         $service = app(KeranjangService::class);
-        $galonBaru = ['galon_tanpa_keran' => 145000, 'galon_tanpa_keran_air' => 150000, 'galon_keran' => 150000, 'galon_keran_air' => 155000];
+        $galonBaru = ['galon_tanpa_keran' => 45000, 'galon_tanpa_keran_air' => 50000, 'galon_keran' => 50000, 'galon_keran_air' => 55000];
 
         $this->assertSame(['isi_ulang' => 6000, ...$galonBaru], array_map(fn (array $produk): int => $produk['harga'], $service->katalog(Kanal::WalkIn)));
         $this->assertSame(['isi_ulang' => 7000, ...$galonBaru], array_map(fn (array $produk): int => $produk['harga'], $service->katalog(Kanal::Cod)));
@@ -47,7 +47,7 @@ class KeranjangTest extends TestCase
             ->set('keranjang.isi_ulang', '2')
             ->set('keranjang.galon_keran_air', '1')
             ->assertSeeHtml('data-test="ringkasan-galon_keran_air"')
-            ->assertSee('Rp167.000')
+            ->assertSee('Rp67.000')
             ->call('simpan')
             ->assertHasNoErrors()
             ->assertSee('1× Galon baru dengan keran + air');
@@ -55,13 +55,13 @@ class KeranjangTest extends TestCase
         $transaksi = Transaksi::query()->sole();
         $this->assertSame(JenisItem::Campuran, $transaksi->jenis_item);
         $this->assertSame(3, $transaksi->jumlah_galon);
-        $this->assertSame(167000, $transaksi->total_harga);
+        $this->assertSame(67000, $transaksi->total_harga);
         $this->assertSame($admin->id, $transaksi->dicatat_oleh);
         $this->assertSame($admin->cabang_id, $transaksi->cabang_id);
         $this->assertSame(
             [
                 ['isi_ulang', 'Air isi ulang', 2, 6000, 12000],
-                ['galon_keran_air', 'Galon baru dengan keran + air', 1, 155000, 155000],
+                ['galon_keran_air', 'Galon baru dengan keran + air', 1, 55000, 55000],
             ],
             $transaksi->detail->map(fn (DetailTransaksi $baris): array => [$baris->produk, $baris->nama, $baris->jumlah, $baris->harga_satuan, $baris->subtotal])->all(),
         );
@@ -81,7 +81,7 @@ class KeranjangTest extends TestCase
             ->assertHasNoErrors();
 
         $pesanan = Transaksi::query()->sole();
-        $this->assertSame(159000, $pesanan->total_harga);
+        $this->assertSame(59000, $pesanan->total_harga);
         $this->assertSame(StatusTransaksi::Diproses, $pesanan->status);
         $this->assertSame($admin->id, $pesanan->dicatat_oleh);
         $this->assertSame(2, $pesanan->detail()->count());
@@ -105,7 +105,7 @@ class KeranjangTest extends TestCase
 
         $pesanan = Transaksi::query()->sole();
         $this->assertSame(JenisItem::GalonBaru, $pesanan->jenis_item);
-        $this->assertSame(300000, $pesanan->total_harga);
+        $this->assertSame(100000, $pesanan->total_harga);
         $this->assertSame($pelanggan->id, $pesanan->pelanggan_id);
     }
 
@@ -190,7 +190,7 @@ class KeranjangTest extends TestCase
         config(['auflow.galon_baru.galon_keran' => ['nama' => 'Nama baru', 'harga' => 999999]]);
 
         $detail = $transaksi->fresh()?->detail->sole();
-        $this->assertSame(150000, $detail?->harga_satuan);
+        $this->assertSame(50000, $detail?->harga_satuan);
         $this->assertSame('Galon baru dengan keran, tanpa air', $detail?->nama);
     }
 
