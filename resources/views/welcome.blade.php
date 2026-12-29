@@ -58,9 +58,9 @@
         <main class="relative">
 
             {{-- HERO SECTION — Immersive Centered Hero dengan kesan gelap teal & gradasi menyatu tanpa batas --}}
-            <section id="hero" class="relative -mt-20 flex min-h-[min(92vh,840px)] items-center overflow-x-clip pt-32 pb-28 sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-36 scroll-mt-20">
+            <section id="hero" class="relative -mt-20 flex min-h-fit items-center overflow-x-clip pt-28 pb-16 sm:min-h-[min(92vh,840px)] sm:pt-36 sm:pb-32 lg:pt-40 lg:pb-36 scroll-mt-20">
                 {{-- Background foto asli CV. Aufa (100% file asli, melarut mulus via CSS mask-image) --}}
-                <div class="hero-photo-stage pointer-events-none absolute inset-x-0 top-0 -bottom-24 overflow-hidden" aria-hidden="true">
+                <div class="hero-photo-stage pointer-events-none absolute inset-x-0 top-0 -bottom-20 overflow-hidden sm:-bottom-24" aria-hidden="true">
                     <div
                         class="hero-immersive-bg absolute inset-0"
                         style="background-image: url('{{ asset('images/depot-hero.jpg') }}');"
@@ -68,40 +68,43 @@
                     <div class="hero-immersive-overlay absolute inset-0"></div>
                 </div>
 
-                {{-- 3D Floating Glass Water Orbs dengan animasi & parallax sangat lambat --}}
-                <div class="pointer-events-none hidden lg:block absolute top-28 left-[10%] z-0" data-parallax="16" aria-hidden="true">
-                    <div class="water-orb size-16 opacity-60" style="animation-delay: -1.5s;"></div>
+                {{-- 3D Floating Glass Water Orbs — tampil di mobile (area sudut) maupun desktop --}}
+                <div class="pointer-events-none absolute top-24 left-3 z-0 sm:top-28 sm:left-[6%] lg:left-[10%]" data-parallax="16" aria-hidden="true">
+                    <div class="water-orb size-10 opacity-50 sm:size-14 lg:size-16 lg:opacity-60" style="animation-delay: -1.5s;"></div>
                 </div>
-                <div class="pointer-events-none hidden lg:block absolute bottom-32 right-[11%] z-0" data-parallax="-14" aria-hidden="true">
-                    <div class="water-orb size-20 opacity-60" style="animation-delay: -3.2s;"></div>
+                <div class="pointer-events-none absolute bottom-12 right-3 z-0 sm:bottom-28 sm:right-[7%] lg:bottom-32 lg:right-[11%]" data-parallax="-14" aria-hidden="true">
+                    <div class="water-orb size-12 opacity-50 sm:size-16 lg:size-20 lg:opacity-60" style="animation-delay: -3.2s;"></div>
                 </div>
-                <div class="pointer-events-none hidden md:block absolute top-40 right-[16%] z-0" data-parallax="12" aria-hidden="true">
-                    <div class="water-orb size-10 opacity-55" style="animation-delay: -4.5s;"></div>
+                <div class="pointer-events-none absolute top-32 right-4 z-0 sm:top-40 sm:right-[12%] lg:right-[16%]" data-parallax="12" aria-hidden="true">
+                    <div class="water-orb size-7 opacity-45 sm:size-9 lg:size-10 lg:opacity-55" style="animation-delay: -4.5s;"></div>
+                </div>
+                <div class="pointer-events-none absolute bottom-20 left-4 z-0 sm:hidden" aria-hidden="true">
+                    <div class="water-orb size-6 opacity-45" style="animation-delay: -2.4s;"></div>
                 </div>
 
                 <div class="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-                    <div class="hero-reveal inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-1.5 text-xs font-semibold tracking-wider text-white uppercase shadow-sm backdrop-blur-md">
-                        <span class="size-2 rounded-full bg-[#22D3EE]"></span>
+                    <div class="hero-reveal inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wider text-white uppercase shadow-sm backdrop-blur-md sm:px-4 sm:py-1.5 sm:text-xs">
+                        <span class="size-1.5 rounded-full bg-[#22D3EE] sm:size-2"></span>
                         {{ __('Depot Air Minum CV. Aufa') }}
                     </div>
 
-                    <h1 class="hero-reveal hero-reveal-1 mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white drop-shadow-[0_4px_22px_rgba(4,34,44,0.45)] sm:text-5xl lg:text-[3.75rem]">
+                    <h1 class="hero-reveal hero-reveal-1 mx-auto mt-4 max-w-3xl text-[1.85rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-white drop-shadow-[0_4px_22px_rgba(4,34,44,0.45)] sm:mt-6 sm:text-5xl sm:leading-[1.08] lg:text-[3.75rem]">
                         Air Galon Bersih & Segar, Siap Diantar ke Rumah Anda
                     </h1>
 
-                    <p class="hero-reveal hero-reveal-2 mx-auto mt-6 max-w-2xl text-base leading-relaxed text-white/92 drop-shadow-[0_2px_12px_rgba(4,34,44,0.4)] sm:text-lg">
+                    <p class="hero-reveal hero-reveal-2 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/92 drop-shadow-[0_2px_12px_rgba(4,34,44,0.4)] sm:mt-6 sm:text-lg">
                         Layanan resmi isi ulang air galon CV. Aufa di Kota Padang. Nikmati kemudahan pesan antar (COD) langsung oleh kurir depot atau ambil langsung di lokasi cabang terdekat dengan harga resmi yang transparan.
                     </p>
 
-                    <div class="hero-reveal hero-reveal-3 mt-9 flex flex-wrap items-center justify-center gap-4">
+                    <div class="hero-reveal hero-reveal-3 mt-6 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                         <a
                             href="{{ route('pelanggan.pesan') }}"
                             data-magnetic
-                            class="magnetic-btn inline-flex items-center gap-2.5 rounded-2xl bg-[#087F98] px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-[#04222C]/35 hover:bg-[#07566A] focus:outline-hidden focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#07566A]"
+                            class="magnetic-btn inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#087F98] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#04222C]/35 hover:bg-[#07566A] focus:outline-hidden focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#07566A] sm:w-auto sm:px-7 sm:py-3.5 sm:text-base"
                             data-test="hero-cta-pesan"
                         >
                             {{-- [US-11] Ikon keranjang belanja menggantikan ikon WhatsApp --}}
-                            <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="size-4.5 sm:size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-10H5.4M7 13l-1.4 7h12.8M7 13L5.4 5M17 13l1.4 7M9 20a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"/>
                             </svg>
                             <span>{{ __('Pesan Air Galon') }}</span>
@@ -110,9 +113,9 @@
                         <a
                             href="#lokasi-cabang"
                             data-magnetic
-                            class="magnetic-btn inline-flex items-center gap-2 rounded-2xl border border-white/50 bg-white/16 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-md hover:bg-white/28 focus:outline-hidden"
+                            class="magnetic-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/50 bg-white/16 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/28 focus:outline-hidden sm:w-auto sm:px-6 sm:py-3.5 sm:text-base"
                         >
-                            <svg class="size-5 text-[#CFFAFE]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="size-4.5 text-[#CFFAFE] sm:size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
@@ -120,20 +123,20 @@
                         </a>
                     </div>
 
-                    <div class="hero-reveal hero-reveal-3 mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
-                        <div class="hero-stat-glass rounded-2xl p-4 text-left transition duration-200 hover:-translate-y-1 sm:text-center">
+                    <div class="hero-reveal hero-reveal-3 mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-4">
+                        <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
                             <div class="text-[11px] font-semibold uppercase text-muted tracking-wider">{{ __('Harga Walk-in') }}</div>
-                            <div class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#07566A] tabular-nums">Rp{{ number_format($hargaWalkIn, 0, ',', '.') }}</div>
+                            <div class="mt-1 text-xl font-extrabold tracking-tight text-[#07566A] tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaWalkIn, 0, ',', '.') }}</div>
                         </div>
 
-                        <div class="hero-stat-glass rounded-2xl p-4 text-left transition duration-200 hover:-translate-y-1 sm:text-center">
+                        <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
                             <div class="text-[11px] font-semibold uppercase text-muted tracking-wider">{{ __('Harga COD Antar') }}</div>
-                            <div class="mt-1.5 text-2xl font-extrabold tracking-tight text-[#087F98] tabular-nums">Rp{{ number_format($hargaCod, 0, ',', '.') }}</div>
+                            <div class="mt-1 text-xl font-extrabold tracking-tight text-[#087F98] tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaCod, 0, ',', '.') }}</div>
                         </div>
 
-                        <div class="hero-stat-glass rounded-2xl p-4 text-left transition duration-200 hover:-translate-y-1 sm:text-center">
+                        <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
                             <div class="text-[11px] font-semibold uppercase text-muted tracking-wider">{{ __('Jangkauan') }}</div>
-                            <div class="mt-1.5 text-xl font-extrabold tracking-tight text-deep">Kota Padang</div>
+                            <div class="mt-1 text-lg font-extrabold tracking-tight text-deep sm:mt-1.5 sm:text-xl">Kota Padang</div>
                         </div>
                     </div>
                 </div>
@@ -651,91 +654,6 @@
                         </div>
                     </div>
                 </div>
-
-                {{-- Modal Detail Cabang --}}
-                <div
-                    id="branch-detail-modal"
-                    class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="branch-modal-title"
-                >
-                    <div
-                        class="absolute inset-0 bg-[#073A4A]/45 backdrop-blur-xs transition-opacity"
-                        onclick="closeBranchDetailModal()"
-                        aria-hidden="true"
-                    ></div>
-
-                    <div class="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto rounded-[24px] border border-[#D7E8EC] bg-white p-6 shadow-2xl sm:p-7">
-                        {{-- 1. Nama cabang, 2. Alamat lengkap, 3. Status operasional --}}
-                        <div class="flex items-start justify-between gap-4 border-b border-[#EAF2F4] pb-4">
-                            <div class="min-w-0">
-                                <span class="text-[11px] font-bold tracking-[0.12em] text-[#087F98] uppercase">Depot Resmi CV. Aufa</span>
-                                <h3 id="branch-modal-title" class="mt-1 text-xl font-bold tracking-tight text-[#123E59]"></h3>
-                                <p id="branch-modal-address" class="mt-1 text-sm leading-relaxed text-[#526B7A]"></p>
-                                <div class="mt-3">
-                                    <span
-                                        id="branch-modal-status"
-                                        class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
-                                    ></span>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                onclick="closeBranchDetailModal()"
-                                aria-label="Tutup detail cabang"
-                                class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D7E8EC] bg-white text-[#526B7A] transition hover:border-[#087F98] hover:bg-[#EAF6F8] hover:text-[#087F98]"
-                            >
-                                <svg class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-
-                        <div class="mt-5 space-y-4">
-                            {{-- 4. Nomor WhatsApp Cabang --}}
-                            <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
-                                <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
-                                    <svg class="size-4 text-[#16A34A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
-                                    </svg>
-                                    <span>Nomor WhatsApp Cabang</span>
-                                </div>
-                                <div id="branch-modal-phone" class="mt-1.5 text-sm font-semibold text-[#123E59]"></div>
-                                <div id="branch-modal-wa-links" class="mt-2.5 flex flex-wrap gap-2"></div>
-                            </div>
-
-                            {{-- 5. Jam Operasional Setiap Hari (ringkas) --}}
-                            <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
-                                <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
-                                    <svg class="size-4 text-[#087F98]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
-                                    </svg>
-                                    <span>Jam Operasional</span>
-                                </div>
-                                <div class="mt-2 flex items-baseline justify-between gap-3">
-                                    <span class="text-sm font-medium text-[#526B7A]">Setiap Hari</span>
-                                    <span id="branch-modal-hours-text" class="text-sm font-bold text-[#123E59]"></span>
-                                </div>
-                            </div>
-
-                            {{-- 6. Tombol Utama Full-Width: Hubungi Cabang --}}
-                            <a
-                                id="branch-modal-wa-primary"
-                                href="#"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#087F98] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#07566B]"
-                            >
-                                <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
-                                </svg>
-                                <span>Hubungi Cabang</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
             </section>
         </main>
 
@@ -764,6 +682,92 @@
 
         {{-- Bottom Navigation khusus tampilan HP pelanggan --}}
         <x-customer-mobile-bottom-nav />
+
+        {{-- Modal Detail Cabang — diletakkan langsung di bawah <body> agar tidak terkurung transform/stacking context section --}}
+        <div
+            id="branch-detail-modal"
+            class="fixed inset-0 z-[9999] hidden items-center justify-center p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="branch-modal-title"
+        >
+            {{-- Backdrop blur terpisah di belakang kartu agar konten modal tidak ikut blur --}}
+            <div
+                class="fixed inset-0 bg-[#073A4A]/45 backdrop-blur-[3px] transition-opacity"
+                onclick="closeBranchDetailModal()"
+                aria-hidden="true"
+            ></div>
+
+            <div class="relative z-10 w-full max-w-md max-h-[calc(100dvh-40px)] overflow-y-auto rounded-[24px] border border-[#D7E8EC] bg-white p-5 shadow-2xl sm:p-7">
+                {{-- 1. Nama cabang, 2. Alamat lengkap, 3. Status operasional --}}
+                <div class="flex items-start justify-between gap-4 border-b border-[#EAF2F4] pb-4">
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-bold tracking-[0.12em] text-[#087F98] uppercase">Depot Resmi CV. Aufa</span>
+                        <h3 id="branch-modal-title" class="mt-1 text-xl font-bold tracking-tight text-[#123E59]"></h3>
+                        <p id="branch-modal-address" class="mt-1 text-sm leading-relaxed text-[#526B7A]"></p>
+                        <div class="mt-3">
+                            <span
+                                id="branch-modal-status"
+                                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+                            ></span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="closeBranchDetailModal()"
+                        aria-label="Tutup detail cabang"
+                        class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D7E8EC] bg-white text-[#526B7A] transition hover:border-[#087F98] hover:bg-[#EAF6F8] hover:text-[#087F98]"
+                    >
+                        <svg class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mt-5 space-y-4">
+                    {{-- 4. Nomor WhatsApp Cabang --}}
+                    <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
+                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
+                            <svg class="size-4 text-[#16A34A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
+                            </svg>
+                            <span>Nomor WhatsApp Cabang</span>
+                        </div>
+                        <div id="branch-modal-phone" class="mt-1.5 text-sm font-semibold text-[#123E59]"></div>
+                        <div id="branch-modal-wa-links" class="mt-2.5 flex flex-wrap gap-2"></div>
+                    </div>
+
+                    {{-- 5. Jam Operasional Setiap Hari (ringkas) --}}
+                    <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
+                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
+                            <svg class="size-4 text-[#087F98]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+                            </svg>
+                            <span>Jam Operasional</span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between gap-3">
+                            <span class="text-sm font-medium text-[#526B7A]">Setiap Hari</span>
+                            <span id="branch-modal-hours-text" class="text-sm font-bold text-[#123E59]"></span>
+                        </div>
+                    </div>
+
+                    {{-- 6. Tombol Utama Full-Width: Hubungi Cabang --}}
+                    <a
+                        id="branch-modal-wa-primary"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#087F98] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#07566B]"
+                    >
+                        <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
+                        </svg>
+                        <span>Hubungi Cabang</span>
+                    </a>
+                </div>
+            </div>
+        </div>
 
         {{-- Leaflet JS --}}
         <script
