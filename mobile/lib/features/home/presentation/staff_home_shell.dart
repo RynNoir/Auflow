@@ -216,7 +216,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             ),
           ),
           _RoleDestination(
-            label: 'COD Telepon/WA',
+            label: 'Telp/WA',
             icon: Icons.local_shipping_outlined,
             selectedIcon: Icons.local_shipping,
             page: CodManualPage(
