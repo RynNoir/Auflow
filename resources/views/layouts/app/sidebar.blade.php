@@ -151,13 +151,6 @@
                     {{ __('Transaksi') }}
                 </flux:sidebar.item>
 
-                <flux:sidebar.item icon="identification" :href="route('cabang.konfirmasi-nomor')"
-                    :current="request()->routeIs('cabang.konfirmasi-nomor')"
-                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
-                    wire:navigate>
-                    {{ __('Konfirmasi Nomor') }}
-                </flux:sidebar.item>
-
                 <flux:sidebar.item icon="key" :href="route('cabang.reset-password-pelanggan')"
                     :current="request()->routeIs('cabang.reset-password-pelanggan*')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"

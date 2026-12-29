@@ -53,8 +53,6 @@ erDiagram
         varchar password "hash, kosong untuk akun Google"
         text alamat
         bigint disimpan_oleh FK "staf penyimpan data COD manual, boleh kosong"
-        timestamp nomor_dikonfirmasi_pada "boleh kosong"
-        varchar kode_konfirmasi "boleh kosong"
         timestamp created_at
         timestamp updated_at
     }
