@@ -131,15 +131,15 @@ void main() {
     expect(find.text('Kasir Velisa'), findsOneWidget);
     expect(find.text('Cabang Dadok Tunggul Hitam'), findsOneWidget);
     expect(find.text('Walk-in'), findsOneWidget);
-    expect(find.text('COD Manual'), findsOneWidget);
+    expect(find.text('COD Telepon/WA'), findsOneWidget);
     expect(find.text('Canvassing'), findsOneWidget);
-    expect(find.text('Pesanan'), findsOneWidget);
+    expect(find.text('Pesanan COD'), findsOneWidget);
     expect(find.text('Tugas Antar'), findsNothing);
 
-    await tester.tap(find.text('COD Manual'));
+    await tester.tap(find.text('COD Telepon/WA'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('kasir-tab-cod')), findsOneWidget);
-    expect(find.text('Input Pesanan COD Manual'), findsOneWidget);
+    expect(find.text('Input Pesanan COD Telepon/WA'), findsOneWidget);
   });
 
   testWidgets('kurir login berhasil menampilkan menu khusus kurir tanpa menu kasir', (
@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Tugas Antar'), findsOneWidget);
     expect(find.text('Canvassing'), findsOneWidget);
     expect(find.text('Walk-in'), findsNothing);
-    expect(find.text('COD Manual'), findsNothing);
+    expect(find.text('COD Telepon/WA'), findsNothing);
 
     await tester.tap(find.text('Canvassing'));
     await tester.pumpAndSettle();

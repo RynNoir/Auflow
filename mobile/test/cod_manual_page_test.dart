@@ -94,7 +94,7 @@ void main() {
         submittedPayload = jsonDecode(request.body) as Map<String, dynamic>;
         return http.Response(
           jsonEncode({
-            'message': 'Pesanan COD manual berhasil disimpan.',
+            'message': 'Pesanan COD Telepon/WA berhasil disimpan.',
             'data': {
               'id': 31,
               'cabang_id': 1,

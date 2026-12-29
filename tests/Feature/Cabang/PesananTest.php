@@ -39,9 +39,9 @@ class PesananTest extends TestCase
 
         $this->actingAs($staf)->get(route('cabang.pesanan'))
             ->assertOk()
-            ->assertSee('Daftar Pesanan')
+            ->assertSee('Daftar Pesanan COD')
             ->assertSee('Pemesan Manual')
-            ->assertSee('Manual')
+            ->assertSee('Telepon/WA')
             ->assertSee('Pemesan Online')
             ->assertSee('Online')
             ->assertSee('Rp14.000')

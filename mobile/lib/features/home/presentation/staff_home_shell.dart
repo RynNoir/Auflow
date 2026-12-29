@@ -216,7 +216,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             ),
           ),
           _RoleDestination(
-            label: 'COD Manual',
+            label: 'COD Telepon/WA',
             icon: Icons.local_shipping_outlined,
             selectedIcon: Icons.local_shipping,
             page: CodManualPage(
@@ -234,7 +234,7 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             ),
           ),
           _RoleDestination(
-            label: 'Pesanan',
+            label: 'Pesanan COD',
             icon: Icons.assignment_outlined,
             selectedIcon: Icons.assignment,
             page: KasirPesananPage(

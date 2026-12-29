@@ -1,5 +1,6 @@
 @props([
     'whatsappUrl' => null,
+    'floating' => false,
 ])
 
 @php
@@ -7,40 +8,53 @@
     $resolvedWhatsappUrl = $whatsappUrl ?? ('https://wa.me/'.$defaultPhone.'?text='.rawurlencode('Halo CV. Aufa, saya ingin memesan air galon Auflow.'));
 @endphp
 
-<header class="sticky top-0 z-50 w-full border-b border-line bg-white/95 backdrop-blur-sm shadow-xs" id="customer-navbar">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <x-app-logo />
-            </a>
+<header
+    @class([
+        'sticky z-50 w-full',
+        'top-4 px-3 sm:px-6 lg:px-8' => $floating,
+        'top-0 border-b border-line bg-white/95 backdrop-blur-sm shadow-xs' => ! $floating,
+    ])
+    id="customer-navbar"
+    @if ($floating) data-floating-nav="true" @endif
+>
+    <div
+        id="customer-navbar-inner"
+        @class([
+            'mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-7',
+            'glass-nav-panel rounded-2xl py-2.5' => $floating,
+            'py-3' => ! $floating,
+        ])
+    >
+        @if ($floating)
+            <x-app-logo :href="route('home')" class="shrink-0" />
 
-            <nav class="hidden md:flex items-center gap-6 text-sm" id="desktop-nav">
+            <nav class="glass-nav-group hidden lg:flex shrink-0 items-center gap-0.5 rounded-full p-1 text-xs 2xl:text-sm" id="desktop-nav">
                 <a
                     href="{{ route('home') }}#hero"
                     data-nav-section="hero"
-                    aria-current="page"
-                    class="border-b-2 border-primary py-1 font-semibold text-primary transition-colors duration-150"
+                    @if (request()->routeIs('home')) aria-current="page" @endif
+                    class="rounded-full px-2.5 xl:px-3 py-1.5 transition-all duration-200 whitespace-nowrap {{ request()->routeIs('home') ? 'font-semibold glass-nav-pill-active' : 'font-medium text-muted hover:bg-white/60 hover:text-primary' }}"
                 >
                     {{ __('Beranda') }}
                 </a>
                 <a
-                    href="#harga"
+                    href="{{ route('home') }}#harga"
                     data-nav-section="harga"
-                    class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    class="rounded-full px-2.5 xl:px-3 py-1.5 font-medium text-muted hover:bg-white/60 hover:text-primary transition-all duration-200 whitespace-nowrap"
                 >
                     {{ __('Layanan & Harga') }}
                 </a>
                 <a
-                    href="#cara-pesan"
+                    href="{{ route('home') }}#cara-pesan"
                     data-nav-section="cara-pesan"
-                    class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    class="rounded-full px-2.5 xl:px-3 py-1.5 font-medium text-muted hover:bg-white/60 hover:text-primary transition-all duration-200 whitespace-nowrap"
                 >
                     {{ __('Cara Pesan') }}
                 </a>
                 <a
-                    href="#lokasi-cabang"
+                    href="{{ route('home') }}#lokasi-cabang"
                     data-nav-section="lokasi-cabang"
-                    class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    class="rounded-full px-2.5 xl:px-3 py-1.5 font-medium text-muted hover:bg-white/60 hover:text-primary transition-all duration-200 whitespace-nowrap"
                 >
                     {{ __('Lokasi Cabang') }}
                 </a>
@@ -48,95 +62,190 @@
                     href="{{ $resolvedWhatsappUrl }}"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    class="inline-flex items-center gap-1 rounded-full px-2.5 xl:px-3 py-1.5 font-medium text-muted hover:bg-white/60 hover:text-primary transition-all duration-200 whitespace-nowrap"
                 >
                     <svg class="size-4 text-success" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.101.005.24.038.376.365.144.346.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.044.101-.116.433-.506.549-.679.116-.174.231-.145.39-.087s1.011.477 1.184.564c.174.087.289.13.332.203.044.072.044.419-.1 1.024z"/></svg>
                     <span>{{ __('Bantuan WhatsApp') }}</span>
                 </a>
             </nav>
-        </div>
+        @else
+            <div class="flex items-center gap-6">
+                <x-app-logo :href="route('home')" class="shrink-0" />
 
-        <div class="hidden md:flex items-center gap-3">
+                <nav class="hidden md:flex items-center gap-6 text-sm" id="desktop-nav">
+                    <a
+                        href="{{ route('home') }}#hero"
+                        data-nav-section="hero"
+                        aria-current="page"
+                        class="border-b-2 border-primary py-1 font-semibold text-primary transition-colors duration-150"
+                    >
+                        {{ __('Beranda') }}
+                    </a>
+                    <a
+                        href="#harga"
+                        data-nav-section="harga"
+                        class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    >
+                        {{ __('Layanan & Harga') }}
+                    </a>
+                    <a
+                        href="#cara-pesan"
+                        data-nav-section="cara-pesan"
+                        class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    >
+                        {{ __('Cara Pesan') }}
+                    </a>
+                    <a
+                        href="#lokasi-cabang"
+                        data-nav-section="lokasi-cabang"
+                        class="border-b-2 border-transparent py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    >
+                        {{ __('Lokasi Cabang') }}
+                    </a>
+                    <a
+                        href="{{ $resolvedWhatsappUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 py-1 font-medium text-muted transition-colors duration-150 hover:text-primary"
+                    >
+                        <svg class="size-4 text-success" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.101.005.24.038.376.365.144.346.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.044.101-.116.433-.506.549-.679.116-.174.231-.145.39-.087s1.011.477 1.184.564c.174.087.289.13.332.203.044.072.044.419-.1 1.024z"/></svg>
+                        <span>{{ __('Bantuan WhatsApp') }}</span>
+                    </a>
+                </nav>
+            </div>
+        @endif
+
+        <div class="hidden md:flex shrink-0 items-center gap-3">
             <a
                 href="{{ route('pelanggan.pesan') }}"
-                class="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-strong"
+                class="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-primary/20 transition hover:bg-primary-strong"
                 data-test="navbar-cta-order"
             >
                 <span>{{ __('Pesan Air Galon') }}</span>
             </a>
 
             @if($pelanggan = Auth::guard('pelanggan')->user())
-                    <div class="flex items-center gap-3 text-sm">
-                        <a
-                            href="{{ route('pelanggan.riwayat') }}"
-                            class="text-sm font-semibold {{ request()->routeIs('pelanggan.riwayat') ? 'text-primary' : 'text-muted hover:text-primary' }} transition"
-                            data-test="customer-riwayat-link"
-                        >
-                            {{ __('Pesanan Saya') }}
-                        </a>
+                <div class="flex shrink-0 items-center gap-2.5 text-sm">
+                    <div class="shrink-0">
                         <livewire:notifikasi guard="pelanggan" :key="'notifikasi-pelanggan-desktop'" />
-                        @if($pelanggan->hasPassword())
-                            <a
-                                href="{{ route('pelanggan.password.edit') }}"
-                                class="text-sm font-semibold {{ request()->routeIs('pelanggan.password.edit') ? 'text-primary' : 'text-muted hover:text-primary' }} transition"
-                                data-test="customer-password-link"
-                            >
-                                {{ __('Ubah Password') }}
-                            </a>
-                        @endif
-                        @if(! $pelanggan->no_hp)
-                            <a
-                                href="{{ route('customer.phone.edit') }}"
-                                class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-1 text-xs font-semibold text-warning hover:bg-warning/20 transition"
-                                data-test="customer-complete-phone-link"
-                            >
-                                <flux:icon.exclamation-circle class="size-3.5" />
-                                <span>{{ __('Lengkapi No. HP') }}</span>
-                            </a>
-                        @endif
-                        {{-- Avatar: foto Google atau inisial --}}
-                        <div class="relative group">
-                            @if($pelanggan->googleAvatarUrl())
-                                <img
-                                    src="{{ $pelanggan->googleAvatarUrl() }}"
-                                    alt="{{ $pelanggan->nama }}"
-                                    title="{{ $pelanggan->nama }}"
-                                    class="size-9 rounded-full object-cover ring-2 ring-primary/30 shadow-sm cursor-default select-none"
-                                    referrerpolicy="no-referrer"
-                                    data-test="customer-avatar-google"
-                                >
-                            @else
-                                <div
-                                    title="{{ $pelanggan->nama }}"
-                                    class="size-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm ring-2 ring-primary/30 shadow-sm cursor-default select-none"
-                                    data-test="customer-avatar-initial"
-                                >
-                                    {{ $pelanggan->avatarInitial() }}
-                                </div>
-                            @endif
-                        </div>
-                        <form method="POST" action="{{ route('customer.logout') }}" class="inline">
-                            @csrf
-                            <button
-                                type="submit"
-                                class="text-sm font-medium text-danger hover:underline cursor-pointer"
-                                data-test="customer-logout-button"
-                            >
-                                {{ __('Keluar') }}
-                            </button>
-                        </form>
                     </div>
+
+                    {{-- Dropdown Profil Pelanggan agar navbar tetap rapi dan lega --}}
+                    <div class="relative shrink-0" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                        <button
+                            type="button"
+                            @click="open = !open"
+                            class="flex shrink-0 items-center gap-2 rounded-full border border-white/85 bg-white/75 p-1 pr-2.5 shadow-2xs backdrop-blur-md transition hover:bg-white cursor-pointer"
+                            aria-haspopup="menu"
+                            :aria-expanded="open"
+                        >
+                            <div class="relative shrink-0">
+                                @if($pelanggan->googleAvatarUrl())
+                                    <img
+                                        src="{{ $pelanggan->googleAvatarUrl() }}"
+                                        alt="{{ $pelanggan->nama }}"
+                                        title="{{ $pelanggan->nama }}"
+                                        class="size-8 shrink-0 rounded-full object-cover ring-2 ring-primary/25"
+                                        referrerpolicy="no-referrer"
+                                        data-test="customer-avatar-google"
+                                    >
+                                @else
+                                    <div
+                                        title="{{ $pelanggan->nama }}"
+                                        class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-white font-bold text-xs ring-2 ring-primary/25"
+                                        data-test="customer-avatar-initial"
+                                    >
+                                        {{ $pelanggan->avatarInitial() }}
+                                    </div>
+                                @endif
+                                @if(! $pelanggan->no_hp)
+                                    <span class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-warning ring-2 ring-white" title="{{ __('Lengkapi No. HP') }}"></span>
+                                @endif
+                            </div>
+                            <flux:icon.chevron-down variant="micro" class="size-3.5 text-muted transition-transform duration-150" ::class="open && 'rotate-180'" />
+                        </button>
+
+                        <div
+                            x-show="open"
+                            x-transition:enter="transition ease-out duration-150"
+                            x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100"
+                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                            x-cloak
+                            class="absolute right-0 mt-2.5 w-60 overflow-hidden rounded-2xl border border-white/90 bg-white/95 p-1.5 shadow-xl shadow-deep/10 backdrop-blur-xl z-50"
+                            role="menu"
+                        >
+                            <div class="border-b border-line/70 px-3 py-2.5">
+                                <p class="truncate text-sm font-bold text-deep">{{ $pelanggan->nama }}</p>
+                                <p class="truncate text-xs text-muted">{{ $pelanggan->email ?? $pelanggan->no_hp ?? __('Pelanggan Auflow') }}</p>
+                            </div>
+
+                            <div class="flex flex-col gap-0.5 py-1.5">
+                                <a
+                                    href="{{ route('pelanggan.riwayat') }}"
+                                    class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition {{ request()->routeIs('pelanggan.riwayat') ? 'bg-primary-soft/60 text-primary font-semibold' : 'text-ink hover:bg-surface-low' }}"
+                                    data-test="customer-riwayat-link"
+                                    role="menuitem"
+                                >
+                                    <flux:icon.shopping-bag variant="mini" class="size-4 text-primary" />
+                                    <span>{{ __('Pesanan Saya') }}</span>
+                                </a>
+
+                                @if($pelanggan->hasPassword())
+                                    <a
+                                        href="{{ route('pelanggan.password.edit') }}"
+                                        class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition {{ request()->routeIs('pelanggan.password.edit') ? 'bg-primary-soft/60 text-primary font-semibold' : 'text-ink hover:bg-surface-low' }}"
+                                        data-test="customer-password-link"
+                                        role="menuitem"
+                                    >
+                                        <flux:icon.lock-closed variant="mini" class="size-4 text-muted" />
+                                        <span>{{ __('Ubah Password') }}</span>
+                                    </a>
+                                @endif
+
+                                @if(! $pelanggan->no_hp)
+                                    <a
+                                        href="{{ route('customer.phone.edit') }}"
+                                        class="flex items-center gap-2.5 rounded-xl bg-warning-soft/70 px-3 py-2 text-xs font-semibold text-warning transition hover:bg-warning-soft"
+                                        data-test="customer-complete-phone-link"
+                                        role="menuitem"
+                                    >
+                                        <flux:icon.exclamation-circle class="size-4 shrink-0" />
+                                        <span>{{ __('Lengkapi No. HP') }}</span>
+                                    </a>
+                                @endif
+                            </div>
+
+                            <div class="border-t border-line/70 pt-1.5">
+                                <form method="POST" action="{{ route('customer.logout') }}">
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-danger transition hover:bg-danger-soft/70 cursor-pointer"
+                                        data-test="customer-logout-button"
+                                        role="menuitem"
+                                    >
+                                        <flux:icon.arrow-right-start-on-rectangle variant="mini" class="size-4" />
+                                        <span>{{ __('Keluar') }}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             @elseif(Auth::guard('web')->check())
-                    <a
-                        href="{{ route('dashboard') }}"
-                        class="rounded-lg bg-surface-low px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"
-                    >
-                        {{ __('Dasbor Staf') }}
-                    </a>
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="whitespace-nowrap rounded-full bg-surface-low px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"
+                >
+                    {{ __('Dasbor Staf') }}
+                </a>
             @else
                 <a
                     href="{{ route('customer.login') }}"
-                    class="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink shadow-2xs transition hover:bg-surface-low"
+                    class="whitespace-nowrap rounded-full border border-white/90 bg-white/85 px-4 py-2 text-sm font-semibold text-deep shadow-2xs transition hover:bg-white"
                     data-test="customer-login-link"
                 >
                     {{ __('Masuk / Daftar') }}
@@ -166,38 +275,59 @@
         </div>
     </div>
 
-    <!-- Mobile Dropdown Menu -->
-    <div id="mobile-dropdown-menu" class="hidden border-t border-line bg-white px-4 py-4 md:hidden space-y-3">
+    <!-- Mobile Dropdown Menu (gaya kartu mobile app yang rapi) -->
+    <div id="mobile-dropdown-menu" class="hidden mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-white/90 bg-white/95 p-4 shadow-xl shadow-deep/10 backdrop-blur-xl md:hidden space-y-2">
+        @if($pelangganMobile = Auth::guard('pelanggan')->user())
+            <div class="mb-3 flex items-center gap-3 rounded-xl bg-surface p-3 border border-line/70">
+                @if($pelangganMobile->googleAvatarUrl())
+                    <img
+                        src="{{ $pelangganMobile->googleAvatarUrl() }}"
+                        alt="{{ $pelangganMobile->nama }}"
+                        class="size-10 shrink-0 rounded-full object-cover ring-2 ring-primary/25"
+                        referrerpolicy="no-referrer"
+                    >
+                @else
+                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-white font-bold text-sm ring-2 ring-primary/25">
+                        {{ $pelangganMobile->avatarInitial() }}
+                    </div>
+                @endif
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-bold text-deep">{{ $pelangganMobile->nama }}</p>
+                    <p class="truncate text-xs text-muted">{{ $pelangganMobile->email ?? $pelangganMobile->no_hp ?? __('Pelanggan Auflow') }}</p>
+                </div>
+            </div>
+        @endif
+
         <a
             href="{{ route('home') }}#hero"
             data-nav-section="hero"
             data-nav-mobile
             aria-current="page"
-            class="block border-b-2 border-primary py-1.5 text-sm font-semibold text-primary transition-colors duration-150"
+            class="block rounded-xl border-b-2 border-primary bg-primary-soft/40 px-3 py-2.5 text-sm font-semibold text-primary transition-colors duration-150"
         >
             {{ __('Beranda') }}
         </a>
         <a
-            href="#harga"
+            href="{{ route('home') }}#harga"
             data-nav-section="harga"
             data-nav-mobile
-            class="block border-b-2 border-transparent py-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-primary"
+            class="block rounded-xl border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-low hover:text-primary"
         >
             {{ __('Layanan & Harga') }}
         </a>
         <a
-            href="#cara-pesan"
+            href="{{ route('home') }}#cara-pesan"
             data-nav-section="cara-pesan"
             data-nav-mobile
-            class="block border-b-2 border-transparent py-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-primary"
+            class="block rounded-xl border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-low hover:text-primary"
         >
             {{ __('Cara Pesan') }}
         </a>
         <a
-            href="#lokasi-cabang"
+            href="{{ route('home') }}#lokasi-cabang"
             data-nav-section="lokasi-cabang"
             data-nav-mobile
-            class="block border-b-2 border-transparent py-1.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-primary"
+            class="block rounded-xl border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-low hover:text-primary"
         >
             {{ __('Lokasi Cabang') }}
         </a>
@@ -205,21 +335,22 @@
             href="{{ $resolvedWhatsappUrl }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="block py-1 text-sm font-medium text-success hover:underline"
+            class="block rounded-xl px-3 py-2.5 text-sm font-medium text-success hover:bg-success-soft/50"
         >
             {{ __('Bantuan WhatsApp') }}
         </a>
-        <div class="pt-3 border-t border-line flex flex-col gap-2">
+
+        <div class="pt-3 border-t border-line/80 flex flex-col gap-2">
             <a
                 href="{{ route('pelanggan.pesan') }}"
-                class="w-full text-center rounded-lg bg-primary py-2 text-sm font-semibold text-white shadow-xs"
+                class="w-full text-center rounded-xl bg-primary py-2.5 text-sm font-semibold text-white shadow-xs"
             >
                 {{ __('Pesan Air Galon') }}
             </a>
-            @if($pelangganMobile = Auth::guard('pelanggan')->user())
+            @if($pelangganMobile)
                 <a
                     href="{{ route('pelanggan.riwayat') }}"
-                    class="w-full text-center rounded-lg border border-line bg-white py-2 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
+                    class="w-full text-center rounded-xl border border-line bg-white py-2.5 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
                     data-test="customer-riwayat-link-mobile"
                 >
                     {{ __('Pesanan Saya') }}
@@ -227,49 +358,32 @@
                 @if($pelangganMobile->hasPassword())
                     <a
                         href="{{ route('pelanggan.password.edit') }}"
-                        class="w-full text-center rounded-lg border border-line bg-white py-2 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
+                        class="w-full text-center rounded-xl border border-line bg-white py-2.5 text-sm font-semibold text-ink shadow-2xs hover:bg-surface-low transition"
                         data-test="customer-password-link-mobile"
                     >
                         {{ __('Ubah Password') }}
                     </a>
                 @endif
-                <div class="flex items-center justify-between pt-2">
-                        <div class="flex items-center gap-2">
-                            @if(! $pelangganMobile->no_hp)
-                                <a
-                                    href="{{ route('customer.phone.edit') }}"
-                                    class="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning"
-                                >
-                                    {{ __('Lengkapi No. HP') }}
-                                </a>
-                            @endif
-                            @if($pelangganMobile->googleAvatarUrl())
-                                <img
-                                    src="{{ $pelangganMobile->googleAvatarUrl() }}"
-                                    alt="{{ $pelangganMobile->nama }}"
-                                    class="size-8 rounded-full object-cover ring-2 ring-primary/20"
-                                    referrerpolicy="no-referrer"
-                                >
-                            @else
-                                <div class="size-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs ring-2 ring-primary/20">
-                                    {{ $pelangganMobile->avatarInitial() }}
-                                </div>
-                            @endif
-                            <span class="text-sm font-medium text-ink">{{ $pelangganMobile->nama }}</span>
-                        </div>
-                        <form method="POST" action="{{ route('customer.logout') }}" class="inline">
-                            @csrf
-                            <button type="submit" class="text-sm font-medium text-danger hover:underline">
-                                {{ __('Keluar') }}
-                            </button>
-                        </form>
-                    </div>
-            @elseif(Auth::guard('web')->check())
-                    <a href="{{ route('dashboard') }}" class="w-full text-center rounded-lg bg-surface-low py-2 text-sm font-semibold text-primary">
-                        {{ __('Dasbor Staf') }}
+                @if(! $pelangganMobile->no_hp)
+                    <a
+                        href="{{ route('customer.phone.edit') }}"
+                        class="w-full text-center rounded-xl bg-warning-soft py-2.5 text-xs font-semibold text-warning"
+                    >
+                        {{ __('Lengkapi No. HP') }}
                     </a>
+                @endif
+                <form method="POST" action="{{ route('customer.logout') }}" class="pt-1">
+                    @csrf
+                    <button type="submit" class="w-full rounded-xl bg-danger-soft/70 py-2.5 text-sm font-semibold text-danger hover:bg-danger-soft">
+                        {{ __('Keluar') }}
+                    </button>
+                </form>
+            @elseif(Auth::guard('web')->check())
+                <a href="{{ route('dashboard') }}" class="w-full text-center rounded-xl bg-surface-low py-2.5 text-sm font-semibold text-primary">
+                    {{ __('Dasbor Staf') }}
+                </a>
             @else
-                <a href="{{ route('customer.login') }}" class="w-full text-center rounded-lg border border-line py-2 text-sm font-semibold text-ink">
+                <a href="{{ route('customer.login') }}" class="w-full text-center rounded-xl border border-line py-2.5 text-sm font-semibold text-ink">
                     {{ __('Masuk / Daftar') }}
                 </a>
             @endif
@@ -314,7 +428,7 @@
             if (sectionEls.length === 0) {
                 navLinks.forEach(function (link) {
                     link.removeAttribute('aria-current');
-                    link.classList.remove('text-primary', 'font-semibold', 'border-primary');
+                    link.classList.remove('text-primary', 'font-semibold', 'border-primary', 'glass-nav-pill-active');
                     const isMobile = link.hasAttribute('data-nav-mobile');
                     link.classList.add(isMobile ? 'text-ink' : 'text-muted', 'font-medium', 'border-transparent');
                 });
@@ -325,6 +439,8 @@
             let isClickScrolling = false;
             let scrollLockTimeout = null;
 
+            const isFloatingNav = Boolean(document.getElementById('customer-navbar')?.hasAttribute('data-floating-nav'));
+
             function setActiveSection(id) {
                 if (!id || activeSection === id) return;
                 activeSection = id;
@@ -332,6 +448,19 @@
                 navLinks.forEach(function (link) {
                     const isMatch = link.getAttribute('data-nav-section') === id;
                     const isMobile = link.hasAttribute('data-nav-mobile');
+
+                    if (isFloatingNav && !isMobile) {
+                        if (isMatch) {
+                            link.setAttribute('aria-current', 'page');
+                            link.classList.remove('text-muted', 'font-medium', 'hover:bg-white/60', 'hover:text-primary');
+                            link.classList.add('glass-nav-pill-active', 'font-semibold');
+                        } else {
+                            link.removeAttribute('aria-current');
+                            link.classList.remove('glass-nav-pill-active', 'font-semibold');
+                            link.classList.add('text-muted', 'font-medium', 'hover:bg-white/60', 'hover:text-primary');
+                        }
+                        return;
+                    }
 
                     if (isMatch) {
                         link.setAttribute('aria-current', 'page');
@@ -429,6 +558,17 @@
             sectionEls.forEach(function (el) {
                 observer.observe(el);
             });
+
+            // Efek glass lebih solid & shadow lembut saat navbar floating di-scroll
+            const headerEl = document.getElementById('customer-navbar');
+            const innerEl = document.getElementById('customer-navbar-inner');
+            if (headerEl && headerEl.hasAttribute('data-floating-nav') && innerEl) {
+                const syncScrollGlass = function () {
+                    innerEl.classList.toggle('is-scrolled', window.scrollY > 24);
+                };
+                syncScrollGlass();
+                window.addEventListener('scroll', syncScrollGlass, { passive: true });
+            }
 
             // Pantau perubahan hash via navigasi back/forward peramban
             window.addEventListener('hashchange', function () {

@@ -93,6 +93,19 @@ class KurirTugasItem {
       subtotal: (json['subtotal'] as num?)?.toInt() ?? 0,
     );
   }
+
+  /// Parse list JSON `items` dari endpoint transaksi COD menjadi list [KurirTugasItem].
+  static List<KurirTugasItem> parseList(Object? rawItems) {
+    final parsed = <KurirTugasItem>[];
+    if (rawItems is List) {
+      for (final entry in rawItems) {
+        if (entry is Map<String, dynamic>) {
+          parsed.add(KurirTugasItem.fromJson(entry));
+        }
+      }
+    }
+    return parsed;
+  }
 }
 
 /// Satu tugas pengantaran COD milik kurir dari `GET /api/v1/kurir/tugas`.
@@ -150,16 +163,7 @@ class KurirTugas {
   String get waktuRingkas => formatTanggalJam(tanggal, createdAt);
 
   factory KurirTugas.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'];
-    final parsedItems = <KurirTugasItem>[];
-    if (rawItems is List) {
-      for (final entry in rawItems) {
-        if (entry is Map<String, dynamic>) {
-          parsedItems.add(KurirTugasItem.fromJson(entry));
-        }
-      }
-    }
-
+    final parsedItems = KurirTugasItem.parseList(json['items']);
     final statusCode = json['status'] as String?;
 
     return KurirTugas(

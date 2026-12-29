@@ -31,7 +31,7 @@ class CustomerAuthController extends Controller
     public function showLoginForm(): View|RedirectResponse
     {
         if (Auth::guard('pelanggan')->check()) {
-            return redirect()->route('home');
+            return redirect()->route('pelanggan.pesan');
         }
 
         $adminWhatsapp = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) ?: '6281200000000';
@@ -87,7 +87,7 @@ class CustomerAuthController extends Controller
 
         $this->buangTujuanAreaLain($request, untukPelanggan: true);
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended(route('pelanggan.pesan'));
     }
 
     /**

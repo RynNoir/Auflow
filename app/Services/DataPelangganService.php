@@ -14,7 +14,8 @@ use Illuminate\Validation\ValidationException;
  * Satu data pelanggan per nomor HP, baik disimpan staf lewat COD manual maupun didaftarkan sendiri (US-33).
  *
  * Pendaftaran tidak memakai OTP, jadi siapa pun bisa mendaftar dengan nomor orang lain. Karena itu pesanan dan alamat
- * yang dicatat staf baru terlihat oleh akun setelah staf mengonfirmasi pemilik nomornya.
+ * yang dicatat staf tidak pernah ditampilkan ke akun pelanggan; hanya staf yang melihatnya (keputusan Reyhan, disetujui
+ * PO Fikri, 29 Des 2026, menggantikan konfirmasi nomor lewat WhatsApp).
  */
 class DataPelangganService
 {
@@ -36,8 +37,8 @@ class DataPelangganService
     }
 
     /**
-     * Nama dan alamat untuk mengisi form COD manual. Selama nomor belum dikonfirmasi, catatan staf lebih dipercaya
-     * daripada isian akun, karena akun itu mungkin bukan milik pemilik nomor.
+     * Nama dan alamat untuk mengisi form COD manual. Catatan staf lebih dipercaya daripada isian akun, karena akun itu
+     * mungkin bukan milik pemilik nomor.
      *
      * @return array{nama: string, alamat: string}
      */
@@ -49,7 +50,7 @@ class DataPelangganService
     /**
      * Daftar semua pelanggan bernomor HP dari semua cabang untuk dipilih di form COD manual, dicari lewat nama atau
      * potongan nomor (keputusan Reyhan, disetujui PO Fikri, 27 Des 2026). Nama dan alamat mengikuti {@see isianPesanan()},
-     * jadi alamat akun yang nomornya belum dikonfirmasi tetap tidak ditampilkan.
+     * jadi alamat isian akun tidak menimpa catatan staf.
      *
      * @return LengthAwarePaginator<int, array{id: int, nama: string, no_hp: string, alamat: string}>
      */
@@ -139,7 +140,7 @@ class DataPelangganService
             $pelanggan->nama = $nama;
             $pelanggan->no_hp = $nomor;
             $pelanggan->password = $password;
-            // Alamat dari staf tetap ada di pesanannya, dan diisi kembali saat nomor dikonfirmasi.
+            // Alamat dari staf tetap ada di pesanannya untuk staf, tetapi tidak diberikan ke akun baru.
             $pelanggan->alamat = null;
             $pelanggan->save();
 
@@ -173,73 +174,23 @@ class DataPelangganService
                 $dataStaf->delete();
             }
 
-            // Konfirmasi berlaku untuk satu nomor, jadi nomor baru harus dikonfirmasi lagi.
             $akun->no_hp = $nomor;
-            $akun->nomor_dikonfirmasi_pada = null;
-            $akun->kode_konfirmasi = null;
             $akun->save();
         });
     }
 
     /**
-     * Apakah ada pesanan dari staf yang belum boleh dilihat akun ini.
-     */
-    public function adaDataTersembunyi(Pelanggan $akun): bool
-    {
-        return ! $akun->nomorDikonfirmasi() && $this->pesananDicatatStaf($akun)->exists();
-    }
-
-    /**
-     * Kode yang dikirim pelanggan dari WhatsApp-nya sendiri ke depot.
-     */
-    public function kodeKonfirmasi(Pelanggan $akun): string
-    {
-        if ($akun->kode_konfirmasi === null) {
-            $akun->kode_konfirmasi = 'AUF-'.str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-            $akun->save();
-        }
-
-        return $akun->kode_konfirmasi;
-    }
-
-    /**
-     * Konfirmasi pemilik nomor. Nomor yang tidak ada dan kode yang salah mendapat pesan yang sama.
-     *
-     * @throws ValidationException
-     */
-    public function konfirmasiNomor(string $noHp, string $kode): Pelanggan
-    {
-        return DB::transaction(function () use ($noHp, $kode): Pelanggan {
-            $akun = Pelanggan::query()->where('no_hp', $this->phoneService->normalize($noHp))->lockForUpdate()->first();
-            $angka = preg_replace('/\D/', '', $kode) ?? '';
-
-            if ($akun?->kode_konfirmasi === null || ! hash_equals(substr($akun->kode_konfirmasi, 4), $angka)) {
-                throw ValidationException::withMessages([
-                    'kode' => __('Kode tidak cocok dengan nomor HP ini. Periksa lagi pesan dari pelanggan.'),
-                ]);
-            }
-
-            $akun->nomor_dikonfirmasi_pada = now();
-            $akun->kode_konfirmasi = null;
-            $akun->alamat ??= $this->pesananDicatatStaf($akun)->latest('id')->value('alamat_antar');
-            $akun->save();
-
-            return $akun;
-        });
-    }
-
-    /**
-     * Selama nomor belum dikonfirmasi, catatan staf lebih dipercaya daripada isian akun.
+     * Catatan staf lebih dipercaya daripada isian akun, karena akun mungkin bukan milik pemilik nomor.
      *
      * @return array{nama: string, alamat: string}
      */
     private function isianDari(Pelanggan $pelanggan, ?Transaksi $terakhir): array
     {
-        if ($terakhir !== null && ! $pelanggan->nomorDikonfirmasi()) {
+        if ($terakhir !== null) {
             return ['nama' => (string) $terakhir->nama_pemesan, 'alamat' => (string) $terakhir->alamat_antar];
         }
 
-        return ['nama' => $pelanggan->nama, 'alamat' => (string) ($pelanggan->alamat ?? $terakhir?->alamat_antar)];
+        return ['nama' => $pelanggan->nama, 'alamat' => (string) $pelanggan->alamat];
     }
 
     /**

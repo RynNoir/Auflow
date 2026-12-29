@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/rincian_item_box.dart';
 import '../../walkin/domain/katalog_produk.dart' show formatRupiah;
 import '../domain/kasir_pesanan.dart';
 import 'kasir_pesanan_controller.dart';
@@ -223,7 +224,7 @@ class _HeaderCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  'Pesanan COD Cabang',
+                  'Daftar Pesanan COD',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -296,7 +297,7 @@ class _PesananCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Manual'}',
+                      '#COD-${pesanan.id} · ${pesanan.dipesanOnline ? 'Online' : 'Telepon/WA'}',
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -348,6 +349,10 @@ class _PesananCard extends StatelessWidget {
             pesanan.alamatAntar.isNotEmpty ? pesanan.alamatAntar : '-',
             style: const TextStyle(fontSize: 14, color: AppColors.ink),
           ),
+          if (pesanan.items.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            RincianItemBox(items: pesanan.items),
+          ],
           const SizedBox(height: 6),
           Text(
             '${pesanan.jumlahGalon} galon · ${formatRupiah(pesanan.totalHarga)} · ${pesanan.metodeBayarLabel}',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/rincian_item_box.dart';
 import '../../walkin/domain/katalog_produk.dart';
 import '../domain/kurir_tugas.dart';
 import 'kurir_tugas_controller.dart';
@@ -527,47 +528,7 @@ class _TugasCard extends StatelessWidget {
           ],
           if (tugas.items.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < tugas.items.length; i++) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${tugas.items[i].nama} × ${tugas.items[i].jumlah}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.ink,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          formatRupiah(tugas.items[i].subtotal),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (i < tugas.items.length - 1) const SizedBox(height: 4),
-                  ],
-                ],
-              ),
-            ),
+            RincianItemBox(items: tugas.items),
           ],
           const SizedBox(height: 12),
           Container(

@@ -47,13 +47,26 @@ class CabangController extends Controller
             'alamat' => ['required', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
+            'jam_buka' => ['nullable', 'required_with:jam_tutup', 'date_format:H:i'],
+            'jam_tutup' => ['nullable', 'required_with:jam_buka', 'date_format:H:i', 'after:jam_buka'],
+        ], [
+            'jam_buka.required_with' => __('Jam buka wajib diisi jika jam tutup diisi.'),
+            'jam_tutup.required_with' => __('Jam tutup wajib diisi jika jam buka diisi.'),
+            'jam_buka.date_format' => __('Format jam buka harus JJ:MM.'),
+            'jam_tutup.date_format' => __('Format jam tutup harus JJ:MM.'),
+            'jam_tutup.after' => __('Jam tutup harus setelah jam buka.'),
         ]);
+
+        $jamOperasional = filled($validated['jam_buka'] ?? null) && filled($validated['jam_tutup'] ?? null)
+            ? "{$validated['jam_buka']} - {$validated['jam_tutup']}"
+            : null;
 
         Cabang::create([
             'nama' => $validated['nama'],
             'alamat' => $validated['alamat'],
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
+            'jam_operasional' => $jamOperasional,
             'is_active' => true,
         ]);
 
@@ -80,13 +93,26 @@ class CabangController extends Controller
             'alamat' => ['required', 'string', 'max:500'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
+            'jam_buka' => ['nullable', 'required_with:jam_tutup', 'date_format:H:i'],
+            'jam_tutup' => ['nullable', 'required_with:jam_buka', 'date_format:H:i', 'after:jam_buka'],
+        ], [
+            'jam_buka.required_with' => __('Jam buka wajib diisi jika jam tutup diisi.'),
+            'jam_tutup.required_with' => __('Jam tutup wajib diisi jika jam buka diisi.'),
+            'jam_buka.date_format' => __('Format jam buka harus JJ:MM.'),
+            'jam_tutup.date_format' => __('Format jam tutup harus JJ:MM.'),
+            'jam_tutup.after' => __('Jam tutup harus setelah jam buka.'),
         ]);
+
+        $jamOperasional = filled($validated['jam_buka'] ?? null) && filled($validated['jam_tutup'] ?? null)
+            ? "{$validated['jam_buka']} - {$validated['jam_tutup']}"
+            : null;
 
         $cabang->update([
             'nama' => $validated['nama'],
             'alamat' => $validated['alamat'],
             'latitude' => $validated['latitude'] ?? null,
             'longitude' => $validated['longitude'] ?? null,
+            'jam_operasional' => $jamOperasional,
         ]);
 
         return redirect()
