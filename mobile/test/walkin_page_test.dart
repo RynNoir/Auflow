@@ -80,7 +80,7 @@ void main() {
               'jumlah_galon': 3,
               'total_harga': 160000, // Sengaja berbeda dari estimasi untuk membuktikan nilai backend yang dipakai
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'selesai',
               'status_label': 'Selesai',
               'tanggal': '2026-12-21',
@@ -141,7 +141,7 @@ void main() {
       'Rp157.000',
     );
 
-    // Pilih QR Statis lalu simpan
+    // Pilih QRIS lalu simpan
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
       find.byKey(const Key('metode-qr')),

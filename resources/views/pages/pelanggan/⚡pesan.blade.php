@@ -355,7 +355,7 @@ class extends Component {
                                     <div class="inline-block rounded-xl border border-line p-2 bg-white">
                                         <img
                                             src="{{ $pesananBerhasil['qr_url'] }}"
-                                            alt="{{ __('Kode QRIS Statis :cabang', ['cabang' => $pesananBerhasil['cabang']]) }}"
+                                            alt="{{ __('Kode QRIS :cabang', ['cabang' => $pesananBerhasil['cabang']]) }}"
                                             class="mx-auto max-h-60 sm:max-h-64 w-auto object-contain rounded-lg"
                                             data-test="konfirmasi-img-qr-statis"
                                         />
@@ -550,7 +550,7 @@ class extends Component {
                                         <flux:icon.qr-code variant="mini" class="size-5" />
                                     </div>
                                     <div>
-                                        <span class="text-sm font-bold text-ink block">{{ __('QRIS Statis') }}</span>
+                                        <span class="text-sm font-bold text-ink block">{{ __('QRIS') }}</span>
                                         <span class="text-[11px] text-muted leading-snug block mt-0.5">{{ __('Scan QR kurir saat tiba') }}</span>
                                     </div>
                                 </button>
@@ -575,7 +575,7 @@ class extends Component {
                                             <div class="inline-block rounded-2xl border border-line bg-white p-3.5 shadow-2xs">
                                                 <img
                                                     src="{{ $this->qrCodeUrl }}"
-                                                    alt="{{ __('Kode QRIS Statis Depot CV. Aufa') }}"
+                                                    alt="{{ __('Kode QRIS Depot CV. Aufa') }}"
                                                     class="mx-auto max-h-72 sm:max-h-80 w-auto object-contain rounded-xl"
                                                     data-test="img-qr-statis"
                                                 />

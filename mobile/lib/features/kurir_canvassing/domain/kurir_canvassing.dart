@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/waktu_formatter.dart';
 
-/// Metode pembayaran canvassing (PRD §6): tunai atau QR statis.
+/// Metode pembayaran canvassing (PRD §6): tunai atau QRIS.
 enum MetodePembayaranCanvassing {
   tunai('tunai', 'Tunai'),
-  qr('qr', 'QR statis');
+  qr('qr', 'QRIS');
 
   const MetodePembayaranCanvassing(this.apiValue, this.label);
 

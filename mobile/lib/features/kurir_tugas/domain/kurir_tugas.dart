@@ -153,7 +153,7 @@ class KurirTugas {
     if (metodeBayarLabel.trim().isNotEmpty) {
       return metodeBayarLabel;
     }
-    return metodeBayar == 'qr' ? 'QR statis' : 'Tunai';
+    return metodeBayar == 'qr' ? 'QRIS' : 'Tunai';
   }
 
   /// Ekstrak jam `HH:mm` dari ISO-8601 `created_at` bila tersedia.

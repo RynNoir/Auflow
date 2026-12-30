@@ -27,7 +27,7 @@ class QrStatisTest extends TestCase
         $this->actingAs(User::factory()->superAdmin()->create())
             ->get(route('admin.qr-statis'))
             ->assertOk()
-            ->assertSee('Gambar QR Statis per Cabang')
+            ->assertSee('Gambar QRIS per Cabang')
             ->assertSee('Cabang Dengan QR')
             ->assertSee('Cabang Tanpa QR')
             ->assertSeeHtml('data-test="img-qr-cabang-'.$cabangDenganQr->id.'"')

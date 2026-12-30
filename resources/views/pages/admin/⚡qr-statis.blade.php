@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 
-new #[Title('Gambar QR Statis')]
+new #[Title('Gambar QRIS')]
 class extends Component {
     use WithFileUploads;
 
@@ -100,7 +100,7 @@ class extends Component {
     {{-- Header Halaman --}}
     <div class="flex flex-col gap-1 rounded-2xl bg-white p-6 shadow-card">
         <span class="text-xs font-semibold uppercase tracking-wider text-primary">{{ __('Pembayaran') }}</span>
-        <flux:heading size="xl" level="1" class="text-deep!">{{ __('Gambar QR Statis per Cabang') }}</flux:heading>
+        <flux:heading size="xl" level="1" class="text-deep!">{{ __('Gambar QRIS per Cabang') }}</flux:heading>
         <flux:text class="text-muted!">
             {{ __('Setiap cabang memakai QR-nya sendiri. QR tampil di halaman pemesanan sesuai cabang yang dipilih pelanggan. Pembayaran QR tidak terverifikasi otomatis; kurir yang mengonfirmasi bukti bayar.') }}
         </flux:text>
@@ -171,7 +171,7 @@ class extends Component {
                     </div>
 
                     @if ($url !== null)
-                        <img src="{{ $url }}" alt="{{ __('QR statis :cabang', ['cabang' => $cabang->nama]) }}" class="mx-auto w-full max-w-48 rounded-xl border border-line bg-white p-2" data-test="img-qr-cabang-{{ $cabang->id }}" />
+                        <img src="{{ $url }}" alt="{{ __('QRIS :cabang', ['cabang' => $cabang->nama]) }}" class="mx-auto w-full max-w-48 rounded-xl border border-line bg-white p-2" data-test="img-qr-cabang-{{ $cabang->id }}" />
                     @else
                         <div class="flex flex-col items-center justify-center rounded-xl bg-surface-low py-8 text-center">
                             <flux:icon.qr-code class="size-8 text-muted" />

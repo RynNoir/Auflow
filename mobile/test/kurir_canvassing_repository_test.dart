@@ -25,7 +25,7 @@ Map<String, dynamic> _catatanPayload({
     'jumlah_galon': jumlah,
     'total_harga': total,
     'metode_bayar': metode,
-    'metode_bayar_label': metode == 'qr' ? 'QR statis' : 'Tunai',
+    'metode_bayar_label': metode == 'qr' ? 'QRIS' : 'Tunai',
     'status': status,
     'status_label': switch (status) {
       'tervalidasi' => 'Pembayaran sesuai',

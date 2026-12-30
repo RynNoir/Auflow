@@ -486,7 +486,7 @@ class extends Component {
                                     @else
                                         <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700" data-test="metode-bayar-{{ $item->id }}">
                                             <flux:icon.qr-code variant="mini" class="size-3.5" />
-                                            {{ __('QR Statis') }}
+                                            {{ __('QRIS') }}
                                         </span>
                                     @endif
                                 </td>

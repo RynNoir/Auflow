@@ -1,7 +1,7 @@
 /// Metode pembayaran resmi Auflow (PRD §6).
 enum MetodePembayaranWalkIn {
   tunai('tunai', 'Tunai'),
-  qr('qr', 'QR statis');
+  qr('qr', 'QRIS');
 
   const MetodePembayaranWalkIn(this.apiValue, this.label);
 

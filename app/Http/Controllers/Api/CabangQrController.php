@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Mengembalikan gambar QR statis cabang milik staf login sebagai base64 JSON.
+ * Mengembalikan gambar QRIS cabang milik staf login sebagai base64 JSON.
  * Dipakai aplikasi Android agar pemuatan gambar melewati klien API yang sama
  * dan tidak terputus oleh server pengembangan PHP di Windows.
  */
@@ -28,7 +28,7 @@ class CabangQrController extends Controller
 
         if ($cabang === null) {
             return response()->json([
-                'message' => __('QR statis cabang belum diunggah.'),
+                'message' => __('QRIS cabang belum diunggah.'),
             ], 404);
         }
 
@@ -36,7 +36,7 @@ class CabangQrController extends Controller
 
         if ($path === null) {
             return response()->json([
-                'message' => __('QR statis cabang belum diunggah.'),
+                'message' => __('QRIS cabang belum diunggah.'),
             ], 404);
         }
 
@@ -45,7 +45,7 @@ class CabangQrController extends Controller
 
         if ($bytes === null) {
             return response()->json([
-                'message' => __('QR statis cabang belum dapat dibaca.'),
+                'message' => __('QRIS cabang belum dapat dibaca.'),
             ], 404);
         }
 

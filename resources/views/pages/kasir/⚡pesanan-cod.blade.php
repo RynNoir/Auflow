@@ -631,7 +631,7 @@ class extends Component {
                             data-test="pilihan-qr"
                         >
                             <flux:icon.qr-code variant="mini" class="size-4" />
-                            <span>{{ __('QR Statis') }}</span>
+                            <span>{{ __('QRIS') }}</span>
                         </button>
                     </div>
                     @error('metode_bayar')

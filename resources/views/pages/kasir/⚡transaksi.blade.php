@@ -307,7 +307,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                             class="flex size-7 items-center justify-center rounded-lg bg-primary-soft text-primary text-xs font-bold">2</span>
                         <h3 class="text-sm font-bold text-deep">{{ __('Metode Pembayaran') }}</h3>
                     </div>
-                    <span class="text-[11px] text-muted">{{ __('Pilih Tunai atau QR statis') }}</span>
+                    <span class="text-[11px] text-muted">{{ __('Pilih Tunai atau QRIS') }}</span>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -326,7 +326,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                         </div>
                     </button>
 
-                    {{-- Metode B: QR Statis --}}
+                    {{-- Metode B: QRIS --}}
                     <button type="button" wire:click="pilihMetode('qr')" data-test="metode-qr"
                         class="flex items-center gap-3 rounded-xl border p-4 text-left transition cursor-pointer {{ $metode_bayar === 'qr' ? 'border-primary bg-primary text-white shadow-xs' : 'border-line bg-surface hover:bg-surface-low text-ink' }}">
                         <span
@@ -334,7 +334,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                             <flux:icon.qr-code variant="mini" class="size-5" />
                         </span>
                         <div class="flex flex-col">
-                            <span class="text-sm font-bold">{{ __('QR Statis') }}</span>
+                            <span class="text-sm font-bold">{{ __('QRIS') }}</span>
                             <span class="text-[11px] {{ $metode_bayar === 'qr' ? 'text-white/80' : 'text-muted' }}">
                                 {{ __('Scan QR depot (dicatat saja)') }}
                             </span>
@@ -383,7 +383,7 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                     <div class="flex items-center justify-between py-2.5">
                         <span class="text-muted">{{ __('Metode Bayar') }}</span>
                         <span class="font-semibold text-ink" data-test="ringkasan-metode">
-                            {{ $metode_bayar === 'qr' ? __('QR Statis') : __('Tunai') }}
+                            {{ $metode_bayar === 'qr' ? __('QRIS') : __('Tunai') }}
                         </span>
                     </div>
 

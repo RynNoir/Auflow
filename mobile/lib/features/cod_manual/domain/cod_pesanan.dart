@@ -1,7 +1,7 @@
 /// Metode pembayaran COD manual (PRD §6).
 enum MetodePembayaranCod {
   tunai('tunai', 'Tunai'),
-  qr('qr', 'QR statis');
+  qr('qr', 'QRIS');
 
   const MetodePembayaranCod(this.apiValue, this.label);
 

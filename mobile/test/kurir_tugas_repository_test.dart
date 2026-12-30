@@ -33,7 +33,7 @@ void main() {
               'jumlah_galon': 3,
               'total_harga': 164000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'diantar',
               'status_label': 'Diantar',
               'tanggal': '2026-12-22',
@@ -83,7 +83,7 @@ void main() {
     expect(result.tugasList.first.alamatAntar, 'Jl. Merpati No. 12');
     expect(result.tugasList.first.jumlahGalon, 3);
     expect(result.tugasList.first.totalHarga, 164000);
-    expect(result.tugasList.first.displayMetodeLabel, 'QR statis');
+    expect(result.tugasList.first.displayMetodeLabel, 'QRIS');
     expect(result.tugasList.first.status, StatusTugasCod.diantar);
     expect(result.tugasList.first.items, hasLength(2));
   });

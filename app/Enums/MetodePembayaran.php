@@ -11,7 +11,7 @@ enum MetodePembayaran: string
     {
         return match ($this) {
             self::Tunai => 'Tunai',
-            self::Qr => 'QR statis',
+            self::Qr => 'QRIS',
         };
     }
 }

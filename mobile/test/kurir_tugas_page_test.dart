@@ -83,7 +83,7 @@ void main() {
               'jumlah_galon': 3,
               'total_harga': 164000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'diantar',
               'status_label': 'Diantar',
               'tanggal': '2026-12-22',
@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Bu Siti <script>alert(1)</script>'), findsOneWidget);
     expect(find.text('Jl. Merpati No. 12 Padang'), findsOneWidget);
     expect(find.text('3 galon'), findsOneWidget);
-    expect(find.text('QR statis'), findsOneWidget);
+    expect(find.text('QRIS'), findsOneWidget);
     expect(find.text('Rp164.000'), findsOneWidget);
     expect(find.text('Diantar'), findsOneWidget);
     expect(find.text('Air isi ulang × 2'), findsOneWidget);
@@ -268,7 +268,7 @@ void main() {
               'jumlah_galon': 1,
               'total_harga': 7000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'diantar',
               'status_label': 'Diantar',
               'tanggal': '2026-12-22',
@@ -324,7 +324,7 @@ void main() {
               'jumlah_galon': 2,
               'total_harga': 14000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'selesai',
               'status_label': 'Selesai',
               'tanggal': '2026-12-22',
@@ -349,7 +349,7 @@ void main() {
               'jumlah_galon': 2,
               'total_harga': 14000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'diantar',
               'status_label': 'Diantar',
               'tanggal': '2026-12-22',
@@ -407,7 +407,7 @@ void main() {
               'jumlah_galon': 1,
               'total_harga': 7000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'diantar',
               'status_label': 'Diantar',
               'tanggal': '2026-12-22',

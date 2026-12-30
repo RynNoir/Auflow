@@ -28,7 +28,7 @@ Map<String, dynamic> _catatan({
     'jumlah_galon': jumlah,
     'total_harga': total,
     'metode_bayar': 'qr',
-    'metode_bayar_label': 'QR statis',
+    'metode_bayar_label': 'QRIS',
     'status': status,
     'status_label': switch (status) {
       'tervalidasi' => 'Pembayaran sesuai',
@@ -231,7 +231,7 @@ void main() {
       expect(find.text('#CV-10 · 2026-12-27 · 15:10'), findsOneWidget);
       expect(find.text('Kurir: Budi Kurir'), findsOneWidget);
       expect(find.text('Menunggu verifikasi pembayaran'), findsOneWidget);
-      expect(find.text('3 galon · Rp21.000 · QR statis'), findsOneWidget);
+      expect(find.text('3 galon · Rp21.000 · QRIS'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('kasir-canvassing-tolak-10')));
       await tester.pumpAndSettle();

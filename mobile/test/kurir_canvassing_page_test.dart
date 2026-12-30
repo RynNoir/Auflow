@@ -126,7 +126,7 @@ void main() {
               'jumlah_galon': 1,
               'total_harga': 7000,
               'metode_bayar': 'qr',
-              'metode_bayar_label': 'QR statis',
+              'metode_bayar_label': 'QRIS',
               'status': 'menunggu_verifikasi',
               'status_label': 'Menunggu verifikasi pembayaran',
               'tanggal': '2026-12-23',
