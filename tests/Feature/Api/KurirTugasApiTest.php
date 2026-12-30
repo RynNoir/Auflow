@@ -100,7 +100,7 @@ class KurirTugasApiTest extends TestCase
             ->assertJsonPath('data.1.jumlah_galon', 3)
             ->assertJsonPath('data.1.total_harga', 164000)
             ->assertJsonPath('data.1.metode_bayar', 'qr')
-            ->assertJsonPath('data.1.metode_bayar_label', 'QR statis')
+            ->assertJsonPath('data.1.metode_bayar_label', 'QRIS')
             ->assertJsonPath('data.1.status', 'diproses')
             ->assertJsonPath('data.1.status_label', 'Diproses')
             ->assertJsonPath('data.1.items.0.produk', 'isi_ulang')

@@ -1428,7 +1428,7 @@ class _MetodePembayaranCodCard extends StatelessWidget {
             Expanded(
               child: _MetodeButton(
                 key: const Key('cod-metode-qr'),
-                label: 'QR Statis',
+                label: 'QRIS',
                 icon: Icons.qr_code_2_rounded,
                 selected: selected == MetodePembayaranCod.qr,
                 enabled: enabled,

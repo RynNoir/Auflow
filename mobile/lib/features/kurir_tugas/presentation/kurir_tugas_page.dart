@@ -897,7 +897,7 @@ class _KonfirmasiSelesaiDialogState extends State<_KonfirmasiSelesaiDialog> {
                   child: Column(
                     children: [
                       const Text(
-                        'QR Statis Cabang',
+                        'QRIS Cabang',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

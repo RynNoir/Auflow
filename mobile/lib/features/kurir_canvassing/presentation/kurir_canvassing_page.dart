@@ -732,7 +732,7 @@ class _QrCabangBox extends StatelessWidget {
         child: Column(
           children: [
             const Text(
-              'QR Statis Cabang',
+              'QRIS Cabang',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,

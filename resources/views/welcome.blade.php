@@ -196,7 +196,7 @@
                                     </li>
                                     <li class="flex items-center gap-2.5">
                                         <svg class="size-4 shrink-0 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
-                                        <span>Pembayaran Tunai & QR Statis di Kasir</span>
+                                        <span>Pembayaran Tunai & QRIS di Kasir</span>
                                     </li>
                                     <li class="flex items-center gap-2.5">
                                         <svg class="size-4 shrink-0 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
@@ -438,12 +438,12 @@
                                     <div class="mt-4">
                                         <h3 class="text-lg font-bold tracking-tight text-[#123E59]">Pilih Cabang &amp; Isi Alamat</h3>
                                         <p class="mt-2 text-sm leading-relaxed text-[#526B7A]">
-                                            Tentukan depot CV. Aufa terdekat, masukkan alamat pengantaran, dan pilih metode bayar tunai atau QR statis.
+                                            Tentukan depot CV. Aufa terdekat, masukkan alamat pengantaran, dan pilih metode bayar tunai atau QRIS.
                                         </p>
                                     </div>
 
                                     <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#D7E8EC] pt-3.5">
-                                        <span class="text-xs font-medium text-[#526B7A]">Tunai atau QR statis</span>
+                                        <span class="text-xs font-medium text-[#526B7A]">Tunai atau QRIS</span>
                                         <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#087F98] text-white">
                                             <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />

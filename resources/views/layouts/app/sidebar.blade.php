@@ -176,7 +176,7 @@
                     :current="request()->routeIs('admin.qr-statis')"
                     class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
                     wire:navigate>
-                    {{ __('Gambar QR') }}
+                    {{ __('Gambar QRIS') }}
                 </flux:sidebar.item>
             @endif
         </flux:sidebar.nav>
