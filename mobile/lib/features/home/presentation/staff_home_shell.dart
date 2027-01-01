@@ -16,6 +16,7 @@ import '../../kasir_pesanan/presentation/kasir_pesanan_page.dart';
 import '../../kurir_canvassing/data/kurir_canvassing_repository.dart';
 import '../../kurir_canvassing/presentation/kurir_canvassing_controller.dart';
 import '../../kurir_canvassing/presentation/kurir_canvassing_page.dart';
+import '../../kurir_qris/presentation/kurir_qris_page.dart';
 import '../../kurir_tugas/data/kurir_tugas_repository.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_controller.dart';
 import '../../kurir_tugas/presentation/kurir_tugas_page.dart';
@@ -251,6 +252,20 @@ class _StaffHomeShellState extends State<StaffHomeShell> {
             page: KurirTugasPage(
               key: const Key('kurir-tab-tugas'),
               controller: _kurirTugasController!,
+            ),
+          ),
+          _RoleDestination(
+            label: 'QRIS',
+            icon: Icons.qr_code_2_outlined,
+            selectedIcon: Icons.qr_code_2,
+            page: KurirQrisPage(
+              key: const Key('kurir-tab-qris'),
+              namaCabang: widget.user.namaCabang,
+              ambilQr: KurirTugasRepository(
+                apiClient: widget.authController.repository.apiClient,
+                tokenStorage: widget.authController.repository.tokenStorage,
+              ).fetchQrBytes,
+              onSessionExpired: widget.authController.handleSessionExpired,
             ),
           ),
           _RoleDestination(

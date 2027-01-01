@@ -95,6 +95,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Kurir: tugas pengantaran dan catatan canvassing
     Route::livewire('kurir/tugas', 'pages::kurir.tugas')->name('kurir.tugas');
+    Route::livewire('kurir/qris', 'pages::kurir.qris')->name('kurir.qris');
     Route::livewire('kurir/canvassing', 'pages::kurir.canvassing')->name('kurir.canvassing');
 
     // [US-19] Admin Cabang: pencatatan pengeluaran depot

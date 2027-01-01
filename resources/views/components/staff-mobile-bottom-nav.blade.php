@@ -37,6 +37,12 @@
                 'icon' => 'truck',
             ],
             [
+                'label' => __('QRIS'),
+                'route' => route('kurir.qris'),
+                'active' => request()->routeIs('kurir.qris'),
+                'icon' => 'qr-code',
+            ],
+            [
                 'label' => __('Canvassing'),
                 'route' => route('kurir.canvassing'),
                 'active' => request()->routeIs('kurir.canvassing*'),
@@ -53,7 +59,7 @@
         aria-label="{{ __('Navigasi mobile staf') }}"
         data-test="staff-mobile-bottom-nav"
     >
-        <div class="grid {{ count($items) === 4 ? 'grid-cols-4' : 'grid-cols-2' }} px-1.5 pt-1.5">
+        <div class="grid {{ match (count($items)) { 4 => 'grid-cols-4', 3 => 'grid-cols-3', default => 'grid-cols-2' } }} px-1.5 pt-1.5">
             @foreach ($items as $item)
                 <a
                     href="{{ $item['route'] }}"

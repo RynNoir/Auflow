@@ -211,9 +211,23 @@ void main() {
     expect(find.text('Kurir Budi <script>alert(1)</script>'), findsOneWidget);
     expect(find.text('Cabang Siteba'), findsOneWidget);
     expect(find.text('Tugas Antar'), findsOneWidget);
+    expect(find.text('QRIS'), findsOneWidget);
     expect(find.text('Canvassing'), findsOneWidget);
     expect(find.text('Walk-in'), findsNothing);
     expect(find.text('Telp/WA'), findsNothing);
+    expect(
+      tester.getCenter(find.text('Tugas Antar')).dx,
+      lessThan(tester.getCenter(find.text('QRIS')).dx),
+    );
+    expect(
+      tester.getCenter(find.text('QRIS')).dx,
+      lessThan(tester.getCenter(find.text('Canvassing')).dx),
+    );
+
+    await tester.tap(find.text('QRIS'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('kurir-tab-qris')), findsOneWidget);
+    expect(find.byKey(const Key('qris-kosong')), findsOneWidget);
 
     await tester.tap(find.text('Canvassing'));
     await tester.pumpAndSettle();
