@@ -43,6 +43,7 @@ class TransaksiResource extends JsonResource
             'nama_pemesan' => $this->nama_pemesan,
             'no_hp_pemesan' => $this->no_hp_pemesan,
             'alamat_antar' => $this->alamat_antar,
+            'lokasi_antar' => $this->lokasi_antar,
             'dicatat_oleh' => $this->dicatat_oleh,
             'diverifikasi_oleh' => $this->diverifikasi_oleh,
             'cabang' => $this->whenLoaded('cabang', fn (): ?array => $this->cabang ? [

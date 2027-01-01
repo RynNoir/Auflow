@@ -309,6 +309,7 @@ class extends Component {
                                 <flux:icon.map-pin variant="mini" class="mt-0.5 size-4 shrink-0 text-primary" />
                                 <span class="min-w-0 break-words">{{ $tugas->alamat_antar }}</span>
                             </span>
+                            <x-tautan-lokasi :url="$tugas->lokasi_antar" class="mt-1 self-start" />
                         </div>
 
                         <x-rincian-item :transaksi="$tugas" class="text-sm font-semibold text-ink" />

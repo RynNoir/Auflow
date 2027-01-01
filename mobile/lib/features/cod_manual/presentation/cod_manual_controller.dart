@@ -241,6 +241,13 @@ class CodManualController extends ChangeNotifier {
     }
   }
 
+  void onLokasiChanged() {
+    if (_fieldErrors.containsKey('lokasi_antar')) {
+      _clearFieldError('lokasi_antar');
+      notifyListeners();
+    }
+  }
+
   /// Cari pelanggan dari `GET /api/v1/pelanggan?no_hp=...`.
   ///
   /// - Jika [hanyaJikaBerubah] true (pemicu blur/keluar fokus), tidak mengulang
@@ -373,6 +380,7 @@ class CodManualController extends ChangeNotifier {
     required String namaPemesan,
     required String noHpPemesan,
     required String alamatAntar,
+    String lokasiAntar = '',
   }) async {
     if (_isSubmitting) {
       return false;
@@ -381,6 +389,7 @@ class CodManualController extends ChangeNotifier {
     final trimmedNama = namaPemesan.trim();
     final trimmedPhone = noHpPemesan.trim();
     final trimmedAlamat = alamatAntar.trim();
+    final trimmedLokasi = lokasiAntar.trim();
 
     final errors = <String, String>{};
     final belumPilihPelanggan = _modePelanggan == ModeInputPelanggan.daftar &&
@@ -410,6 +419,10 @@ class CodManualController extends ChangeNotifier {
         errors['alamat_antar'] = 'Alamat pengantaran minimal 5 karakter.';
       } else if (trimmedAlamat.length > 500) {
         errors['alamat_antar'] = 'Alamat pengantaran maksimal 500 karakter.';
+      }
+
+      if (trimmedLokasi.length > 500) {
+        errors['lokasi_antar'] = 'Tautan lokasi maksimal 500 karakter.';
       }
     }
 
@@ -452,6 +465,7 @@ class CodManualController extends ChangeNotifier {
         namaPemesan: trimmedNama,
         noHpPemesan: trimmedPhone,
         alamatAntar: trimmedAlamat,
+        lokasiAntar: trimmedLokasi,
         items: itemsPayload,
         metodeBayar: _metodeBayar,
       );

@@ -30,6 +30,7 @@ class KasirPesanan {
     this.createdAt,
     this.kurirId,
     this.namaKurir,
+    this.lokasiAntar,
   });
 
   final int id;
@@ -48,6 +49,9 @@ class KasirPesanan {
   final int? kurirId;
   final String? namaKurir;
 
+  /// Tautan Google Maps opsional dari pelanggan atau kasir.
+  final String? lokasiAntar;
+
   bool get sudahAdaKurir => kurirId != null;
 
   String get displayStatusLabel =>
@@ -63,6 +67,7 @@ class KasirPesanan {
       id: (json['id'] as num?)?.toInt() ?? 0,
       namaPemesan: ((json['nama_pemesan'] as String?) ?? '').trim(),
       alamatAntar: ((json['alamat_antar'] as String?) ?? '').trim(),
+      lokasiAntar: teksLokasiAtauNull(json['lokasi_antar']),
       jumlahGalon: (json['jumlah_galon'] as num?)?.toInt() ?? 0,
       totalHarga: (json['total_harga'] as num?)?.toInt() ?? 0,
       metodeBayarLabel: (json['metode_bayar_label'] as String?) ?? '',

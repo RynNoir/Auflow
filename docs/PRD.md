@@ -112,6 +112,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Satu transaksi boleh berisi beberapa produk. Rinciannya disimpan di `DETAIL_TRANSAKSI`; `jenis_item` di transaksi menjadi ringkasan (`isi_ulang`, `galon_baru`, atau `campuran`).
 - Walk-in dan canvassing tidak menyimpan data pelanggan.
 - COD membutuhkan nama pemesan, nomor HP, alamat antar, jumlah galon, cabang, dan metode bayar. COD manual menyimpan atau memakai data pelanggan berdasarkan nomor HP, walaupun pelanggan belum punya akun (US-33). Kasir/Admin Cabang memilih pelanggan dari daftar semua pelanggan tersimpan (semua cabang, cari lewat nama atau nomor), atau mengisi pelanggan baru.
+- Pesanan COD boleh menyertakan **tautan lokasi Google Maps** (opsional) agar kurir mudah menemukan alamat. Pelanggan dapat menempel tautan atau menekan tombol "Gunakan lokasi saya" di website; Kasir/Admin Cabang dapat menempel tautan dari pesan "Bagikan Lokasi" WhatsApp di form COD Telepon/WA (web dan Android). Alamat teks tetap wajib. Server hanya menerima tautan `https` dari domain Google Maps. Kurir, Kasir, dan Admin Cabang di cabang pesanan melihat tombol "Buka di Google Maps". Tanpa Google Maps API berbayar.
 - Metode bayar: tunai atau QR statis, untuk semua kanal. Pembayaran QR tidak dianggap terverifikasi otomatis.
 - COD: pembayaran dicatat saat status `selesai`. Untuk QR, kurir mengonfirmasi setelah melihat bukti bayar di ponsel pelanggan.
 - Canvassing: kurir mencatat jumlah galon dan metode bayar (QR juga dikonfirmasi kurir). Catatan baru dihitung setelah kasir memastikan **pembayarannya** sesuai. Yang diverifikasi hanya pembayaran, bukan penjualannya.
@@ -199,7 +200,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 | CABANG | id, nama_cabang, alamat, latitude, longitude |
 | USER_STAFF | id, cabang_id (kosong untuk Super Admin), nama, email, password, role (super_admin, admin_cabang, kasir, kurir), aktif |
 | PELANGGAN | id, nama, no_hp, email, google_id, password, alamat, disimpan_oleh (no_hp dan email unik bila terisi) |
-| TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru, campuran), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, dicatat_oleh, diverifikasi_oleh |
+| TRANSAKSI | id, cabang_id, pelanggan_id, kurir_id, jenis_kanal (walk_in, cod, canvassing), jenis_item (isi_ulang, galon_baru, campuran), jumlah_galon, total_harga, metode_bayar (tunai, qr), status, tanggal, nama_pemesan, no_hp_pemesan, alamat_antar, lokasi_antar (tautan Google Maps, opsional), dicatat_oleh, diverifikasi_oleh |
 | DETAIL_TRANSAKSI | id, transaksi_id, produk, nama, jumlah, harga_satuan, subtotal |
 | RIWAYAT_STATUS | id, transaksi_id, status_lama, status_baru, diubah_oleh_staff, diubah_oleh_pelanggan, catatan, created_at |
 | PENGELUARAN | id, cabang_id, user_id, kategori, jumlah, tanggal, keterangan |
@@ -215,7 +216,7 @@ Tidak ada tabel HARGA, PENGATURAN, atau NOTIFIKASI kustom. Tabel bawaan framewor
 - **Skalabilitas:** konfigurasi cabang, bukan duplikasi aplikasi per cabang.
 - **Maintainability:** struktur kode, `.env.example`, migrasi, seeder, dokumentasi API (Postman), dan pengujian.
 - **Aksesibilitas:** kontras cukup, label input, fokus keyboard terlihat, status tidak hanya dibedakan lewat warna.
-- **Privasi:** data pelanggan hanya untuk COD dan dibatasi sesuai peran. Daftar pelanggan lintas cabang hanya untuk Kasir dan Admin Cabang di form COD manual; daftar dan isi otomatis memakai nama dan alamat dari pesanan staf terakhir, bukan isian akun. Pesanan yang dicatat staf tidak pernah tampil di akun pelanggan.
+- **Privasi:** data pelanggan hanya untuk COD dan dibatasi sesuai peran. Tautan lokasi hanya disimpan per pesanan, tidak di profil pelanggan. Daftar pelanggan lintas cabang hanya untuk Kasir dan Admin Cabang di form COD manual; daftar dan isi otomatis memakai nama dan alamat dari pesanan staf terakhir, bukan isian akun. Pesanan yang dicatat staf tidak pernah tampil di akun pelanggan.
 
 ## 10. Arsitektur dan teknologi
 
@@ -329,6 +330,7 @@ User story baru boleh berstatus `DONE` jika:
 | Kurir perlu akses website? | Ya, Kurir memakai website dan Android; di website hanya halaman Tugas Saya, Canvassing, dan pengaturan akun |
 | Riwayat status | Tabel `RIWAYAT_STATUS` + linimasa pelanggan |
 | Data pelanggan dari COD manual dan akun pelanggan (US-33, Desember 2026) | Disimpan di satu tabel `PELANGGAN` dengan kunci nomor HP. Pendaftaran memakai nomor yang disimpan staf melanjutkan data itu; alamat dan riwayat lama tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp. Nomor yang sudah punya akun tetap ditolak. Tanpa OTP. **Pembaruan 27 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** form COD manual di web dan Android menampilkan daftar semua pelanggan dari semua cabang dengan nama, nomor HP, dan alamat, bisa dicari lewat nama atau potongan nomor; pencarian tidak lagi wajib memakai nomor lengkap. **Pembaruan 29 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** konfirmasi nomor lewat kode WhatsApp dihapus. Pesanan yang dicatat staf (COD manual) tidak pernah ditampilkan ke akun pelanggan; pelanggan hanya melihat dan mengubah pesanan online miliknya. Alasannya, pendaftaran tanpa OTP tidak membuktikan pemilik nomor, sehingga data depot tetap hanya untuk staf |
+| Lokasi antar pesanan COD (Januari 2027, keputusan Reyhan, disetujui PO Fikri) | Tautan Google Maps opsional per pesanan: tempel tautan atau tombol "Gunakan lokasi saya" (pelanggan web), tempel tautan (Kasir/Admin Cabang web dan Android). Hanya domain Google Maps dan `https`. Kurir membuka lewat tombol "Buka di Google Maps". Android memakai library `url_launcher` |
 
 ### Masih terbuka
 1. ~~Berapa harga galon kosong baru?~~ Sudah ditetapkan mitra, lihat §6.

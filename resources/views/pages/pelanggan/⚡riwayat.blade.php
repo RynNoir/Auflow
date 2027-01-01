@@ -449,6 +449,9 @@ class extends Component {
                                         <p class="font-medium text-ink leading-relaxed">
                                             {{ $pesanan->alamat_antar }}
                                         </p>
+                                        @if (filled($pesanan->lokasi_antar))
+                                            <span class="mt-1 block text-xs font-medium text-primary" data-test="lokasi-terlampir">{{ __('Lokasi Google Maps terlampir') }}</span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>

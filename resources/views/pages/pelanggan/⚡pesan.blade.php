@@ -11,6 +11,7 @@ use App\Models\Transaksi;
 use App\Services\CustomerPhoneService;
 use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
+use App\Services\LokasiAntarService;
 use App\Services\QrCodeService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
@@ -37,6 +38,11 @@ class extends Component {
      * Alamat pengantaran lengkap.
      */
     public string $alamat_antar = '';
+
+    /**
+     * Tautan lokasi Google Maps (opsional) untuk kurir; hanya disimpan di pesanan ini.
+     */
+    public string $lokasi_antar = '';
 
     /**
      * Metode pembayaran: 'tunai' atau 'qr'.
@@ -177,6 +183,7 @@ class extends Component {
             'cabang_id' => ['required', 'integer', Rule::exists('cabang', 'id')->where('is_active', true)],
             'keranjang' => $this->aturanKeranjang(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
+            'lokasi_antar' => app(LokasiAntarService::class)->rules(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
         ];
 
@@ -198,6 +205,7 @@ class extends Component {
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
+            'lokasi_antar.max' => __(LokasiAntarService::PESAN_TIDAK_SAH),
             'metode_bayar.required' => __('Pilih metode pembayaran.'),
             'metode_bayar.Illuminate\\Validation\\Rules\\Enum' => __('Metode pembayaran tidak sah.'),
             'phone.required' => __('Nomor HP wajib dilengkapi sebelum memesan.'),
@@ -219,7 +227,8 @@ class extends Component {
         }
 
         try {
-            // 3. Validasi input form
+            // 3. Validasi input form (tautan lokasi diambil dari teks bagikan yang ditempel)
+            $this->lokasi_antar = (string) app(LokasiAntarService::class)->normalisasi($this->lokasi_antar);
             $validated = $this->validate();
 
             // 4. Proses nomor HP untuk akun Google
@@ -260,6 +269,7 @@ class extends Component {
                 $transaksi->nama_pemesan = trim($pelanggan->nama);
                 $transaksi->no_hp_pemesan = (string) $normalizedPhone;
                 $transaksi->alamat_antar = $alamatBaru;
+                $transaksi->lokasi_antar = filled($validated['lokasi_antar'] ?? null) ? (string) $validated['lokasi_antar'] : null;
                 $transaksi->dicatat_oleh = null; // Dipesan sendiri oleh pelanggan
                 $transaksi->diverifikasi_oleh = null;
                 // Jumlah dan total dihitung di server dari konfigurasi harga
@@ -294,6 +304,7 @@ class extends Component {
 
         // 8. Reset form untuk pesanan berikutnya
         $this->alamat_antar = $pelanggan->fresh()?->alamat ?? '';
+        $this->lokasi_antar = '';
         $this->kosongkanKeranjang();
         $this->metode_bayar = 'tunai';
         $this->phone = '';
@@ -505,6 +516,8 @@ class extends Component {
                                     />
                                     <flux:error name="alamat_antar" />
                                 </flux:field>
+
+                                <x-input-lokasi-antar geolokasi />
                             </div>
                         </div>
 

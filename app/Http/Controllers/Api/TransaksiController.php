@@ -112,6 +112,7 @@ class TransaksiController extends Controller
             $transaksi->nama_pemesan = trim($request->string('nama_pemesan')->toString());
             $transaksi->no_hp_pemesan = trim($request->string('no_hp_pemesan')->toString());
             $transaksi->alamat_antar = trim($request->string('alamat_antar')->toString());
+            $transaksi->lokasi_antar = $request->filled('lokasi_antar') ? $request->string('lokasi_antar')->toString() : null;
             $transaksi->dicatat_oleh = (int) $kasir->id;
             $transaksi->diverifikasi_oleh = null;
             $this->keranjangService->simpan($transaksi, $request->keranjang(), KeranjangService::MAKSIMAL_STAF, 'items');

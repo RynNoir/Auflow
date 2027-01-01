@@ -5,6 +5,7 @@ namespace App\Http\Requests\Api;
 use App\Enums\MetodePembayaran;
 use App\Services\CustomerPhoneService;
 use App\Services\KeranjangService;
+use App\Services\LokasiAntarService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,16 @@ class StoreCodRequest extends FormRequest
     }
 
     /**
+     * Ambil tautan dari teks bagikan Google Maps atau WhatsApp yang ditempel kasir.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('lokasi_antar')) {
+            $this->merge(['lokasi_antar' => app(LokasiAntarService::class)->normalisasi($this->input('lokasi_antar'))]);
+        }
+    }
+
+    /**
      * @return array<string, list<mixed>>
      */
     public function rules(): array
@@ -26,6 +37,7 @@ class StoreCodRequest extends FormRequest
             'nama_pemesan' => ['required', 'string', 'min:2', 'max:100'],
             'no_hp_pemesan' => app(CustomerPhoneService::class)->rules(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
+            'lokasi_antar' => app(LokasiAntarService::class)->rules(),
             'jumlah_galon' => ['required_without:items', 'integer', 'min:1', 'max:'.KeranjangService::MAKSIMAL_STAF],
             ...$this->aturanItems(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
@@ -46,6 +58,7 @@ class StoreCodRequest extends FormRequest
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
+            'lokasi_antar.max' => __(LokasiAntarService::PESAN_TIDAK_SAH),
             'jumlah_galon.required_without' => __('Jumlah galon wajib diisi.'),
             'jumlah_galon.integer' => __('Jumlah galon harus berupa bilangan bulat.'),
             'jumlah_galon.min' => __('Jumlah galon minimal 1.'),
