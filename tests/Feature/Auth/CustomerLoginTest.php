@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Cabang;
 use App\Models\Pelanggan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +25,27 @@ class CustomerLoginTest extends TestCase
             ->assertSee('Masuk dengan Google')
             ->assertSee('Lupa Kata Sandi? Bantuan Admin')
             ->assertSee('wa.me/6281200000000');
+    }
+
+    public function test_tanpa_nomor_admin_tautan_bantuan_memakai_nomor_cabang_aktif(): void
+    {
+        config(['services.admin_whatsapp_number' => null]);
+        Cabang::factory()->create(['is_active' => true, 'no_telepon' => '0812-7029-2712']);
+
+        $this->get(route('customer.login'))
+            ->assertOk()
+            ->assertSee('wa.me/6281270292712');
+    }
+
+    public function test_tanpa_nomor_admin_dan_cabang_tautan_bantuan_disembunyikan(): void
+    {
+        config(['services.admin_whatsapp_number' => null]);
+        Cabang::factory()->create(['is_active' => true, 'no_telepon' => null]);
+
+        $this->get(route('customer.login'))
+            ->assertOk()
+            ->assertDontSee('data-test="lupa-password-wa-link"', false)
+            ->assertDontSee('wa.me/', false);
     }
 
     public function test_authenticated_customer_visiting_login_page_is_redirected_to_order_page(): void
@@ -160,7 +182,7 @@ class CustomerLoginTest extends TestCase
         $this->post(route('customer.login.store'), [
             'phone' => '081234567890',
             'password' => 'password123',
-        ])->assertStatus(429);
+        ])->assertSessionHasErrors(['phone' => __('Terlalu banyak percobaan masuk. Silakan coba lagi dalam :seconds detik.', ['seconds' => 60])]);
 
         $this->assertGuest('pelanggan');
     }

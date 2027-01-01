@@ -152,7 +152,7 @@ class PemesananOnlineTest extends TestCase
 
         Livewire::actingAs($pelanggan, 'pelanggan')
             ->test('pages::pelanggan.pesan')
-            ->set('phone', '081234567890')
+            ->set('phone', '0812 3456 7890') // format berspasi sama seperti form daftar
             ->set('cabang_id', $cabang->id)
             ->set('keranjang.isi_ulang', 1)
             ->set('alamat_antar', 'Jl. Sudirman No. 7 Padang')

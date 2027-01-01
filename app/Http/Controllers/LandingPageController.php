@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cabang;
+use App\Services\KontakAdminService;
 use Illuminate\Contracts\View\View;
 
 class LandingPageController extends Controller
@@ -43,13 +44,9 @@ class LandingPageController extends Controller
         $hargaCod = (int) config('auflow.harga.cod', 7000);
         $galonBaru = config('auflow.galon_baru', []);
 
-        $adminPhone = (string) config('services.admin_whatsapp_number', '6281200000000');
-        $cleanPhone = preg_replace('/\D+/', '', $adminPhone);
-        $whatsappMessage = rawurlencode('Halo CV. Aufa, saya ingin memesan air galon Auflow.');
-        $whatsappUrl = "https://wa.me/{$cleanPhone}?text={$whatsappMessage}";
-
-        $whatsappGalonBaruMessage = rawurlencode('Halo CV. Aufa, saya ingin menanyakan ketersediaan stok galon baru di depot.');
-        $whatsappGalonBaruUrl = "https://wa.me/{$cleanPhone}?text={$whatsappGalonBaruMessage}";
+        $kontakAdmin = app(KontakAdminService::class);
+        $whatsappUrl = $kontakAdmin->tautan('Halo CV. Aufa, saya ingin memesan air galon Auflow.');
+        $whatsappGalonBaruUrl = $kontakAdmin->tautan('Halo CV. Aufa, saya ingin menanyakan ketersediaan stok galon baru di depot.');
 
         return view('welcome', [
             'branches' => $branches,

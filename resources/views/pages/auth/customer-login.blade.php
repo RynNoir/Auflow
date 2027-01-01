@@ -4,7 +4,7 @@
         @include('partials.head')
         <title>{{ __('Masuk / Daftar Pelanggan') }} - {{ config('app.name', 'Auflow') }}</title>
     </head>
-    <body class="auth-page-bg relative isolate min-h-screen overflow-x-clip font-sans text-[#124B67] antialiased selection:bg-[#BDF4F5] selection:text-[#07566B]">
+    <body class="auth-page-bg relative isolate min-h-screen overflow-x-clip font-sans text-landing-ink antialiased selection:bg-landing-glow selection:text-landing-primary-strong">
         {{-- Ambient Background: soft cyan/aqua/teal gradient + radial lighting + glass bubbles + abstract wave lines --}}
         <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <div class="auth-page-ripple absolute inset-0"></div>
@@ -27,20 +27,20 @@
             >
                 <defs>
                     <linearGradient id="auflow-wave-fill" x1="0" y1="0" x2="1440" y2="240" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#BDF4F5" stop-opacity="0.32" />
-                        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.22" />
-                        <stop offset="100%" stop-color="#129BB0" stop-opacity="0.12" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-glow)" stop-opacity="0.32" />
+                        <stop offset="50%" stop-color="white" stop-opacity="0.22" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.12" />
                     </linearGradient>
                     <linearGradient id="auflow-wave-stroke-1" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#087F98" stop-opacity="0.06" />
-                        <stop offset="35%" stop-color="#087F98" stop-opacity="0.22" />
-                        <stop offset="70%" stop-color="#129BB0" stop-opacity="0.18" />
-                        <stop offset="100%" stop-color="#087F98" stop-opacity="0.05" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.06" />
+                        <stop offset="35%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.22" />
+                        <stop offset="70%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.18" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.05" />
                     </linearGradient>
                     <linearGradient id="auflow-wave-stroke-2" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#129BB0" stop-opacity="0.04" />
-                        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.65" />
-                        <stop offset="100%" stop-color="#087F98" stop-opacity="0.12" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.04" />
+                        <stop offset="50%" stop-color="white" stop-opacity="0.65" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.12" />
                     </linearGradient>
                 </defs>
                 <path
@@ -67,7 +67,7 @@
                     <x-app-logo :href="route('home')" class="shrink-0" />
                     <a
                         href="{{ route('home') }}"
-                        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#087F98]/15 bg-white/80 px-4 py-2 text-xs font-semibold text-[#07566B] shadow-2xs backdrop-blur-xs transition hover:border-[#087F98]/35 hover:bg-white sm:text-sm"
+                        class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-landing-primary/15 bg-white/80 px-4 py-2 text-xs font-semibold text-landing-primary-strong shadow-2xs backdrop-blur-xs transition hover:border-landing-primary/35 hover:bg-white sm:text-sm"
                     >
                         <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -93,12 +93,12 @@
                 >
                     {{-- Mobile Tab Switcher (< md) --}}
                     <div class="p-4 pb-0 md:hidden">
-                        <div class="grid grid-cols-2 gap-1 rounded-full bg-[#E8FAFC] p-1">
+                        <div class="grid grid-cols-2 gap-1 rounded-full bg-landing-mist p-1">
                             <button
                                 type="button"
                                 x-on:click="switchMode('login')"
                                 class="cursor-pointer rounded-full py-2.5 text-sm font-semibold transition"
-                                x-bind:class="mode === 'login' ? 'bg-white text-[#07566B] shadow-xs' : 'text-[#647985]'"
+                                x-bind:class="mode === 'login' ? 'bg-white text-landing-primary-strong shadow-xs' : 'text-landing-muted'"
                             >
                                 {{ __('Masuk') }}
                             </button>
@@ -106,7 +106,7 @@
                                 type="button"
                                 x-on:click="switchMode('register')"
                                 class="cursor-pointer rounded-full py-2.5 text-sm font-semibold transition"
-                                x-bind:class="mode === 'register' ? 'bg-white text-[#07566B] shadow-xs' : 'text-[#647985]'"
+                                x-bind:class="mode === 'register' ? 'bg-white text-landing-primary-strong shadow-xs' : 'text-landing-muted'"
                             >
                                 {{ __('Daftar') }}
                             </button>
@@ -131,7 +131,7 @@
                                 />
                                 <div class="leading-tight">
                                     <div class="text-base font-extrabold tracking-tight text-white">AUFLOW</div>
-                                    <div class="text-[11px] font-medium tracking-wider text-[#BDF4F5] uppercase">CV. Aufa</div>
+                                    <div class="text-[11px] font-medium tracking-wider text-landing-glow uppercase">CV. Aufa</div>
                                 </div>
                             </div>
 
@@ -154,7 +154,7 @@
                                     type="button"
                                     x-show="mode === 'login'"
                                     x-on:click="switchMode('register')"
-                                    class="mt-8 cursor-pointer rounded-full border border-white/80 bg-transparent px-8 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-white hover:text-[#07566B]"
+                                    class="mt-8 cursor-pointer rounded-full border border-white/80 bg-transparent px-8 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-white hover:text-landing-primary-strong"
                                 >
                                     Daftar Akun
                                 </button>
@@ -163,7 +163,7 @@
                                     x-show="mode === 'register'"
                                     x-cloak
                                     x-on:click="switchMode('login')"
-                                    class="mt-8 cursor-pointer rounded-full border border-white/80 bg-transparent px-8 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-white hover:text-[#07566B]"
+                                    class="mt-8 cursor-pointer rounded-full border border-white/80 bg-transparent px-8 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-white hover:text-landing-primary-strong"
                                 >
                                     Masuk
                                 </button>
@@ -181,10 +181,10 @@
                     >
                         <div class="mx-auto w-full max-w-[380px]">
                             <div class="mb-5">
-                                <h2 class="text-2xl font-bold tracking-tight text-[#124B67] sm:text-[1.7rem]">
+                                <h2 class="text-2xl font-bold tracking-tight text-landing-ink sm:text-[1.7rem]">
                                     {{ __('Buat Akun AUFLOW') }}
                                 </h2>
-                                <p class="mt-1.5 text-sm leading-relaxed text-[#647985]">
+                                <p class="mt-1.5 text-sm leading-relaxed text-landing-muted">
                                     {{ __('Daftar sekarang dan nikmati kemudahan layanan pemesanan air galon.') }}
                                 </p>
                             </div>
@@ -219,10 +219,10 @@
                                         placeholder="812-3456-7890"
                                     >
                                         <x-slot name="leading">
-                                            <span class="text-sm font-semibold text-[#647985]">+62</span>
+                                            <span class="text-sm font-semibold text-landing-muted">+62</span>
                                         </x-slot>
                                     </flux:input>
-                                    <p class="mt-1 text-[11px] text-[#647985]">{{ __('Digunakan kurir resmi CV. Aufa untuk koordinasi pengantaran.') }}</p>
+                                    <p class="mt-1 text-[11px] text-landing-muted">{{ __('Digunakan kurir resmi CV. Aufa untuk koordinasi pengantaran.') }}</p>
                                 </div>
 
                                 <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -251,7 +251,7 @@
                                     type="submit"
                                     data-test="customer-register-submit"
                                     x-bind:disabled="submittingRegister"
-                                    class="auth-btn-primary mt-1.5 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#087F98] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+                                    class="auth-btn-primary mt-1.5 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-landing-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <span x-show="! submittingRegister">{{ __('Daftar Akun') }}</span>
                                     <span x-show="submittingRegister" x-cloak>{{ __('Mendaftarkan…') }}</span>
@@ -259,14 +259,14 @@
                             </form>
 
                             <div class="my-4 flex items-center gap-3">
-                                <div class="h-px flex-1 bg-[#D7E8EC]"></div>
-                                <span class="shrink-0 text-[11px] font-medium text-[#647985]">{{ __('atau') }}</span>
-                                <div class="h-px flex-1 bg-[#D7E8EC]"></div>
+                                <div class="h-px flex-1 bg-landing-line"></div>
+                                <span class="shrink-0 text-[11px] font-medium text-landing-muted">{{ __('atau') }}</span>
+                                <div class="h-px flex-1 bg-landing-line"></div>
                             </div>
 
                             <a
                                 href="{{ route('auth.google.redirect') }}"
-                                class="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#D7E8EC] bg-white px-4 text-sm font-semibold text-[#124B67] transition hover:border-[#087F98]/45 hover:bg-[#E8FAFC]/60"
+                                class="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-landing-line bg-white px-4 text-sm font-semibold text-landing-ink transition hover:border-landing-primary/45 hover:bg-landing-mist/60"
                             >
                                 <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -277,12 +277,12 @@
                                 <span>{{ __('Lanjutkan dengan Google') }}</span>
                             </a>
 
-                            <p class="mt-5 text-center text-xs text-[#647985]">
+                            <p class="mt-5 text-center text-xs text-landing-muted">
                                 {{ __('Sudah punya akun?') }}
                                 <button
                                     type="button"
                                     x-on:click="switchMode('login')"
-                                    class="cursor-pointer font-semibold text-[#087F98] transition hover:text-[#07566B] hover:underline"
+                                    class="cursor-pointer font-semibold text-landing-primary transition hover:text-landing-primary-strong hover:underline"
                                 >
                                     {{ __('Masuk') }}
                                 </button>
@@ -298,10 +298,10 @@
                     >
                         <div class="mx-auto w-full max-w-[380px]">
                             <div class="mb-6">
-                                <h1 class="text-2xl font-bold tracking-tight text-[#124B67] sm:text-[1.7rem]">
+                                <h1 class="text-2xl font-bold tracking-tight text-landing-ink sm:text-[1.7rem]">
                                     {{ __('Selamat Datang Kembali!') }}
                                 </h1>
-                                <p class="mt-1.5 text-sm leading-relaxed text-[#647985]">
+                                <p class="mt-1.5 text-sm leading-relaxed text-landing-muted">
                                     {{ __('Masuk ke akun AUFLOW untuk melanjutkan pemesanan Anda.') }}
                                 </p>
                             </div>
@@ -324,7 +324,7 @@
                                     placeholder="812-3456-7890"
                                 >
                                     <x-slot name="leading">
-                                        <span class="text-sm font-semibold text-[#647985]">+62</span>
+                                        <span class="text-sm font-semibold text-landing-muted">+62</span>
                                     </x-slot>
                                 </flux:input>
 
@@ -340,22 +340,24 @@
 
                                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                                     <flux:checkbox name="remember" :label="__('Ingat saya')" :checked="old('remember')" />
-                                    <a
-                                        href="{{ $whatsappUrl }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="font-semibold text-[#087F98] transition hover:text-[#07566B] hover:underline"
-                                        data-test="lupa-password-wa-link"
-                                    >
-                                        {{ __('Lupa Kata Sandi? Bantuan Admin') }}
-                                    </a>
+                                    @if ($whatsappUrl)
+                                        <a
+                                            href="{{ $whatsappUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-semibold text-landing-primary transition hover:text-landing-primary-strong hover:underline"
+                                            data-test="lupa-password-wa-link"
+                                        >
+                                            {{ __('Lupa Kata Sandi? Bantuan Admin') }}
+                                        </a>
+                                    @endif
                                 </div>
 
                                 <button
                                     type="submit"
                                     data-test="customer-login-submit"
                                     x-bind:disabled="submittingLogin"
-                                    class="auth-btn-primary mt-1 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-[#087F98] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+                                    class="auth-btn-primary mt-1 flex h-12 w-full cursor-pointer items-center justify-center rounded-xl px-5 text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-landing-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
                                 >
                                     <span x-show="! submittingLogin">{{ __('Masuk') }}</span>
                                     <span x-show="submittingLogin" x-cloak>{{ __('Memproses…') }}</span>
@@ -363,15 +365,15 @@
                             </form>
 
                             <div class="my-5 flex items-center gap-3">
-                                <div class="h-px flex-1 bg-[#D7E8EC]"></div>
-                                <span class="shrink-0 text-[11px] font-medium text-[#647985]">{{ __('atau') }}</span>
-                                <div class="h-px flex-1 bg-[#D7E8EC]"></div>
+                                <div class="h-px flex-1 bg-landing-line"></div>
+                                <span class="shrink-0 text-[11px] font-medium text-landing-muted">{{ __('atau') }}</span>
+                                <div class="h-px flex-1 bg-landing-line"></div>
                             </div>
 
                             <a
                                 href="{{ route('auth.google.redirect') }}"
                                 data-test="google-login-button"
-                                class="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#D7E8EC] bg-white px-4 text-sm font-semibold text-[#124B67] transition hover:border-[#087F98]/45 hover:bg-[#E8FAFC]/60"
+                                class="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-landing-line bg-white px-4 text-sm font-semibold text-landing-ink transition hover:border-landing-primary/45 hover:bg-landing-mist/60"
                             >
                                 <svg class="size-4.5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -382,12 +384,12 @@
                                 <span>{{ __('Masuk dengan Google') }}</span>
                             </a>
 
-                            <p class="mt-5 text-center text-xs text-[#647985]">
+                            <p class="mt-5 text-center text-xs text-landing-muted">
                                 {{ __('Belum punya akun?') }}
                                 <button
                                     type="button"
                                     x-on:click="switchMode('register')"
-                                    class="cursor-pointer font-semibold text-[#087F98] transition hover:text-[#07566B] hover:underline"
+                                    class="cursor-pointer font-semibold text-landing-primary transition hover:text-landing-primary-strong hover:underline"
                                 >
                                     {{ __('Daftar sekarang') }}
                                 </button>
@@ -397,7 +399,7 @@
                 </div>
             </main>
 
-            <footer class="w-full py-4 text-center text-xs text-[#647985]">
+            <footer class="w-full py-4 text-center text-xs text-landing-muted">
                 &copy; {{ date('Y') }} {{ config('app.name', 'Auflow') }} &middot; CV. Aufa
             </footer>
         </div>

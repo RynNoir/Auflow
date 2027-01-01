@@ -35,7 +35,7 @@ return [
         ],
     ],
 
-    'admin_whatsapp_number' => env('ADMIN_WHATSAPP_NUMBER', '6281200000000'),
+    'admin_whatsapp_number' => env('ADMIN_WHATSAPP_NUMBER'),
 
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),

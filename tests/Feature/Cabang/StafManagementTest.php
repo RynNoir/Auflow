@@ -3,7 +3,9 @@
 namespace Tests\Feature\Cabang;
 
 use App\Enums\Role;
+use App\Enums\StatusTransaksi;
 use App\Models\Cabang;
+use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -456,5 +458,54 @@ class StafManagementTest extends TestCase
         $response->assertOk();
         $response->assertDontSee($xssName, false);
         $response->assertSee(e($xssName), false);
+    }
+
+    public function test_reset_password_staf_mencabut_token_android_lama(): void
+    {
+        $cabang = Cabang::factory()->create();
+        $admin = User::factory()->adminCabang()->for($cabang)->create();
+        $kurir = User::factory()->kurir()->for($cabang)->create();
+        $kurir->createToken('hp-lama');
+
+        $this->actingAs($admin)
+            ->post(route('cabang.staf.reset-password.store', $kurir), [
+                'password' => 'newpassword123',
+                'password_confirmation' => 'newpassword123',
+            ])
+            ->assertRedirect(route('cabang.staf.index'));
+
+        $this->assertSame(0, $kurir->tokens()->count());
+    }
+
+    public function test_kurir_dengan_pesanan_aktif_tidak_bisa_dinonaktifkan_atau_diganti_role(): void
+    {
+        $cabang = Cabang::factory()->create();
+        $admin = User::factory()->adminCabang()->for($cabang)->create();
+        $kurir = User::factory()->kurir()->for($cabang)->create(['is_active' => true]);
+        $pesanan = Transaksi::factory()->cod(StatusTransaksi::Dijemput)->for($cabang)->create(['kurir_id' => $kurir->id]);
+
+        $this->actingAs($admin)
+            ->post(route('cabang.staf.toggle-active', $kurir))
+            ->assertRedirect(route('cabang.staf.index'))
+            ->assertSessionHas('error');
+        $this->assertTrue($kurir->fresh()->is_active);
+
+        $this->actingAs($admin)
+            ->from(route('cabang.staf.edit', $kurir))
+            ->put(route('cabang.staf.update', $kurir), [
+                'name' => $kurir->name,
+                'email' => $kurir->email,
+                'role' => Role::Kasir->value,
+            ])
+            ->assertRedirect(route('cabang.staf.edit', $kurir))
+            ->assertSessionHasErrors('role');
+        $this->assertSame(Role::Kurir, $kurir->fresh()->role);
+
+        $pesanan->forceFill(['status' => StatusTransaksi::Selesai])->save();
+
+        $this->actingAs($admin)
+            ->post(route('cabang.staf.toggle-active', $kurir))
+            ->assertSessionHas('status', __('Akun staf berhasil dinonaktifkan.'));
+        $this->assertFalse($kurir->fresh()->is_active);
     }
 }

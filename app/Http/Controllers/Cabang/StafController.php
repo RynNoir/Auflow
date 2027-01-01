@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Cabang;
 
+use App\Enums\Kanal;
 use App\Enums\Role;
+use App\Enums\StatusTransaksi;
 use App\Http\Controllers\Controller;
+use App\Models\Transaksi;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -27,6 +30,27 @@ class StafController extends Controller
     {
         abort_unless(in_array($staf->role, [Role::Kasir, Role::Kurir], true), 404);
         abort_unless($staf->cabang_id === $admin->cabang_id, 403);
+    }
+
+    /**
+     * Jumlah pesanan COD yang sedang dipegang kurir (diproses, dijemput, atau diantar).
+     */
+    private function jumlahTugasAktif(User $staf): int
+    {
+        if ($staf->role !== Role::Kurir) {
+            return 0;
+        }
+
+        return Transaksi::query()
+            ->where('jenis_kanal', Kanal::Cod)
+            ->where('kurir_id', $staf->id)
+            ->whereIn('status', [StatusTransaksi::Diproses, StatusTransaksi::Dijemput, StatusTransaksi::Diantar])
+            ->count();
+    }
+
+    private function pesanTugasAktif(int $jumlah): string
+    {
+        return __('Kurir ini masih memegang :jumlah pesanan aktif. Selesaikan atau ganti kurirnya di Daftar Pesanan COD terlebih dahulu.', ['jumlah' => $jumlah]);
     }
 
     public function index(): View
@@ -101,9 +125,18 @@ class StafController extends Controller
             'role' => ['required', 'string', Rule::in([Role::Kasir->value, Role::Kurir->value])],
         ]);
 
+        $roleBaru = Role::from($validated['role']);
+        $tugasAktif = $roleBaru !== $user->role ? $this->jumlahTugasAktif($user) : 0;
+
+        if ($tugasAktif > 0) {
+            return back()
+                ->withInput()
+                ->withErrors(['role' => $this->pesanTugasAktif($tugasAktif)]);
+        }
+
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->role = Role::from($validated['role']);
+        $user->role = $roleBaru;
         $user->save();
 
         return redirect()
@@ -115,6 +148,14 @@ class StafController extends Controller
     {
         $admin = $this->authorizeAdminCabang();
         $this->ensureStafSameCabang($user, $admin);
+
+        $tugasAktif = $user->is_active ? $this->jumlahTugasAktif($user) : 0;
+
+        if ($tugasAktif > 0) {
+            return redirect()
+                ->route('cabang.staf.index')
+                ->with('error', $this->pesanTugasAktif($tugasAktif));
+        }
 
         $user->is_active = ! $user->is_active;
         $user->save();
@@ -155,6 +196,9 @@ class StafController extends Controller
 
         $user->password = Hash::make($validated['password']);
         $user->save();
+
+        // Perangkat lama (misalnya HP hilang) wajib masuk ulang dengan kata sandi baru.
+        $user->tokens()->delete();
 
         return redirect()
             ->route('cabang.staf.index')

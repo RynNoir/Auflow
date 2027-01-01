@@ -155,13 +155,13 @@ class CustomerRegistrationLoginTest extends TestCase
             ]);
         }
 
-        // Percobaan ke-6 harus 429
+        // Percobaan ke-6 ditolak dengan pesan di form, bukan halaman error
         $response = $this->post(route('customer.login.store'), [
             'phone' => '081234567890',
             'password' => 'password123',
         ]);
 
-        $response->assertStatus(429);
+        $response->assertSessionHasErrors('phone');
         $this->assertGuest('pelanggan');
     }
 

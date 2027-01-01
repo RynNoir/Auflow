@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Services\CustomerPhoneService;
 use App\Services\DataPelangganService;
+use App\Services\KontakAdminService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,9 +35,9 @@ class CustomerAuthController extends Controller
             return redirect()->route('pelanggan.pesan');
         }
 
-        $adminWhatsapp = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) ?: '6281200000000';
-        $helpMessage = 'Halo Admin Auflow, saya lupa kata sandi akun pelanggan saya dan mohon bantuan reset kata sandi.';
-        $whatsappUrl = 'https://wa.me/'.$adminWhatsapp.'?text='.rawurlencode($helpMessage);
+        $whatsappUrl = app(KontakAdminService::class)->tautan(
+            'Halo Admin Auflow, saya lupa kata sandi akun pelanggan saya dan mohon bantuan reset kata sandi.'
+        );
 
         return view('pages.auth.customer-login', [
             'whatsappUrl' => $whatsappUrl,
@@ -60,8 +61,11 @@ class CustomerAuthController extends Controller
         $throttleKey = Str::transliterate('customer_login|'.$normalizedPhone.'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
-            abort(429, __('Terlalu banyak percobaan masuk. Silakan coba lagi dalam :seconds detik.', ['seconds' => $seconds]));
+            throw ValidationException::withMessages([
+                'phone' => [__('Terlalu banyak percobaan masuk. Silakan coba lagi dalam :seconds detik.', [
+                    'seconds' => RateLimiter::availableIn($throttleKey),
+                ])],
+            ]);
         }
 
         $pelanggan = Pelanggan::where('no_hp', $normalizedPhone)->first();
@@ -95,6 +99,19 @@ class CustomerAuthController extends Controller
      */
     public function register(Request $request): RedirectResponse
     {
+        // Batasi pendaftaran per alamat IP agar bot tidak bisa membuat akun palsu secara massal.
+        $throttleKey = 'customer_register|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            throw ValidationException::withMessages([
+                'phone' => [__('Terlalu banyak percobaan pendaftaran. Silakan coba lagi dalam :seconds detik.', [
+                    'seconds' => RateLimiter::availableIn($throttleKey),
+                ])],
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => $this->phoneService->rules(),
