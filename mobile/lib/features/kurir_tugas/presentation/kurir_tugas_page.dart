@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/rincian_item_box.dart';
+import '../../../core/widgets/tombol_buka_peta.dart';
 import '../../walkin/domain/katalog_produk.dart';
 import '../domain/kurir_tugas.dart';
 import 'kurir_tugas_controller.dart';
@@ -488,6 +489,13 @@ class _TugasCard extends StatelessWidget {
               ),
             ],
           ),
+          if (tugas.lokasiAntar != null) ...[
+            const SizedBox(height: 6),
+            TombolBukaPeta(
+              key: Key('buka-peta-${tugas.id}'),
+              url: tugas.lokasiAntar!,
+            ),
+          ],
           if (tugas.noHpPemesan.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Row(

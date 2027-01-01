@@ -133,7 +133,9 @@ class CodManualRepository {
     required String alamatAntar,
     required List<Map<String, Object>> items,
     required MetodePembayaranCod metodeBayar,
+    String lokasiAntar = '',
   }) async {
+    final lokasi = lokasiAntar.trim();
     final token = await _requireToken();
     final payload = await _apiClient.post(
       '/api/v1/transaksi/cod',
@@ -142,6 +144,8 @@ class CodManualRepository {
         'nama_pemesan': namaPemesan.trim(),
         'no_hp_pemesan': noHpPemesan.trim(),
         'alamat_antar': alamatAntar.trim(),
+        // Tautan Google Maps opsional; domainnya divalidasi backend.
+        if (lokasi.isNotEmpty) 'lokasi_antar': lokasi,
         'items': items,
         'metode_bayar': metodeBayar.apiValue,
       },

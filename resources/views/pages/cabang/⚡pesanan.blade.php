@@ -369,6 +369,7 @@ class extends Component {
                                     <div class="font-semibold text-ink">{{ $pesanan->nama_pemesan }}</div>
                                     <div class="text-xs text-muted">{{ $pesanan->no_hp_pemesan }}</div>
                                     <div class="mt-1 break-words text-ink">{{ $pesanan->alamat_antar }}</div>
+                                    <x-tautan-lokasi :url="$pesanan->lokasi_antar" class="mt-2" />
                                     @if ($pesanan->status === \App\Enums\StatusTransaksi::Dibatalkan)
                                         <div class="mt-1 break-words text-xs text-danger" data-test="alasan-batal">
                                             {{ __('Alasan batal: :alasan', ['alasan' => $pesanan->riwayatStatus->last()?->catatan ?? '-']) }}

@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\CustomerPhoneService;
 use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
+use App\Services\LokasiAntarService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -63,6 +64,11 @@ class extends Component {
      * Alamat lengkap pengantaran galon.
      */
     public string $alamat_antar = '';
+
+    /**
+     * Tautan lokasi Google Maps (opsional) dari pesan "Bagikan Lokasi" WhatsApp pelanggan; disimpan di pesanan saja.
+     */
+    public string $lokasi_antar = '';
 
     /**
      * Metode pembayaran: 'tunai' atau 'qr'.
@@ -245,9 +251,10 @@ class extends Component {
         $this->nama_pemesan = '';
         $this->no_hp_pemesan = '';
         $this->alamat_antar = '';
+        $this->lokasi_antar = '';
         $this->pelangganTerpilih = null;
         $this->statusPelanggan = null;
-        $this->resetValidation(['no_hp_pemesan', 'nama_pemesan', 'alamat_antar']);
+        $this->resetValidation(['no_hp_pemesan', 'nama_pemesan', 'alamat_antar', 'lokasi_antar']);
     }
 
     public function pilihMetode(string $metode): void
@@ -276,6 +283,7 @@ class extends Component {
             'nama_pemesan' => ['required', 'string', 'min:2', 'max:100'],
             'no_hp_pemesan' => app(CustomerPhoneService::class)->rules(),
             'alamat_antar' => ['required', 'string', 'min:5', 'max:500'],
+            'lokasi_antar' => app(LokasiAntarService::class)->rules(),
             'keranjang' => $this->aturanKeranjang(),
             'metode_bayar' => ['required', 'string', Rule::enum(MetodePembayaran::class)],
         ];
@@ -297,6 +305,7 @@ class extends Component {
             'alamat_antar.required' => __('Alamat pengantaran wajib diisi.'),
             'alamat_antar.min' => __('Alamat pengantaran minimal 5 karakter.'),
             'alamat_antar.max' => __('Alamat pengantaran maksimal 500 karakter.'),
+            'lokasi_antar.max' => __(LokasiAntarService::PESAN_TIDAK_SAH),
             'metode_bayar.required' => __('Pilih metode pembayaran.'),
             'metode_bayar.Illuminate\Validation\Rules\Enum' => __('Metode pembayaran tidak sah.'),
         ];
@@ -314,7 +323,8 @@ class extends Component {
             return;
         }
 
-        // 3. Validasi input form
+        // 3. Validasi input form (tautan lokasi diambil dari teks bagikan yang ditempel)
+        $this->lokasi_antar = (string) app(LokasiAntarService::class)->normalisasi($this->lokasi_antar);
         $validated = $this->validate();
 
         // 4. Simpan pesanan COD beserta isi keranjang (total dihitung di server) dan catat status awal dalam satu transaksi database
@@ -335,6 +345,7 @@ class extends Component {
             $transaksi->nama_pemesan = trim($validated['nama_pemesan']);
             $transaksi->no_hp_pemesan = trim($validated['no_hp_pemesan']);
             $transaksi->alamat_antar = trim($validated['alamat_antar']);
+            $transaksi->lokasi_antar = filled($validated['lokasi_antar'] ?? null) ? (string) $validated['lokasi_antar'] : null;
             $transaksi->dicatat_oleh = (int) $petugas->id;
             $transaksi->diverifikasi_oleh = null;
             app(KeranjangService::class)->simpan($transaksi, $validated['keranjang'], $this->batasKeranjang());
@@ -588,6 +599,8 @@ class extends Component {
                                 <span class="text-danger text-xs mt-1 block" data-test="error-alamat-antar">{{ $message }}</span>
                             @enderror
                         </div>
+
+                        <x-input-lokasi-antar />
                     @endif
                 </div>
             </div>

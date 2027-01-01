@@ -551,4 +551,81 @@ void main() {
 
     expect(expiredNotice, 'Akun dinonaktifkan.');
   });
+
+  testWidgets('tautan lokasi opsional dikirim ke server dan pesan tautan tidak sah ditampilkan', (
+    tester,
+  ) async {
+    final payloads = <Map<String, dynamic>>[];
+
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/katalog') {
+        return http.Response(_katalogJson, 200);
+      }
+      if (request.url.path == '/api/v1/pelanggan') {
+        return http.Response(jsonEncode({'data': null}), 200);
+      }
+      if (request.url.path == '/api/v1/transaksi/cod') {
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        payloads.add(payload);
+        if (payload['lokasi_antar'] == 'https://contoh-jahat.com/x') {
+          return http.Response(
+            jsonEncode({
+              'message': 'Tautan lokasi harus berupa tautan Google Maps.',
+              'errors': {
+                'lokasi_antar': ['Tautan lokasi harus berupa tautan Google Maps (contoh: https://maps.app.goo.gl/...).'],
+              },
+            }),
+            422,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'message': 'Pesanan COD Telepon/WA berhasil disimpan.',
+            'data': {
+              'id': 40,
+              'nama_pemesan': 'Bu Siti',
+              'no_hp_pemesan': '081234567890',
+              'alamat_antar': 'Jl. Merpati No. 12',
+              'lokasi_antar': 'https://maps.app.goo.gl/AbCdEf123',
+              'jumlah_galon': 1,
+              'total_harga': 7000,
+              'metode_bayar': 'tunai',
+              'metode_bayar_label': 'Tunai',
+              'status': 'diproses',
+              'status_label': 'Diproses',
+              'tanggal': '2027-01-01',
+              'items': [],
+            },
+          }),
+          201,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    await tester.pumpWidget(_buildPage(client: client));
+    await tester.pumpAndSettle();
+    await _pilihPelangganBaru(tester);
+
+    await tester.enterText(find.byKey(const Key('cod-no-hp-field')), '081234567890');
+    await tester.enterText(find.byKey(const Key('cod-nama-field')), 'Bu Siti');
+    await tester.enterText(find.byKey(const Key('cod-alamat-field')), 'Jl. Merpati No. 12');
+    await tester.enterText(find.byKey(const Key('cod-lokasi-field')), 'https://contoh-jahat.com/x');
+    await _tapVisible(tester, find.byKey(const Key('cod-submit-button')));
+
+    expect(payloads.last['lokasi_antar'], 'https://contoh-jahat.com/x');
+    expect(
+      find.text('Tautan lokasi harus berupa tautan Google Maps (contoh: https://maps.app.goo.gl/...).'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byKey(const Key('cod-lokasi-field')), 'https://maps.app.goo.gl/AbCdEf123');
+    final lokasiField = tester.widget<TextField>(find.byKey(const Key('cod-lokasi-field')));
+    await _tapVisible(tester, find.byKey(const Key('cod-submit-button')));
+
+    expect(payloads.last['lokasi_antar'], 'https://maps.app.goo.gl/AbCdEf123');
+    expect(find.byKey(const Key('cod-konfirmasi-card')), findsOneWidget);
+    // Form kembali kosong setelah tersimpan
+    expect(lokasiField.controller!.text, isEmpty);
+  });
 }

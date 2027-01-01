@@ -26,6 +26,7 @@ class _CodManualPageState extends State<CodManualPage> {
   final _noHpController = TextEditingController();
   final _namaController = TextEditingController();
   final _alamatController = TextEditingController();
+  final _lokasiController = TextEditingController();
   final _noHpFocusNode = FocusNode();
 
   @override
@@ -61,6 +62,7 @@ class _CodManualPageState extends State<CodManualPage> {
     _noHpController.dispose();
     _namaController.dispose();
     _alamatController.dispose();
+    _lokasiController.dispose();
     super.dispose();
   }
 
@@ -103,6 +105,7 @@ class _CodManualPageState extends State<CodManualPage> {
       _noHpController.clear();
       _namaController.clear();
       _alamatController.clear();
+      _lokasiController.clear();
     }
   }
 
@@ -141,12 +144,14 @@ class _CodManualPageState extends State<CodManualPage> {
       namaPemesan: _namaController.text,
       noHpPemesan: _noHpController.text,
       alamatAntar: _alamatController.text,
+      lokasiAntar: _lokasiController.text,
     );
 
     if (berhasil && mounted) {
       _noHpController.clear();
       _namaController.clear();
       _alamatController.clear();
+      _lokasiController.clear();
     }
   }
 
@@ -180,6 +185,7 @@ class _CodManualPageState extends State<CodManualPage> {
                   noHpController: _noHpController,
                   namaController: _namaController,
                   alamatController: _alamatController,
+                  lokasiController: _lokasiController,
                   noHpFocusNode: _noHpFocusNode,
                   controller: controller,
                   fieldErrors: fieldErrors,
@@ -358,6 +364,7 @@ class _DataPemesanCard extends StatelessWidget {
     required this.noHpController,
     required this.namaController,
     required this.alamatController,
+    required this.lokasiController,
     required this.noHpFocusNode,
     required this.controller,
     required this.fieldErrors,
@@ -371,6 +378,7 @@ class _DataPemesanCard extends StatelessWidget {
   final TextEditingController noHpController;
   final TextEditingController namaController;
   final TextEditingController alamatController;
+  final TextEditingController lokasiController;
   final FocusNode noHpFocusNode;
   final CodManualController controller;
   final Map<String, String> fieldErrors;
@@ -638,6 +646,21 @@ class _DataPemesanCard extends StatelessWidget {
                 prefixIcon: const Icon(Icons.location_on_outlined),
                 alignLabelWithHint: true,
                 errorText: fieldErrors['alamat_antar'],
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('cod-lokasi-field'),
+              controller: lokasiController,
+              enabled: enabled,
+              keyboardType: TextInputType.url,
+              onChanged: (_) => controller.onLokasiChanged(),
+              decoration: InputDecoration(
+                labelText: 'Lokasi Google Maps (opsional)',
+                hintText: 'Tempel tautan dari "Bagikan Lokasi" WhatsApp',
+                helperText: 'Membantu kurir menemukan alamat.',
+                prefixIcon: const Icon(Icons.map_outlined),
+                errorText: fieldErrors['lokasi_antar'],
               ),
             ),
           ],

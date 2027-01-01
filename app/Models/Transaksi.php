@@ -36,6 +36,7 @@ use Illuminate\Support\Collection;
  * @property string|null $nama_pemesan
  * @property string|null $no_hp_pemesan
  * @property string|null $alamat_antar
+ * @property string|null $lokasi_antar tautan Google Maps opsional untuk kurir
  * @property int|null $dicatat_oleh
  * @property int|null $diverifikasi_oleh
  * @property CarbonImmutable|null $created_at

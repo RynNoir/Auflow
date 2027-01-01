@@ -78,6 +78,7 @@ void main() {
               'nama_pemesan': 'Bu Siti <script>alert(1)</script>',
               'no_hp_pemesan': '081234567890',
               'alamat_antar': 'Jl. Merpati No. 12 Padang',
+              'lokasi_antar': 'https://maps.app.goo.gl/AbCdEf123',
               'jenis_item': 'campuran',
               'jenis_item_label': 'Campuran',
               'jumlah_galon': 3,
@@ -124,11 +125,13 @@ void main() {
     expect(find.text('Diantar'), findsOneWidget);
     expect(find.text('Air isi ulang × 2'), findsOneWidget);
     expect(find.text('Galon baru tanpa keran + air × 1'), findsOneWidget);
+    expect(find.byKey(const Key('buka-peta-91')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('kurir-tab-riwayat')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tugas-card-88')), findsOneWidget);
+    expect(find.byKey(const Key('buka-peta-88')), findsNothing);
     expect(find.text('Pak Budi'), findsOneWidget);
     expect(find.text('Selesai'), findsOneWidget);
     expect(find.text('Tunai'), findsOneWidget);

@@ -127,6 +127,7 @@ class KurirTugas {
     required this.tanggal,
     required this.createdAt,
     required this.items,
+    this.lokasiAntar,
   });
 
   final int id;
@@ -145,6 +146,9 @@ class KurirTugas {
   final String tanggal;
   final String? createdAt;
   final List<KurirTugasItem> items;
+
+  /// Tautan Google Maps opsional dari pelanggan atau kasir.
+  final String? lokasiAntar;
 
   String get displayStatusLabel =>
       statusLabel.trim().isNotEmpty ? statusLabel : status.label;
@@ -172,6 +176,7 @@ class KurirTugas {
       namaPemesan: (json['nama_pemesan'] as String?) ?? '-',
       noHpPemesan: (json['no_hp_pemesan'] as String?) ?? '',
       alamatAntar: (json['alamat_antar'] as String?) ?? '-',
+      lokasiAntar: teksLokasiAtauNull(json['lokasi_antar']),
       jenisItem: (json['jenis_item'] as String?) ?? '',
       jenisItemLabel: (json['jenis_item_label'] as String?) ?? '',
       jumlahGalon: (json['jumlah_galon'] as num?)?.toInt() ?? 0,
@@ -200,4 +205,13 @@ class KurirTugasDaftarResult {
   final int jumlahAktif;
   final List<KurirTugas> tugasList;
   final String? qrUrl;
+}
+
+/// Tautan lokasi dari API; kosong atau bukan teks dianggap tidak ada.
+String? teksLokasiAtauNull(Object? nilai) {
+  if (nilai is! String) {
+    return null;
+  }
+  final teks = nilai.trim();
+  return teks.isEmpty ? null : teks;
 }
