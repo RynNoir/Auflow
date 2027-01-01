@@ -60,6 +60,13 @@
                     wire:navigate>
                     {{ __('Tugas Saya') }}
                 </flux:sidebar.item>
+
+                <flux:sidebar.item icon="qr-code" :href="route('kurir.qris')"
+                    :current="request()->routeIs('kurir.qris')"
+                    class="data-current:border-transparent! data-current:bg-primary-strong! data-current:text-white!"
+                    wire:navigate>
+                    {{ __('QRIS') }}
+                </flux:sidebar.item>
             @endif
 
             @if ($currentUser->isAdminCabang() || $currentUser->role === \App\Enums\Role::Kasir)
