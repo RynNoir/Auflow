@@ -63,25 +63,22 @@ class CabangQrController extends Controller
                 $width = imagesx($source);
                 $height = imagesy($source);
                 $maxWidth = 600;
+                $newWidth = min($width, $maxWidth);
+                $newHeight = max(1, (int) round($height * $newWidth / $width));
 
-                if ($width > $maxWidth) {
-                    $newWidth = $maxWidth;
-                    $newHeight = max(1, (int) round($height * $newWidth / $width));
-                    $resized = imagecreatetruecolor($newWidth, $newHeight);
-                    $white = imagecolorallocate($resized, 255, 255, 255);
-                    if ($white !== false) {
-                        imagefill($resized, 0, 0, $white);
-                    }
-                    imagecopyresampled($resized, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
-                    imagedestroy($source);
-                    $source = $resized;
+                // Selalu digambar di atas latar putih: JPEG tidak punya transparansi,
+                // sehingga PNG berlatar transparan akan berubah menjadi hitam.
+                $canvas = imagecreatetruecolor($newWidth, $newHeight);
+                $white = imagecolorallocate($canvas, 255, 255, 255);
+                if ($white !== false) {
+                    imagefill($canvas, 0, 0, $white);
                 }
+                imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
 
-                imageinterlace($source, false);
+                imageinterlace($canvas, false);
                 ob_start();
-                imagejpeg($source, null, 85);
+                imagejpeg($canvas, null, 85);
                 $encoded = ob_get_clean();
-                imagedestroy($source);
 
                 if (is_string($encoded) && $encoded !== '') {
                     $bytes = $encoded;

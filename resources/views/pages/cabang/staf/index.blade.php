@@ -30,6 +30,12 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="rounded-xl border border-danger/20 bg-danger-soft p-4 text-sm font-medium text-danger" role="alert" data-test="flash-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
         {{-- Tabel Daftar Staf --}}
         <div class="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-card">
             @if ($stafs->isEmpty())

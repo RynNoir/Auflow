@@ -50,6 +50,25 @@
     /* * PRD Error #DC2626 */
     --color-danger-soft: #FEE2E2;
 
+    /* Palet teal halaman publik (landing, masuk pelanggan, masuk staf). Dipindahkan dari
+       nilai hex yang sebelumnya ditulis langsung di view, tanpa mengubah tampilan. */
+    --color-landing-primary: #087F98;
+    --color-landing-primary-strong: #07566B;
+    --color-landing-accent: #129BB0;
+    --color-landing-heading: #123E59;
+    --color-landing-ink: #124B67;
+    --color-landing-body: #526B7A;
+    --color-landing-muted: #647985;
+    --color-landing-line: #D7E8EC;
+    --color-landing-badge: #D5F1F3;
+    --color-landing-glow: #BDF4F5;
+    --color-landing-mist: #E8FAFC;
+    --color-landing-wash: #EAF6F8;
+    --color-landing-haze: #EAF2F4;
+    --color-landing-frost: #F4FBFD;
+    --color-landing-deep: #073A4A;
+    --color-landing-abyss: #04222C;
+
     --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.05);
 
     --color-zinc-50: #fafafa;

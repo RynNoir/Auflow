@@ -84,7 +84,7 @@
 
                 <div class="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
                     <div class="hero-reveal inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wider text-white uppercase shadow-sm backdrop-blur-md sm:px-4 sm:py-1.5 sm:text-xs">
-                        <span class="size-1.5 rounded-full bg-[#22D3EE] sm:size-2"></span>
+                        <span class="size-1.5 rounded-full bg-brand-bright sm:size-2"></span>
                         {{ __('Depot Air Minum CV. Aufa') }}
                     </div>
 
@@ -100,7 +100,7 @@
                         <a
                             href="{{ route('pelanggan.pesan') }}"
                             data-magnetic
-                            class="magnetic-btn inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#087F98] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#04222C]/35 hover:bg-[#07566A] focus:outline-hidden focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#07566A] sm:w-auto sm:px-7 sm:py-3.5 sm:text-base"
+                            class="magnetic-btn inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-landing-primary px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-landing-abyss/35 hover:bg-landing-primary-strong focus:outline-hidden focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-landing-primary-strong sm:w-auto sm:px-7 sm:py-3.5 sm:text-base"
                             data-test="hero-cta-pesan"
                         >
                             {{-- [US-11] Ikon keranjang belanja menggantikan ikon WhatsApp --}}
@@ -115,7 +115,7 @@
                             data-magnetic
                             class="magnetic-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/50 bg-white/16 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/28 focus:outline-hidden sm:w-auto sm:px-6 sm:py-3.5 sm:text-base"
                         >
-                            <svg class="size-4.5 text-[#CFFAFE] sm:size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="size-4.5 text-primary-soft sm:size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
@@ -126,12 +126,12 @@
                     <div class="hero-reveal hero-reveal-3 mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-4">
                         <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
                             <div class="text-[11px] font-semibold uppercase text-muted tracking-wider">{{ __('Harga Walk-in') }}</div>
-                            <div class="mt-1 text-xl font-extrabold tracking-tight text-[#07566A] tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaWalkIn, 0, ',', '.') }}</div>
+                            <div class="mt-1 text-xl font-extrabold tracking-tight text-landing-primary-strong tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaWalkIn, 0, ',', '.') }}</div>
                         </div>
 
                         <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
                             <div class="text-[11px] font-semibold uppercase text-muted tracking-wider">{{ __('Harga COD Antar') }}</div>
-                            <div class="mt-1 text-xl font-extrabold tracking-tight text-[#087F98] tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaCod, 0, ',', '.') }}</div>
+                            <div class="mt-1 text-xl font-extrabold tracking-tight text-landing-primary tabular-nums sm:mt-1.5 sm:text-2xl">Rp{{ number_format($hargaCod, 0, ',', '.') }}</div>
                         </div>
 
                         <div class="hero-stat-glass rounded-2xl p-3.5 text-left transition duration-200 hover:-translate-y-1 sm:p-4 sm:text-center">
@@ -258,15 +258,17 @@
                             </div>
 
                             <div class="mt-8">
-                                <a
-                                    href="{{ $whatsappUrl }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="block w-full rounded-2xl bg-primary py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-strong hover:shadow-xl hover:shadow-primary/30"
-                                    data-test="card-cta-cod"
-                                >
-                                    {{ __('Pesan Antar via WhatsApp') }}
-                                </a>
+                                @if ($whatsappUrl)
+                                    <a
+                                        href="{{ $whatsappUrl }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="block w-full rounded-2xl bg-primary py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:bg-primary-strong hover:shadow-xl hover:shadow-primary/30"
+                                        data-test="card-cta-cod"
+                                    >
+                                        {{ __('Pesan Antar via WhatsApp') }}
+                                    </a>
+                                @endif
                             </div>
                         </div>
 
@@ -314,14 +316,16 @@
                                     >
                                         {{ __('Cari Depot Terdekat') }}
                                     </a>
-                                    <a
-                                        href="{{ $whatsappGalonBaruUrl ?? $whatsappUrl }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="block w-full text-center text-xs font-semibold text-primary hover:underline py-1"
-                                    >
-                                        {{ __('Tanya Stok Galon via WhatsApp') }} &rarr;
-                                    </a>
+                                    @if ($whatsappGalonBaruUrl ?? $whatsappUrl)
+                                        <a
+                                            href="{{ $whatsappGalonBaruUrl ?? $whatsappUrl }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="block w-full text-center text-xs font-semibold text-primary hover:underline py-1"
+                                        >
+                                            {{ __('Tanya Stok Galon via WhatsApp') }} &rarr;
+                                        </a>
+                                    @endif
                                 </div>
                             </div>
                         @endif
@@ -331,19 +335,19 @@
 
             {{-- SECTION CARA PESAN — Clean Modern, Soft Corporate --}}
             <section id="cara-pesan" class="scroll-reveal relative py-14 sm:py-20 scroll-mt-20">
-                {{-- Latar #EAF6F8 lembut yang membaur halus di tepi atas dan bawah tanpa garis batas --}}
+                {{-- Latar landing-wash lembut yang membaur halus di tepi atas dan bawah tanpa garis batas --}}
                 <div class="pointer-events-none absolute inset-0 -z-0 bg-[linear-gradient(180deg,rgba(234,246,248,0)_0%,rgba(234,246,248,0.92)_12%,rgba(234,246,248,0.96)_88%,rgba(234,246,248,0)_100%)]" aria-hidden="true"></div>
 
                 <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                     {{-- Header Ringkas & Tegas --}}
                     <div class="mx-auto max-w-3xl text-center">
-                        <span class="inline-flex items-center rounded-full bg-[#D5F1F3] px-3.5 py-1 text-[11px] font-bold tracking-[0.12em] text-[#087F98] uppercase">
+                        <span class="inline-flex items-center rounded-full bg-landing-badge px-3.5 py-1 text-[11px] font-bold tracking-[0.12em] text-landing-primary uppercase">
                             {{ __('Alur Pemesanan') }}
                         </span>
-                        <h2 class="mt-3 text-3xl font-bold leading-tight tracking-[-0.02em] text-[#123E59] sm:text-4xl lg:whitespace-nowrap lg:text-[2.5rem]">
+                        <h2 class="mt-3 text-3xl font-bold leading-tight tracking-[-0.02em] text-landing-heading sm:text-4xl lg:whitespace-nowrap lg:text-[2.5rem]">
                             Cara Mudah Pesan Air Galon
                         </h2>
-                        <p class="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#526B7A] sm:text-base">
+                        <p class="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-landing-body sm:text-base">
                             Hanya 3 langkah praktis, dari pemesanan hingga galon tiba di rumah.
                         </p>
                     </div>
@@ -351,13 +355,13 @@
                     {{-- Timeline Container (Horizontal di md+, Vertical di mobile) --}}
                     <div class="relative mt-9 md:mt-10">
                         {{-- Garis penghubung tipis (Desktop & Tablet) --}}
-                        <div class="pointer-events-none hidden md:block absolute top-6 left-[16.666%] right-[16.666%] h-[1.5px] bg-[#D7E8EC]" aria-hidden="true">
-                            <div class="cara-pesan-track-fill h-full w-full bg-[#087F98]/55"></div>
+                        <div class="pointer-events-none hidden md:block absolute top-6 left-[16.666%] right-[16.666%] h-[1.5px] bg-landing-line" aria-hidden="true">
+                            <div class="cara-pesan-track-fill h-full w-full bg-landing-primary/55"></div>
                         </div>
 
                         {{-- Garis penghubung tipis (Mobile) --}}
-                        <div class="pointer-events-none md:hidden absolute top-6 bottom-10 left-[23px] w-[1.5px] bg-[#D7E8EC]" aria-hidden="true">
-                            <div class="cara-pesan-track-fill-vertical h-full w-full bg-[#087F98]/55"></div>
+                        <div class="pointer-events-none md:hidden absolute top-6 bottom-10 left-[23px] w-[1.5px] bg-landing-line" aria-hidden="true">
+                            <div class="cara-pesan-track-fill-vertical h-full w-full bg-landing-primary/55"></div>
                         </div>
 
                         <ol class="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
@@ -371,37 +375,37 @@
                             {{-- LANGKAH 01 — Masuk & Pilih Pesanan --}}
                             <li class="cara-pesan-step cara-pesan-step-1 relative flex gap-4 md:flex-col md:items-center md:gap-0">
                                 <div class="relative z-10 flex shrink-0 flex-col items-center">
-                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-[#087F98]/35 bg-white text-sm font-bold text-[#087F98] shadow-xs tabular-nums">
+                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-landing-primary/35 bg-white text-sm font-bold text-landing-primary shadow-xs tabular-nums">
                                         01
                                     </div>
-                                    <div class="hidden md:block h-5 w-[1.5px] bg-[#087F98]/25" aria-hidden="true"></div>
+                                    <div class="hidden md:block h-5 w-[1.5px] bg-landing-primary/25" aria-hidden="true"></div>
                                 </div>
 
                                 <a
                                     href="{{ $urlLangkah1 }}"
                                     data-test="cara-pesan-step-1"
                                     aria-label="Langkah 01: Masuk & Pilih Pesanan"
-                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#087F98] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EAF6F8]"
+                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-landing-primary focus-visible:ring-offset-2 focus-visible:ring-offset-landing-wash"
                                 >
                                     <div class="flex items-start justify-between gap-3">
-                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-[#D5F1F3] text-[#087F98]">
+                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-landing-badge text-landing-primary">
                                             <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-10H5.4M7 13l-1.4 7h12.8M7 13L5.4 5M17 13l1.4 7M9 20a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z" />
                                             </svg>
                                         </div>
-                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-[#123E59]/12 select-none tabular-nums" aria-hidden="true">01</span>
+                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-landing-heading/12 select-none tabular-nums" aria-hidden="true">01</span>
                                     </div>
 
                                     <div class="mt-4">
-                                        <h3 class="text-lg font-bold tracking-tight text-[#123E59]">Masuk &amp; Pilih Pesanan</h3>
-                                        <p class="mt-2 text-sm leading-relaxed text-[#526B7A]">
+                                        <h3 class="text-lg font-bold tracking-tight text-landing-heading">Masuk &amp; Pilih Pesanan</h3>
+                                        <p class="mt-2 text-sm leading-relaxed text-landing-body">
                                             Masuk dengan nomor HP atau akun Google, lalu pilih jenis galon dan jumlah yang dibutuhkan langsung dari website.
                                         </p>
                                     </div>
 
-                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#D7E8EC] pt-3.5">
-                                        <span class="text-xs font-medium text-[#526B7A]">Air isi ulang &amp; galon baru</span>
-                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#087F98] text-white">
+                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-landing-line pt-3.5">
+                                        <span class="text-xs font-medium text-landing-body">Air isi ulang &amp; galon baru</span>
+                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-landing-primary text-white">
                                             <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                             </svg>
@@ -413,38 +417,38 @@
                             {{-- LANGKAH 02 — Pilih Cabang & Isi Alamat --}}
                             <li class="cara-pesan-step cara-pesan-step-2 relative flex gap-4 md:flex-col md:items-center md:gap-0">
                                 <div class="relative z-10 flex shrink-0 flex-col items-center">
-                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-[#087F98]/35 bg-white text-sm font-bold text-[#087F98] shadow-xs tabular-nums">
+                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-landing-primary/35 bg-white text-sm font-bold text-landing-primary shadow-xs tabular-nums">
                                         02
                                     </div>
-                                    <div class="hidden md:block h-5 w-[1.5px] bg-[#087F98]/25" aria-hidden="true"></div>
+                                    <div class="hidden md:block h-5 w-[1.5px] bg-landing-primary/25" aria-hidden="true"></div>
                                 </div>
 
                                 <a
                                     href="{{ $urlLangkah2 }}"
                                     data-test="cara-pesan-step-2"
                                     aria-label="Langkah 02: Pilih Cabang & Isi Alamat"
-                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#087F98] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EAF6F8]"
+                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-landing-primary focus-visible:ring-offset-2 focus-visible:ring-offset-landing-wash"
                                 >
                                     <div class="flex items-start justify-between gap-3">
-                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-[#D5F1F3] text-[#087F98]">
+                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-landing-badge text-landing-primary">
                                             <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                             </svg>
                                         </div>
-                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-[#123E59]/12 select-none tabular-nums" aria-hidden="true">02</span>
+                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-landing-heading/12 select-none tabular-nums" aria-hidden="true">02</span>
                                     </div>
 
                                     <div class="mt-4">
-                                        <h3 class="text-lg font-bold tracking-tight text-[#123E59]">Pilih Cabang &amp; Isi Alamat</h3>
-                                        <p class="mt-2 text-sm leading-relaxed text-[#526B7A]">
+                                        <h3 class="text-lg font-bold tracking-tight text-landing-heading">Pilih Cabang &amp; Isi Alamat</h3>
+                                        <p class="mt-2 text-sm leading-relaxed text-landing-body">
                                             Tentukan depot CV. Aufa terdekat, masukkan alamat pengantaran, dan pilih metode bayar tunai atau QRIS.
                                         </p>
                                     </div>
 
-                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#D7E8EC] pt-3.5">
-                                        <span class="text-xs font-medium text-[#526B7A]">Tunai atau QRIS</span>
-                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#087F98] text-white">
+                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-landing-line pt-3.5">
+                                        <span class="text-xs font-medium text-landing-body">Tunai atau QRIS</span>
+                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-landing-primary text-white">
                                             <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                             </svg>
@@ -456,37 +460,37 @@
                             {{-- LANGKAH 03 — Diantar & Bayar di Tempat --}}
                             <li class="cara-pesan-step cara-pesan-step-3 relative flex gap-4 md:flex-col md:items-center md:gap-0">
                                 <div class="relative z-10 flex shrink-0 flex-col items-center">
-                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-[#087F98]/35 bg-white text-sm font-bold text-[#087F98] shadow-xs tabular-nums">
+                                    <div class="cara-pesan-node flex size-12 items-center justify-center rounded-full border border-landing-primary/35 bg-white text-sm font-bold text-landing-primary shadow-xs tabular-nums">
                                         03
                                     </div>
-                                    <div class="hidden md:block h-5 w-[1.5px] bg-[#087F98]/25" aria-hidden="true"></div>
+                                    <div class="hidden md:block h-5 w-[1.5px] bg-landing-primary/25" aria-hidden="true"></div>
                                 </div>
 
                                 <a
                                     href="{{ $urlLangkah3 }}"
                                     data-test="cara-pesan-step-3"
                                     aria-label="Langkah 03: Diantar & Bayar di Tempat"
-                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#087F98] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EAF6F8]"
+                                    class="cara-pesan-card relative flex h-full w-full cursor-pointer flex-col justify-between rounded-[22px] p-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-landing-primary focus-visible:ring-offset-2 focus-visible:ring-offset-landing-wash"
                                 >
                                     <div class="flex items-start justify-between gap-3">
-                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-[#D5F1F3] text-[#087F98]">
+                                        <div class="cara-pesan-icon-box inline-flex size-11 items-center justify-center rounded-xl bg-landing-badge text-landing-primary">
                                             <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
                                             </svg>
                                         </div>
-                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-[#123E59]/12 select-none tabular-nums" aria-hidden="true">03</span>
+                                        <span class="cara-pesan-numeral text-3xl font-bold leading-none tracking-tight text-landing-heading/12 select-none tabular-nums" aria-hidden="true">03</span>
                                     </div>
 
                                     <div class="mt-4">
-                                        <h3 class="text-lg font-bold tracking-tight text-[#123E59]">Diantar &amp; Bayar di Tempat</h3>
-                                        <p class="mt-2 text-sm leading-relaxed text-[#526B7A]">
+                                        <h3 class="text-lg font-bold tracking-tight text-landing-heading">Diantar &amp; Bayar di Tempat</h3>
+                                        <p class="mt-2 text-sm leading-relaxed text-landing-body">
                                             Pantau status pesanan secara langsung hingga kurir tiba di alamat Anda. Lakukan pembayaran saat galon diterima.
                                         </p>
                                     </div>
 
-                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-[#D7E8EC] pt-3.5">
-                                        <span class="text-xs font-medium text-[#526B7A]">Pantau status pesanan</span>
-                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#087F98] text-white">
+                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-landing-line pt-3.5">
+                                        <span class="text-xs font-medium text-landing-body">Pantau status pesanan</span>
+                                        <span class="cara-pesan-arrow inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-landing-primary text-white">
                                             <svg class="size-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                             </svg>
@@ -501,22 +505,24 @@
                     <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm">
                         <a
                             href="{{ route('pelanggan.pesan') }}"
-                            class="inline-flex items-center gap-1.5 font-semibold text-[#087F98] transition hover:text-[#123E59]"
+                            class="inline-flex items-center gap-1.5 font-semibold text-landing-primary transition hover:text-landing-heading"
                         >
                             <span>Mulai Pesan Sekarang</span>
                             <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                             </svg>
                         </a>
-                        <span class="hidden sm:inline text-[#D7E8EC]" aria-hidden="true">|</span>
-                        <a
-                            href="{{ $whatsappUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="font-medium text-[#526B7A] transition hover:text-[#123E59]"
-                        >
-                            Butuh bantuan? Hubungi admin WhatsApp
-                        </a>
+                        <span class="hidden sm:inline text-landing-line" aria-hidden="true">|</span>
+                        @if ($whatsappUrl)
+                            <a
+                                href="{{ $whatsappUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-medium text-landing-body transition hover:text-landing-heading"
+                            >
+                                Butuh bantuan? Hubungi admin WhatsApp
+                            </a>
+                        @endif
                     </div>
                 </div>
             </section>
@@ -601,12 +607,12 @@
                                             };
                                         @endphp
                                         <div
-                                            class="group cursor-pointer rounded-2xl border border-[#D7E8EC] bg-white p-4 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#087F98] hover:shadow-md"
+                                            class="group cursor-pointer rounded-2xl border border-landing-line bg-white p-4 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-landing-primary hover:shadow-md"
                                             onclick="focusBranchMarker({{ (float) $branch['latitude'] }}, {{ (float) $branch['longitude'] }})"
                                             data-test="branch-card-{{ $branch['id'] }}"
                                         >
                                             <div class="flex items-start justify-between gap-2">
-                                                <h4 class="text-sm font-bold text-[#123E59] transition group-hover:text-[#087F98]">
+                                                <h4 class="text-sm font-bold text-landing-heading transition group-hover:text-landing-primary">
                                                     {{ $branch['nama'] }}
                                                 </h4>
                                                 <span
@@ -618,24 +624,24 @@
                                                 </span>
                                             </div>
 
-                                            <p class="mt-1.5 text-xs leading-relaxed text-[#526B7A]">
+                                            <p class="mt-1.5 text-xs leading-relaxed text-landing-body">
                                                 {{ $branch['alamat'] }}
                                             </p>
 
-                                            <div class="mt-2.5 flex items-center gap-1.5 text-xs text-[#526B7A]">
-                                                <svg class="size-3.5 shrink-0 text-[#087F98]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <div class="mt-2.5 flex items-center gap-1.5 text-xs text-landing-body">
+                                                <svg class="size-3.5 shrink-0 text-landing-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
                                                 </svg>
                                                 <span>{{ $branch['jam_operasional_label'] }}</span>
                                             </div>
 
-                                            <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-[#EAF2F4] pt-3">
-                                                <span class="text-[11px] font-medium text-[#647985]">Fokuskan di peta</span>
+                                            <div class="mt-3.5 flex items-center justify-between gap-2 border-t border-landing-haze pt-3">
+                                                <span class="text-[11px] font-medium text-landing-muted">Fokuskan di peta</span>
                                                 <button
                                                     type="button"
                                                     onclick="event.stopPropagation(); focusBranchMarker({{ (float) $branch['latitude'] }}, {{ (float) $branch['longitude'] }}); openBranchDetailModal({{ $branch['id'] }});"
                                                     data-test="branch-detail-button-{{ $branch['id'] }}"
-                                                    class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#D5F1F3] px-3 py-1 text-xs font-semibold text-[#087F98] transition hover:bg-[#087F98] hover:text-white"
+                                                    class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-landing-badge px-3 py-1 text-xs font-semibold text-landing-primary transition hover:bg-landing-primary hover:text-white"
                                                 >
                                                     <span>Lihat Detail</span>
                                                     <svg class="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
@@ -693,18 +699,18 @@
         >
             {{-- Backdrop blur terpisah di belakang kartu agar konten modal tidak ikut blur --}}
             <div
-                class="fixed inset-0 bg-[#073A4A]/45 backdrop-blur-[3px] transition-opacity"
+                class="fixed inset-0 bg-landing-deep/45 backdrop-blur-[3px] transition-opacity"
                 onclick="closeBranchDetailModal()"
                 aria-hidden="true"
             ></div>
 
-            <div class="relative z-10 w-full max-w-md max-h-[calc(100dvh-40px)] overflow-y-auto rounded-[24px] border border-[#D7E8EC] bg-white p-5 shadow-2xl sm:p-7">
+            <div class="relative z-10 w-full max-w-md max-h-[calc(100dvh-40px)] overflow-y-auto rounded-[24px] border border-landing-line bg-white p-5 shadow-2xl sm:p-7">
                 {{-- 1. Nama cabang, 2. Alamat lengkap, 3. Status operasional --}}
-                <div class="flex items-start justify-between gap-4 border-b border-[#EAF2F4] pb-4">
+                <div class="flex items-start justify-between gap-4 border-b border-landing-haze pb-4">
                     <div class="min-w-0">
-                        <span class="text-[11px] font-bold tracking-[0.12em] text-[#087F98] uppercase">Depot Resmi CV. Aufa</span>
-                        <h3 id="branch-modal-title" class="mt-1 text-xl font-bold tracking-tight text-[#123E59]"></h3>
-                        <p id="branch-modal-address" class="mt-1 text-sm leading-relaxed text-[#526B7A]"></p>
+                        <span class="text-[11px] font-bold tracking-[0.12em] text-landing-primary uppercase">Depot Resmi CV. Aufa</span>
+                        <h3 id="branch-modal-title" class="mt-1 text-xl font-bold tracking-tight text-landing-heading"></h3>
+                        <p id="branch-modal-address" class="mt-1 text-sm leading-relaxed text-landing-body"></p>
                         <div class="mt-3">
                             <span
                                 id="branch-modal-status"
@@ -717,7 +723,7 @@
                         type="button"
                         onclick="closeBranchDetailModal()"
                         aria-label="Tutup detail cabang"
-                        class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D7E8EC] bg-white text-[#526B7A] transition hover:border-[#087F98] hover:bg-[#EAF6F8] hover:text-[#087F98]"
+                        class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-landing-line bg-white text-landing-body transition hover:border-landing-primary hover:bg-landing-wash hover:text-landing-primary"
                     >
                         <svg class="size-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -727,28 +733,28 @@
 
                 <div class="mt-5 space-y-4">
                     {{-- 4. Nomor WhatsApp Cabang --}}
-                    <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
-                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
-                            <svg class="size-4 text-[#16A34A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <div class="rounded-2xl border border-landing-line bg-landing-frost p-4">
+                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-landing-heading uppercase">
+                            <svg class="size-4 text-green-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
                             </svg>
                             <span>Nomor WhatsApp Cabang</span>
                         </div>
-                        <div id="branch-modal-phone" class="mt-1.5 text-sm font-semibold text-[#123E59]"></div>
+                        <div id="branch-modal-phone" class="mt-1.5 text-sm font-semibold text-landing-heading"></div>
                         <div id="branch-modal-wa-links" class="mt-2.5 flex flex-wrap gap-2"></div>
                     </div>
 
                     {{-- 5. Jam Operasional Setiap Hari (ringkas) --}}
-                    <div class="rounded-2xl border border-[#D7E8EC] bg-[#F4FBFD] p-4">
-                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[#123E59] uppercase">
-                            <svg class="size-4 text-[#087F98]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <div class="rounded-2xl border border-landing-line bg-landing-frost p-4">
+                        <div class="flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-landing-heading uppercase">
+                            <svg class="size-4 text-landing-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
                             </svg>
                             <span>Jam Operasional</span>
                         </div>
                         <div class="mt-2 flex items-baseline justify-between gap-3">
-                            <span class="text-sm font-medium text-[#526B7A]">Setiap Hari</span>
-                            <span id="branch-modal-hours-text" class="text-sm font-bold text-[#123E59]"></span>
+                            <span class="text-sm font-medium text-landing-body">Setiap Hari</span>
+                            <span id="branch-modal-hours-text" class="text-sm font-bold text-landing-heading"></span>
                         </div>
                     </div>
 
@@ -758,7 +764,7 @@
                         href="#"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#087F98] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#07566B]"
+                        class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-landing-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-landing-primary-strong"
                     >
                         <svg class="size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.87 9.87 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.14h-.01a8.2 8.2 0 01-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.82c0 4.54-3.7 8.24-8.23 8.24zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.17-.48-.29z" />
@@ -826,28 +832,28 @@
                             popupHeader.className = 'flex items-center justify-between gap-2';
 
                             const popupLabel = document.createElement('span');
-                            popupLabel.className = 'text-[10px] font-bold text-[#087F98] uppercase tracking-wider';
+                            popupLabel.className = 'text-[10px] font-bold text-landing-primary uppercase tracking-wider';
                             popupLabel.textContent = 'Depot CV. Aufa';
 
                             const popupStatus = document.createElement('span');
                             popupStatus.className = 'rounded-full px-2 py-0.5 text-[10px] font-semibold ' + (
                                 branch.is_buka === true
-                                    ? 'bg-[#DCFCE7] text-[#15803D]'
-                                    : (branch.is_buka === false ? 'bg-[#FEE2E2] text-[#B91C1C]' : 'bg-[#E0F2FE] text-[#526B7A]')
+                                    ? 'bg-success-soft text-success'
+                                    : (branch.is_buka === false ? 'bg-danger-soft text-danger' : 'bg-surface-low text-landing-body')
                             );
                             popupStatus.textContent = branch.status_label ?? 'Belum tersedia';
                             popupHeader.append(popupLabel, popupStatus);
 
                             const popupName = document.createElement('div');
-                            popupName.className = 'text-sm font-bold text-[#123E59] mt-1';
+                            popupName.className = 'text-sm font-bold text-landing-heading mt-1';
                             popupName.textContent = branch.nama ?? '';
 
                             const popupAddress = document.createElement('div');
-                            popupAddress.className = 'text-xs text-[#526B7A] mt-0.5 leading-snug';
+                            popupAddress.className = 'text-xs text-landing-body mt-0.5 leading-snug';
                             popupAddress.textContent = branch.alamat ?? '';
 
                             const popupMeta = document.createElement('div');
-                            popupMeta.className = 'mt-2 space-y-0.5 border-t border-[#E2E8F0] pt-1.5 text-[11px] text-[#526B7A]';
+                            popupMeta.className = 'mt-2 space-y-0.5 border-t border-line pt-1.5 text-[11px] text-landing-body';
 
                             const popupHours = document.createElement('div');
                             popupHours.textContent = 'Jam: ' + (branch.jam_operasional_label ?? 'Belum tersedia');
@@ -858,7 +864,7 @@
 
                             const popupBtn = document.createElement('button');
                             popupBtn.type = 'button';
-                            popupBtn.className = 'mt-2 w-full cursor-pointer rounded-lg bg-[#087F98] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#07566B]';
+                            popupBtn.className = 'mt-2 w-full cursor-pointer rounded-lg bg-landing-primary px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-landing-primary-strong';
                             popupBtn.textContent = 'Lihat Detail';
                             popupBtn.addEventListener('click', function () {
                                 openBranchDetailModal(branch.id);
@@ -939,7 +945,7 @@
                         a.href = link.url;
                         a.target = '_blank';
                         a.rel = 'noopener noreferrer';
-                        a.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#087F98]/25 bg-white px-3 py-1 text-[11px] font-semibold text-[#087F98] transition hover:bg-[#087F98] hover:text-white';
+                        a.className = 'inline-flex items-center gap-1.5 rounded-full border border-landing-primary/25 bg-white px-3 py-1 text-[11px] font-semibold text-landing-primary transition hover:bg-landing-primary hover:text-white';
                         a.textContent = 'WhatsApp ' + link.nomor;
                         waLinksContainer.appendChild(a);
                     });

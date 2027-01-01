@@ -60,4 +60,27 @@ class CustomerRegistrationTest extends TestCase
         $this->assertGuest('pelanggan');
         $this->assertDatabaseCount('pelanggan', 1);
     }
+
+    public function test_pendaftaran_dibatasi_lima_kali_per_menit_per_ip(): void
+    {
+        foreach (range(1, 5) as $urutan) {
+            $this->post(route('customer.register'), [
+                'name' => 'Pelanggan '.$urutan,
+                'phone' => '08123456780'.$urutan,
+                'password' => 'password123',
+                'password_confirmation' => 'password123',
+            ]);
+            auth('pelanggan')->logout();
+        }
+
+        $this->post(route('customer.register'), [
+            'name' => 'Bot Keenam',
+            'phone' => '081234567899',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertDatabaseCount('pelanggan', 5);
+        $this->assertDatabaseMissing('pelanggan', ['no_hp' => '6281234567899']);
+    }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_colors.dart';
 import 'auth_controller.dart';
 
@@ -113,6 +114,16 @@ class _LoginPageState extends State<LoginPage> {
                                   height: 1.4,
                                 ),
                               ),
+                              if (AppConfig.peringatanAlamatServer != null) ...[
+                                const SizedBox(height: 16),
+                                _StatusBanner(
+                                  key: const Key('login-server-warning'),
+                                  message: AppConfig.peringatanAlamatServer!,
+                                  backgroundColor: AppColors.warningSoft,
+                                  foregroundColor: AppColors.warning,
+                                  icon: Icons.warning_amber_outlined,
+                                ),
+                              ],
                               if (sessionNotice != null && errorMessage == null) ...[
                                 const SizedBox(height: 16),
                                 _StatusBanner(

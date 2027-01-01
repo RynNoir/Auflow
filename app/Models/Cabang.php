@@ -218,18 +218,10 @@ class Cabang extends Model
 
         foreach (explode('/', (string) $this->no_telepon) as $bagian) {
             $label = trim($bagian);
-            $digit = preg_replace('/\D+/', '', $label) ?? '';
+            $internasional = self::nomorWhatsappInternasional($label);
 
-            if ($digit === '') {
+            if ($internasional === null) {
                 continue;
-            }
-
-            if (str_starts_with($digit, '0')) {
-                $internasional = '62'.substr($digit, 1);
-            } elseif (str_starts_with($digit, '62')) {
-                $internasional = $digit;
-            } else {
-                $internasional = '62'.$digit;
             }
 
             $hasil[] = [
@@ -239,6 +231,24 @@ class Cabang extends Model
         }
 
         return $hasil;
+    }
+
+    /**
+     * Ubah nomor telepon Indonesia (0812..., 62812..., +62 812...) menjadi format `wa.me` (62812...).
+     */
+    public static function nomorWhatsappInternasional(string $nomor): ?string
+    {
+        $digit = preg_replace('/\D+/', '', $nomor) ?? '';
+
+        if ($digit === '') {
+            return null;
+        }
+
+        if (str_starts_with($digit, '0')) {
+            return '62'.substr($digit, 1);
+        }
+
+        return str_starts_with($digit, '62') ? $digit : '62'.$digit;
     }
 
     /**

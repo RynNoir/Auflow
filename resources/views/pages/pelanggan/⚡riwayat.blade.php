@@ -5,6 +5,7 @@ use App\Enums\StatusTransaksi;
 use App\Models\Pelanggan;
 use App\Models\RiwayatStatus;
 use App\Models\Transaksi;
+use App\Services\KontakAdminService;
 use App\Services\StatusPesananService;
 use Carbon\CarbonInterface;
 use Flux\Flux;
@@ -192,13 +193,12 @@ class extends Component {
     /**
      * Tautan WhatsApp manual (wa.me) untuk menghubungi depot terkait detail pesanan ini.
      */
-    public function whatsappPesananUrl(Transaksi $pesanan): string
+    public function whatsappPesananUrl(Transaksi $pesanan): ?string
     {
-        $cleanPhone = preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) ?: '6281200000000';
         $cabangNama = $pesanan->cabang?->nama ?? __('Depot Auflow');
         $message = "Halo Admin Auflow ({$cabangNama}), saya ingin menanyakan Pesanan #{$pesanan->id} ({$pesanan->ringkasanGalon()} - {$pesanan->status->label()}).";
 
-        return 'https://wa.me/'.$cleanPhone.'?text='.rawurlencode($message);
+        return app(KontakAdminService::class)->tautan($message, $pesanan->cabang);
     }
 
     /**
@@ -484,16 +484,18 @@ class extends Component {
 
                                 {{-- Tombol Aksi Detail Pesanan --}}
                                 <div class="pt-2 flex flex-wrap items-center justify-end gap-2">
-                                    <a
-                                        href="{{ $this->whatsappPesananUrl($pesanan) }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-3.5 py-2 text-xs font-semibold text-primary shadow-2xs transition hover:bg-primary-soft/50"
-                                        data-test="btn-wa-pesanan-{{ $pesanan->id }}"
-                                    >
-                                        <flux:icon.chat-bubble-left-right variant="mini" class="size-4" />
-                                        <span>{{ __('Hubungi Depot via WhatsApp') }}</span>
-                                    </a>
+                                    @if ($this->whatsappPesananUrl($pesanan))
+                                        <a
+                                            href="{{ $this->whatsappPesananUrl($pesanan) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-3.5 py-2 text-xs font-semibold text-primary shadow-2xs transition hover:bg-primary-soft/50"
+                                            data-test="btn-wa-pesanan-{{ $pesanan->id }}"
+                                        >
+                                            <flux:icon.chat-bubble-left-right variant="mini" class="size-4" />
+                                            <span>{{ __('Hubungi Depot via WhatsApp') }}</span>
+                                        </a>
+                                    @endif
 
                                     @if ($pesanan->status === StatusTransaksi::Diproses)
                                         <button
@@ -658,16 +660,18 @@ class extends Component {
                             </details>
 
                             <div class="flex justify-end">
-                                <a
-                                    href="{{ $this->whatsappPesananUrl($pesanan) }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-2xs transition hover:bg-primary-soft/50"
-                                    data-test="btn-wa-riwayat-{{ $pesanan->id }}"
-                                >
-                                    <flux:icon.chat-bubble-left-right variant="mini" class="size-3.5" />
-                                    <span>{{ __('Hubungi Depot via WhatsApp') }}</span>
-                                </a>
+                                @if ($this->whatsappPesananUrl($pesanan))
+                                    <a
+                                        href="{{ $this->whatsappPesananUrl($pesanan) }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-white px-3 py-1.5 text-xs font-semibold text-primary shadow-2xs transition hover:bg-primary-soft/50"
+                                        data-test="btn-wa-riwayat-{{ $pesanan->id }}"
+                                    >
+                                        <flux:icon.chat-bubble-left-right variant="mini" class="size-3.5" />
+                                        <span>{{ __('Hubungi Depot via WhatsApp') }}</span>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </div>

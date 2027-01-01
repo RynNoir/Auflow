@@ -129,7 +129,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Penanganan **gagal antar** (misalnya pelanggan tidak di tempat) belum ditetapkan (*Terbuka*).
 
 ### WhatsApp
-- Hanya tautan `wa.me` dengan teks terisi, di detail pesanan dan halaman lupa password.
+- Hanya tautan `wa.me` dengan teks terisi, di detail pesanan dan halaman lupa password. Nomor diambil dari `ADMIN_WHATSAPP_NUMBER`; bila kosong memakai nomor telepon cabang terkait atau cabang aktif pertama, dan tombol disembunyikan bila tidak ada nomor sama sekali.
 - Tautan tidak membuktikan pesan terkirim. Sistem tidak boleh menampilkan status "terkirim" untuk WhatsApp.
 
 ### Login dan akun pelanggan (*Disepakati*)
@@ -144,7 +144,7 @@ Data Admin Cabang, Kasir, dan Kurir dibatasi pada cabangnya, dan pembatasan ini 
 - Staf login/logout dengan email/password; akses dibatasi role; akun nonaktif ditolak.
 - Pelanggan login dengan Google atau nomor HP + password (§6).
 - Super Admin mengelola data cabang dan akun Admin Cabang (tambah, ubah, nonaktifkan, reset password).
-- Admin Cabang mengelola akun Kasir/Kurir pada cabangnya (tambah, ubah, nonaktifkan).
+- Admin Cabang mengelola akun Kasir/Kurir pada cabangnya (tambah, ubah, nonaktifkan). Kurir yang masih memegang pesanan COD aktif (diproses, dijemput, diantar) tidak bisa dinonaktifkan atau diganti rolenya sampai pesanannya selesai atau kurirnya diganti. Reset password staf mencabut token Android lama sehingga perangkat lama wajib login ulang.
 - Kasir/Admin Cabang mereset password pelanggan secara manual; pelanggan dapat mengubah password sendiri.
 
 ### B. Landing page
@@ -211,7 +211,7 @@ Tidak ada tabel HARGA, PENGATURAN, atau NOTIFIKASI kustom. Tabel bawaan framewor
 ## 9. Kebutuhan non-fungsional
 
 - **Usability:** sederhana, mobile-friendly, form singkat, pesan error jelas, seluruh antarmuka Bahasa Indonesia.
-- **Keamanan:** hash password, otorisasi server-side, validasi input, rate limiting login, perlindungan token, pembatasan akses cabang, HTTPS di produksi, kredensial di environment variables.
+- **Keamanan:** hash password, otorisasi server-side, validasi input, rate limiting login dan pendaftaran pelanggan (5 kali per menit), perlindungan token, pembatasan akses cabang, HTTPS di produksi, kredensial di environment variables.
 - **Keandalan:** transaksi tidak hilang/terduplikasi; gunakan validasi dan transaksi database saat operasi terkait (misalnya perubahan status + riwayat status).
 - **Kinerja:** target numerik belum ditetapkan (*Terbuka*); tetapkan dan uji sebelum UAT.
 - **Skalabilitas:** konfigurasi cabang, bukan duplikasi aplikasi per cabang.
@@ -251,6 +251,7 @@ Arah visual: **Aqua Professional** — bersih, modern, profesional, dengan warna
 | Success / Warning / Error / Info | `#16A34A` / `#D97706` / `#DC2626` / `#2563EB` | Status |
 
 - `docs/DESIGN_SYSTEM.md` dan token di `resources/css/app.css` sudah diselaraskan dengan palet di atas (25 Okt 2026). Untuk teks dan tombol bertulisan putih, Primary Cyan, Secondary Text, Success, Warning, Error, dan Info memakai versi sedikit lebih gelap dari keluarga warna yang sama, karena nilai aslinya gagal kontras WCAG AA (§9). Nilai asli tetap dipakai untuk ikon, garis, dan aksen.
+- Halaman publik (landing, masuk pelanggan, masuk staf) memakai palet teal tersendiri yang didaftarkan sebagai token `landing-*` di `resources/css/app.css` (Januari 2027), sehingga view tidak lagi menulis kode hex langsung. Pengecualian: warna resmi logo Google di tombol masuk Google.
 - Font: Plus Jakarta Sans (web dan mobile). Mode tampilan: terang saja.
 - Referensi visual: `docs/design/README.md` (gambar di `docs/design/references/`) hanya untuk gaya. Fitur, harga, label, dan data di gambar yang tidak ada di PRD tidak diimplementasikan; bila bertentangan, PRD yang berlaku.
 - Admin: sidebar, ringkasan, tabel, filter, aksi cepat.
@@ -333,6 +334,7 @@ User story baru boleh berstatus `DONE` jika:
 | Data pelanggan dari COD manual dan akun pelanggan (US-33, Desember 2026) | Disimpan di satu tabel `PELANGGAN` dengan kunci nomor HP. Pendaftaran memakai nomor yang disimpan staf melanjutkan data itu; alamat dan riwayat lama tampil setelah staf mencocokkan kode yang dikirim pelanggan lewat WhatsApp. Nomor yang sudah punya akun tetap ditolak. Tanpa OTP. **Pembaruan 27 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** form COD manual di web dan Android menampilkan daftar semua pelanggan dari semua cabang dengan nama, nomor HP, dan alamat, bisa dicari lewat nama atau potongan nomor; pencarian tidak lagi wajib memakai nomor lengkap. **Pembaruan 29 Des 2026 (keputusan Reyhan, disetujui PO Fikri):** konfirmasi nomor lewat kode WhatsApp dihapus. Pesanan yang dicatat staf (COD manual) tidak pernah ditampilkan ke akun pelanggan; pelanggan hanya melihat dan mengubah pesanan online miliknya. Alasannya, pendaftaran tanpa OTP tidak membuktikan pemilik nomor, sehingga data depot tetap hanya untuk staf |
 | Lokasi antar pesanan COD (Januari 2027, keputusan Reyhan, disetujui PO Fikri) | Tautan Google Maps opsional per pesanan: tempel tautan atau tombol "Gunakan lokasi saya" (pelanggan web), tempel tautan (Kasir/Admin Cabang web dan Android). Hanya domain Google Maps dan `https`. Kurir membuka lewat tombol "Buka di Google Maps". Android memakai library `url_launcher` |
 | Menu QRIS kurir (Januari 2027, keputusan Reyhan, disetujui PO Fikri) | Menu tambahan yang hanya menampilkan QR cabang kurir (Android dan website), plus QR cabang langsung tampil di Transaksi Walk-in saat memilih QRIS. Memakai gambar QR yang sama yang diunggah Super Admin; tidak ada tabel atau migrasi baru. Tampilan QR lama tidak dihapus |
+| Perbaikan hasil audit (Januari 2027, keputusan Reyhan) | QR Android selalu berlatar putih; reset password staf mencabut token Android; kurir dengan pesanan aktif tidak bisa dinonaktifkan/diganti role; pendaftaran pelanggan dibatasi 5 kali per menit; tombol `wa.me` tidak lagi memakai nomor contoh; APK rilis menampilkan peringatan bila alamat server bukan `https`. Tombol "Tandai Selesai" oleh Kasir/Admin Cabang tetap ada sebagai cadangan bila kurir berhalangan |
 
 ### Masih terbuka
 1. ~~Berapa harga galon kosong baru?~~ Sudah ditetapkan mitra, lihat §6.

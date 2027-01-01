@@ -3,7 +3,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="auth-page-bg relative isolate min-h-screen overflow-x-clip font-sans text-[#124B67] antialiased selection:bg-[#BDF4F5] selection:text-[#07566B]">
+    <body class="auth-page-bg relative isolate min-h-screen overflow-x-clip font-sans text-landing-ink antialiased selection:bg-landing-glow selection:text-landing-primary-strong">
         {{-- Ambient Background senada dengan halaman autentikasi pelanggan --}}
         <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
             <div class="auth-page-ripple absolute inset-0"></div>
@@ -24,20 +24,20 @@
             >
                 <defs>
                     <linearGradient id="auflow-staff-wave-fill" x1="0" y1="0" x2="1440" y2="240" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#BDF4F5" stop-opacity="0.32" />
-                        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.22" />
-                        <stop offset="100%" stop-color="#129BB0" stop-opacity="0.12" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-glow)" stop-opacity="0.32" />
+                        <stop offset="50%" stop-color="white" stop-opacity="0.22" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.12" />
                     </linearGradient>
                     <linearGradient id="auflow-staff-wave-stroke-1" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#087F98" stop-opacity="0.06" />
-                        <stop offset="35%" stop-color="#087F98" stop-opacity="0.22" />
-                        <stop offset="70%" stop-color="#129BB0" stop-opacity="0.18" />
-                        <stop offset="100%" stop-color="#087F98" stop-opacity="0.05" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.06" />
+                        <stop offset="35%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.22" />
+                        <stop offset="70%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.18" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.05" />
                     </linearGradient>
                     <linearGradient id="auflow-staff-wave-stroke-2" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#129BB0" stop-opacity="0.04" />
-                        <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.65" />
-                        <stop offset="100%" stop-color="#087F98" stop-opacity="0.12" />
+                        <stop offset="0%" style="stop-color: var(--color-landing-accent)" stop-opacity="0.04" />
+                        <stop offset="50%" stop-color="white" stop-opacity="0.65" />
+                        <stop offset="100%" style="stop-color: var(--color-landing-primary)" stop-opacity="0.12" />
                     </linearGradient>
                 </defs>
                 <path
@@ -68,12 +68,12 @@
                         />
                     </a>
 
-                    <div class="h-px w-full bg-[#E8FAFC]"></div>
+                    <div class="h-px w-full bg-landing-mist"></div>
 
                     {{ $slot }}
                 </div>
 
-                <p class="mt-5 text-center text-xs text-[#647985]">
+                <p class="mt-5 text-center text-xs text-landing-muted">
                     &copy; {{ date('Y') }} {{ config('app.name', 'Auflow') }} &middot; CV. Aufa
                 </p>
             </div>

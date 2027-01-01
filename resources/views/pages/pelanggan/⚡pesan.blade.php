@@ -11,6 +11,7 @@ use App\Models\Transaksi;
 use App\Services\CustomerPhoneService;
 use App\Services\DataPelangganService;
 use App\Services\KeranjangService;
+use App\Services\KontakAdminService;
 use App\Services\LokasiAntarService;
 use App\Services\QrCodeService;
 use App\Services\StatusPesananService;
@@ -155,6 +156,17 @@ class extends Component {
         return $cabang !== null ? app(QrCodeService::class)->getQrCodeUrl($cabang) : null;
     }
 
+    /**
+     * Tautan WhatsApp bantuan; null bila belum ada nomor admin maupun nomor cabang.
+     */
+    #[Computed]
+    public function whatsappBantuanUrl(): ?string
+    {
+        $cabang = $this->cabang_id === null ? null : Cabang::query()->where('is_active', true)->find($this->cabang_id);
+
+        return app(KontakAdminService::class)->tautan(cabang: $cabang);
+    }
+
     public function pilihMetode(string $metode): void
     {
         if (in_array($metode, [MetodePembayaran::Tunai->value, MetodePembayaran::Qr->value], true)) {
@@ -188,7 +200,7 @@ class extends Component {
         ];
 
         if ($this->needsPhone) {
-            $rules['phone'] = ['required', 'string', 'regex:/^(\+62|62|0)[0-9]{8,13}$/'];
+            $rules['phone'] = app(CustomerPhoneService::class)->rules();
         }
 
         return $rules;
@@ -209,7 +221,8 @@ class extends Component {
             'metode_bayar.required' => __('Pilih metode pembayaran.'),
             'metode_bayar.Illuminate\\Validation\\Rules\\Enum' => __('Metode pembayaran tidak sah.'),
             'phone.required' => __('Nomor HP wajib dilengkapi sebelum memesan.'),
-            'phone.regex' => __('Format nomor HP tidak sah (contoh: 08123456789 atau 62812...).'),
+            'phone.max' => __(CustomerPhoneService::INVALID_FORMAT_MESSAGE),
+            'phone.regex' => __(CustomerPhoneService::INVALID_FORMAT_MESSAGE),
         ];
     }
 
@@ -692,17 +705,19 @@ class extends Component {
                                 <span wire:loading>{{ __('Memproses pesanan...') }}</span>
                             </button>
 
-                            <div class="mt-3.5 text-center">
-                                <a
-                                    href="https://wa.me/{{ preg_replace('/\D+/', '', (string) config('services.admin_whatsapp_number', '6281200000000')) }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="text-[11px] text-muted hover:text-primary transition inline-flex items-center gap-1"
-                                >
-                                    <flux:icon.chat-bubble-left-ellipsis variant="mini" class="size-3.5" />
-                                    <span>{{ __('Butuh bantuan? Chat WhatsApp kami') }}</span>
-                                </a>
-                            </div>
+                            @if ($this->whatsappBantuanUrl)
+                                <div class="mt-3.5 text-center">
+                                    <a
+                                        href="{{ $this->whatsappBantuanUrl }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-[11px] text-muted hover:text-primary transition inline-flex items-center gap-1"
+                                    >
+                                        <flux:icon.chat-bubble-left-ellipsis variant="mini" class="size-3.5" />
+                                        <span>{{ __('Butuh bantuan? Chat WhatsApp kami') }}</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
 
                         {{-- Kartu Keunggulan Layanan --}}
