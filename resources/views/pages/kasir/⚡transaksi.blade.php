@@ -9,6 +9,7 @@ use App\Models\Cabang;
 use App\Models\Transaksi;
 use App\Models\User;
 use App\Services\KeranjangService;
+use App\Services\QrCodeService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -77,6 +78,17 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
         }
 
         return (bool) ($user->cabang && $user->cabang->is_active);
+    }
+
+    /**
+     * Gambar QRIS cabang, ditampilkan saat pembayaran QRIS dipilih agar pelanggan bisa langsung memindai.
+     */
+    #[Computed]
+    public function urlQr(): ?string
+    {
+        $cabang = $this->authorizePetugas()->cabang;
+
+        return $cabang === null ? null : app(QrCodeService::class)->getQrCodeUrl($cabang);
     }
 
     /**
@@ -341,6 +353,13 @@ new #[Title('Transaksi Walk-in & Galon Baru')]
                         </div>
                     </button>
                 </div>
+
+                @if ($metode_bayar === 'qr')
+                    <div class="flex flex-col items-center gap-2 rounded-xl border border-line bg-surface-low p-4 text-center" data-test="qris-walkin">
+                        <span class="text-xs font-semibold text-ink">{{ __('Minta pelanggan memindai QRIS cabang ini') }}</span>
+                        @include('partials.qr-cabang', ['urlQr' => $this->urlQr])
+                    </div>
+                @endif
 
                 @error('metode_bayar')
                     <span class="text-xs font-semibold text-danger" data-test="error-metode-bayar">{{ $message }}</span>
